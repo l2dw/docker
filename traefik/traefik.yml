@@ -5,8 +5,6 @@
 # Priority: CLI > env > file. Do not set empty --providers.*.tls.* on the CLI
 # or Traefik will speak HTTPS to the unix socket.
 #
-# Copy / adapt:
-#   config/traefik.atelier.yml  → remote Swarm TCP + TLS
 
 global:
   sendAnonymousUsage: false
