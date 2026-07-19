@@ -314,3 +314,51 @@ commit-changes: ## Commit changes to the infrastructure
 	git add .
 	git commit -m "Update infrastructure: $(DATETIME)"
 	git push origin
+
+## —— 🐝 TRAEFIK commands ———————————————————————————————————
+TRAEFIK_STACK_NAME := traefik
+TRAEFIK_SERVICES_SHORT := traefik
+traefik-pull-images: ## Pull images for the traefik stack
+	$(MAKE) docker-pull-images PROJECT_NAME=$(TRAEFIK_STACK_NAME)
+traefik-stack-up: .traefik-stack-setup ## Deploy the traefik stack
+	$(MAKE) stack-deploy STACK_NAME=$(TRAEFIK_STACK_NAME)
+traefik-stack-down: ## Remove the traefik stack
+	$(MAKE) stack-rm STACK_NAME=$(TRAEFIK_STACK_NAME)
+traefik-stack-recreate: traefik-stack-down traefik-stack-up ## Recreate the traefik stack
+traefik-stack-logs: ## Show logs of the traefik stack
+	$(MAKE) stack-logs STACK_NAME=$(TRAEFIK_STACK_NAME)
+traefik-stack-watch-logs: ## Watch logs of the traefik stack
+	$(MAKE) stack-watch-logs STACK_NAME=$(TRAEFIK_STACK_NAME)
+traefik-debug: ## Debug traefik swarm stack: services, tasks (states/errors), traefik ports
+	@echo "--- docker stack services ($(TRAEFIK_STACK_NAME))"
+	@$(DOCKER) stack services $(TRAEFIK_STACK_NAME) 2>/dev/null || echo "(stack missing or swarm unavailable)"
+	@echo
+	@echo "--- docker service ls (${TRAEFIK_STACK_NAME}_*) ---"
+	@$(DOCKER) service ls --filter label=com.docker.stack.namespace=$(TRAEFIK_STACK_NAME) 2>/dev/null \
+		|| $(DOCKER) service ls | grep '$(TRAEFIK_STACK_NAME)_' \
+		|| echo "(could not filter services)"
+	@echo
+	@echo "--- docker stack ps --no-trunc ($(TRAEFIK_STACK_NAME))"
+	@$(DOCKER) stack ps $(TRAEFIK_STACK_NAME) --no-trunc
+	@echo
+	@echo "--- traefik published ports ---"
+	@$(DOCKER) service inspect $(TRAEFIK_STACK_NAME)_traefik-traefik --format '{{json .Endpoint.Ports}}' 2>/dev/null || echo "(no traefik service or inspect failed)"
+traefik-debug-logs: ## Tail recent logs for each traefik service (e.g. services at 0/1)
+	@for s in $(TRAEFIK_SERVICES_SHORT); do \
+		echo "==================== $(TRAEFIK_STACK_NAME)_$$s ===================="; \
+		$(DOCKER) service logs "$(TRAEFIK_STACK_NAME)_$$s" --tail 50 --timestamps 2>&1 || echo "(no logs or service missing)"; \
+		echo; \
+	done
+traefik-compose-upgrade: ## Upgrade the traefik stack
+	make docker-project-upgrade PROJECT_NAME=$(TRAEFIK_STACK_NAME)
+traefik-compose-up: ## Deploy the traefik stack
+	make docker-project-up PROJECT_NAME=$(TRAEFIK_STACK_NAME)
+traefik-compose-down: ## Remove the traefik stack
+	make docker-project-down PROJECT_NAME=$(TRAEFIK_STACK_NAME)
+traefik-compose-restart: ## Restart the traefik stack
+	make docker-project-restart PROJECT_NAME=$(TRAEFIK_STACK_NAME)
+traefik-compose-recreate: traefik-compose-down traefik-compose-up ## Recreate the traefik stack
+traefik-compose-logs: ## Show logs of the traefik stack
+	make docker-project-logs PROJECT_NAME=$(TRAEFIK_STACK_NAME)
+traefik-compose-watch-logs: ## Watch logs of the traefik stack
+	make docker-project-watch PROJECT_NAME=$(TRAEFIK_STACK_NAME)

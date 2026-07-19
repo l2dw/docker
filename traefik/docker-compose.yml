@@ -1,0 +1,218 @@
+
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-dokploy-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-true}
+
+volumes:
+  traefik_config:
+    name: ${TRAEFIK_CONFIG_VOLUME_NAME:-traefik_config}
+    external: ${TRAEFIK_CONFIG_VOLUME_EXTERNAL:-false}
+  traefik_logs:
+    name: ${TRAEFIK_LOGS_VOLUME_NAME:-traefik_logs}
+    external: ${TRAEFIK_LOGS_VOLUME_EXTERNAL:-false}
+  traefik_certificates:
+    name: ${TRAEFIK_CERTIFICATES_VOLUME_NAME:-traefik_certificates}
+    external: ${TRAEFIK_CERTIFICATES_VOLUME_EXTERNAL:-false}
+  traefik_rules:
+    name: ${TRAEFIK_RULES_VOLUME_NAME:-traefik_rules}
+    external: ${TRAEFIK_RULES_VOLUME_EXTERNAL:-false}
+  # dokploy-waf_logs:
+  #   name: ${WAF_LOGS_VOLUME_NAME:-dokploy-waf_logs}
+  #   external: ${WAF_LOGS_VOLUME_EXTERNAL:-false}
+
+services:
+  ## traefik
+  traefik:
+    image: docker.io/traefik:latest
+    x-pull-policy: always
+    privileged: "${TRAEFIK_PRIVILEGED:-false}"
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - HTTP_PROXY=${HTTP_PROXY}
+      - HTTPS_PROXY=${HTTPS_PROXY}
+      - NO_PROXY=${NO_PROXY}
+    ports:
+      - target: 80
+        published: ${TRAEFIK_PORT80_PUBLISHED:-80}
+        protocol: tcp
+        mode: ${TRAEFIK_PORT_MODE:-host}
+      - target: 443
+        published: ${TRAEFIK_PORT443_PUBLISHED:-443}
+        protocol: tcp
+        mode: ${TRAEFIK_PORT_MODE:-host}
+    volumes:
+      - ${TRAEFIK_LOGS_DIR:-traefik_logs}:/var/log/traefik
+      - ${TRAEFIK_CERTIFICATES_DIR:-traefik_certificates}:/etc/traefik/certificates:z
+      - ${TRAEFIK_RULES_DIR:-traefik_rules}:/etc/traefik/rules
+      - ${DOCKER_RUNTIME_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
+    command:
+      - "--global.sendAnonymousUsage=false"
+      - "--api.dashboard=true"
+      - "--api.insecure=true"
+      - "--api.basePath=${TRAEFIK_BASE_PATH:-/traefik}"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.web.transport.respondingTimeouts.readTimeout=${TRAEFIK_TRANSPORT_READ_TIMEOUT:-600s}"
+      - "--entrypoints.web.transport.respondingTimeouts.writeTimeout=${TRAEFIK_TRANSPORT_WRITE_TIMEOUT:-600s}"
+      - "--entrypoints.web.transport.respondingTimeouts.idleTimeout=${TRAEFIK_TRANSPORT_IDLE_TIMEOUT:-180s}"
+      - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.websecure.transport.respondingTimeouts.readTimeout=${TRAEFIK_TRANSPORT_READ_TIMEOUT:-600s}"
+      - "--entrypoints.websecure.transport.respondingTimeouts.writeTimeout=${TRAEFIK_TRANSPORT_WRITE_TIMEOUT:-600s}"
+      - "--entrypoints.websecure.transport.respondingTimeouts.idleTimeout=${TRAEFIK_TRANSPORT_IDLE_TIMEOUT:-180s}"
+      - "--serversTransport.insecureSkipVerify=true"
+      - "--providers.swarm=${TRAEFIK_PROVIDERS_SWARM:-true}"
+      - "--providers.swarm.endpoint=${TRAEFIK_PROVIDERS_SWARM_ENDPOINT:-/var/run/docker.sock}"
+      - "--providers.swarm.exposedbydefault=false"
+      - "--providers.swarm.network=${TRAEFIK_PROVIDERS_SWARM_NETWORK:-dokploy-network}"
+      - "--providers.swarm.watch=${TRAEFIK_PROVIDERS_SWARM:-true}"
+      - "--providers.docker=${TRAEFIK_PROVIDERS_DOCKER:-true}"
+      - "--providers.docker.exposedByDefault=false"
+      - "--providers.docker.endpoint=${TRAEFIK_PROVIDERS_DOCKER_ENDPOINT:-/var/run/docker.sock}"
+      - "--providers.docker.network=${TRAEFIK_PROVIDERS_DOCKER_NETWORK:-dokploy-network}"
+      - "--providers.docker.watch=${TRAEFIK_PROVIDERS_DOCKER:-true}"
+      - "--providers.file.directory=/etc/traefik/rules"
+      - "--providers.file.watch=true"
+      # HTTP-01 on :80 — stable with WebSocket ALPN (http/1.1 only); TLS-ALPN caused failed orders + LE rate limits.
+      - "--certificatesresolvers.default.acme.httpchallenge=true"
+      - "--certificatesresolvers.default.acme.httpchallenge.entrypoint=web"
+      - "--certificatesresolvers.default.acme.storage=/etc/traefik/certificates/default.json"
+      - "--certificatesresolvers.default.acme.email=${TRAEFIK_EMAIL:-cenadmin@listes.umontreal.ca}"
+      - "--certificatesresolvers.letsencrypt.acme.httpchallenge=true"
+      - "--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web"
+      - "--certificatesresolvers.letsencrypt.acme.storage=/etc/traefik/certificates/letsencrypt.json"
+      - "--certificatesresolvers.letsencrypt.acme.email=${TRAEFIK_EMAIL:-cenadmin@listes.umontreal.ca}"
+      - "--log.level=${TRAEFIK_LOG_LEVEL:-INFO}"
+      - "--metrics.prometheus=true"
+      - "--accesslog=true"
+      - "--accesslog.filePath=${TRAEFIK_ACCESS_LOG_FILE_PATH:-/var/log/traefik/access.log}"
+      - "--accesslog.format=${TRAEFIK_ACCESS_LOG_FORMAT:-json}"
+      - "--accesslog.fields.defaultMode=keep"
+      - "--accesslog.fields.names.RequestHost=keep"
+      - "--accesslog.fields.names.RequestPath=keep"
+      - "--accesslog.fields.names.RequestScheme=keep"
+      - "--accesslog.fields.names.RequestMethod=keep"
+      - "--accesslog.fields.names.RequestProtocol=keep"
+      - "--accesslog.fields.names.RequestPort=keep"
+      - "--accesslog.fields.names.RequestQuery=keep"
+      - "--accesslog.fields.names.DownstreamURL=keep"
+      - "--accesslog.fields.names.UserAgent=keep"
+      - "--accesslog.fields.names.Duration=keep"
+      - "--experimental.plugins.traefik-modsecurity-plugin.moduleName=github.com/acouvreur/traefik-modsecurity-plugin"
+      - "--experimental.plugins.traefik-modsecurity-plugin.version=v1.3.0"
+      - "--experimental.plugins.rewritebody.moduleName=github.com/traefik/plugin-rewritebody"
+      - "--experimental.plugins.rewritebody.version=v0.3.1"
+      - "${TRAEFIK_COMMAND:-}"
+    deploy:
+      mode: ${TRAEFIK_DEPLOY_MODE:-replicated}
+      replicas: ${TRAEFIK_REPLICAS:-1}
+      placement:
+        constraints:
+          - ${TRAEFIK_DEPLOY_CONSTRAINTS:-node.role == manager}
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+      update_config:
+        order: stop-first
+        failure_action: rollback
+      labels:
+        - "traefik.enable=${TRAEFIK_LABELS_SWARM_ENABLE:-false}"
+        ## Middleware configuration
+        - "traefik.http.middlewares.redirect-to-websecure.redirectscheme.scheme=https"
+        - "traefik.http.middlewares.redirect-to-websecure.redirectscheme.permanent=true"
+        - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+        - "traefik.http.middlewares.redirect-to-https.redirectscheme.permanent=true"
+        - "traefik.http.middlewares.forward-https-headers.headers.customrequestheaders.X-Forwarded-Proto=https"
+        - "traefik.http.middlewares.forward-https-headers.headers.customrequestheaders.X-Forwarded-Port=443"
+        # htpasswd hashes use $ → double each when passed through Compose/Swarm interpolation (cenadmin:$$apr1$$...)
+        - "traefik.http.middlewares.basic-auth.basicAuth.users=${TRAEFIK_BASIC_AUTH_CREDENTIALS}"
+        ## Dummy port for Swarm provider when routing to api@internal
+        - "traefik.http.services.traefik.loadbalancer.server.port=8080"
+        # ## Secure router configuration
+        - "traefik.http.routers.traefik.tls=${TRAEFIK_TLS_ENABLED:-false}"
+        - "traefik.http.routers.traefik.tls.certresolver=${TRAEFIK_TLS_CERTRESOLVER:-letsencrypt}"
+        - "traefik.http.routers.traefik.entrypoints=${TRAEFIK_ENTRYPOINTS:-web}"
+        - "traefik.http.routers.traefik.rule=Host(`${DOMAIN:-example.com}`) && PathPrefix(`${TRAEFIK_BASE_PATH:-/traefik}`)"
+        - "traefik.http.routers.traefik.service=api@internal"
+        - "traefik.http.routers.traefik.middlewares=${TRAEFIK_MIDDLEWARES:-}"
+        ## Homepage configuration
+        - "homepage.group=${HOMEPAGE_GROUP:-Infra}"
+        - "homepage.name=${HOMEPAGE_NAME:-Traefik}"
+        - "homepage.icon=${HOMEPAGE_ICON:-traefik.png}"
+        - "homepage.href=http://${DOMAIN:-example.com}${TRAEFIK_BASE_PATH:-/traefik}"
+        - "homepage.description=${HOMEPAGE_DESCRIPTION:-Traefik is a modern HTTP reverse proxy and load balancer.}"
+        - "homepage.siteMonitor=http://traefik${TRAEFIK_BASE_PATH:-/traefik}"
+        - "homepage.widget.type=traefik"
+        - "homepage.widget.url=http://traefik${TRAEFIK_BASE_PATH:-/traefik}"
+    labels:
+      - "traefik.enable=${TRAEFIK_LABELS_DOCKER_ENABLE:-true}"
+      ## Middleware configuration
+      - "traefik.http.middlewares.redirect-to-websecure.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.redirect-to-websecure.redirectscheme.permanent=true"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.permanent=true"
+      - "traefik.http.middlewares.forward-https-headers.headers.customrequestheaders.X-Forwarded-Proto=https"
+      - "traefik.http.middlewares.forward-https-headers.headers.customrequestheaders.X-Forwarded-Port=443"
+      # htpasswd hashes use $ → double each when passed through Compose/Swarm interpolation (cenadmin:$$apr1$$...)
+      - "traefik.http.middlewares.basic-auth.basicAuth.users=${TRAEFIK_BASIC_AUTH_CREDENTIALS}"
+      ## Dummy port for Swarm provider when routing to api@internal
+      - "traefik.http.services.traefik.loadbalancer.server.port=8080"
+      # ## Secure router configuration
+      - "traefik.http.routers.traefik.tls=${TRAEFIK_TLS_ENABLED:-false}"
+      - "traefik.http.routers.traefik.tls.certresolver=${TRAEFIK_TLS_CERTRESOLVER:-letsencrypt}"
+      - "traefik.http.routers.traefik.entrypoints=${TRAEFIK_ENTRYPOINTS:-web}"
+      - "traefik.http.routers.traefik.rule=Host(`${DOMAIN:-example.com}`) && PathPrefix(`${TRAEFIK_BASE_PATH:-/traefik}`)"
+      - "traefik.http.routers.traefik.service=api@internal"
+      - "traefik.http.routers.traefik.middlewares=${TRAEFIK_MIDDLEWARES:-}"
+      ## Homepage configuration
+      - "homepage.group=${HOMEPAGE_GROUP:-Infra}"
+      - "homepage.name=${HOMEPAGE_NAME:-Traefik}"
+      - "homepage.icon=${HOMEPAGE_ICON:-traefik.png}"
+      - "homepage.href=http://${DOMAIN:-example.com}${TRAEFIK_BASE_PATH:-/traefik}"
+      - "homepage.description=${HOMEPAGE_DESCRIPTION:-Traefik is a modern HTTP reverse proxy and load balancer.}"
+      - "homepage.siteMonitor=http://traefik${TRAEFIK_BASE_PATH:-/traefik}"
+      - "homepage.widget.type=traefik"
+      - "homepage.widget.url=http://traefik${TRAEFIK_BASE_PATH:-/traefik}"
+
+  traefik-certs-dumper:
+    image: docker.io/ldez/traefik-certs-dumper:v2.8.3
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        apk add --no-cache jq
+        dest="/etc/certificates"
+        started=""
+        while true; do
+          for f in "$$dest"/*.json; do
+            [ -f "$$f" ] || continue
+            case " $$started " in *" $$f "*) continue ;; esac
+            [ -s "$$f" ] || continue
+            [ "$$(jq -r '[.[].Certificates | length] | add // 0' "$$f" 2>/dev/null)" = "0" ] && continue
+            traefik-certs-dumper file --version v2 --watch --source "$$f" --dest "$$dest" &
+            started="$$started $$f"
+          done
+          sleep 5
+        done
+    deploy:
+      mode: ${TRAEFIK_DEPLOY_MODE:-replicated}
+      replicas: ${TRAEFIK_REPLICAS:-1}
+      placement:
+        constraints:
+          - ${TRAEFIK_DEPLOY_CONSTRAINTS:-node.role == manager}
+    depends_on:
+      - traefik
+    volumes:
+      - ${TRAEFIK_CERTIFICATES_DIR:-traefik_certificates}:/etc/certificates:z
+
+  # traefik-waf:
+  #   image: ${WAF_IMAGE:-docker.io/owasp/modsecurity-crs:apache}
+  #   volumes:
+  #     - ${WAF_LOGS_DIR:-traefik-waf_logs}:/var/log/apache2:z
+  #   networks:
+  #     default:
+  #   deploy:
+  #     mode: ${TRAEFIK_DEPLOY_MODE:-replicated}
+  #     replicas: ${TRAEFIK_REPLICAS:-1}
+  #     placement:
+  #       constraints:
+  #         - ${TRAEFIK_DEPLOY_CONSTRAINTS:-node.role == manager}
