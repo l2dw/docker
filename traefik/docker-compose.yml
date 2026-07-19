@@ -42,16 +42,17 @@ services:
         protocol: tcp
         mode: ${TRAEFIK_PORT_MODE:-host}
     volumes:
+      # Static config (providers, TLS to Docker API, …). Site copies: config/traefik.atelier.yml
+      - ${TRAEFIK_CONFIG_FILE:-./traefik.yml}:/etc/traefik/traefik.yml:ro
       - ${TRAEFIK_LOGS_DIR:-traefik_logs}:/var/log/traefik
       - ${TRAEFIK_CERTIFICATES_DIR:-traefik_certificates}:/etc/traefik/certificates:z
       - ${TRAEFIK_RULES_DIR:-traefik_rules}:/etc/traefik/rules
       - ${DOCKER_RUNTIME_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
     command:
-      - "--global.sendAnonymousUsage=false"
-      - "--api.dashboard=true"
-      - "--api.insecure=true"
+      # Providers (docker/swarm/file + TLS) live in traefik.yml — CLI wins over file, so do not
+      # pass empty --providers.*.tls.* here (that forces HTTPS on unix:// and breaks docker).
+      - "--configFile=/etc/traefik/traefik.yml"
       - "--api.basePath=${TRAEFIK_BASE_PATH:-/traefik}"
-      - "--entrypoints.web.address=:80"
       - "--entrypoints.web.transport.respondingTimeouts.readTimeout=${TRAEFIK_TRANSPORT_READ_TIMEOUT:-600s}"
       - "--entrypoints.web.transport.respondingTimeouts.writeTimeout=${TRAEFIK_TRANSPORT_WRITE_TIMEOUT:-600s}"
       - "--entrypoints.web.transport.respondingTimeouts.idleTimeout=${TRAEFIK_TRANSPORT_IDLE_TIMEOUT:-180s}"
@@ -66,18 +67,18 @@ services:
       - "--providers.swarm.exposedbydefault=false"
       - "--providers.swarm.network=${TRAEFIK_PROVIDERS_SWARM_NETWORK:-dokploy-network}"
       - "--providers.swarm.watch=${TRAEFIK_PROVIDERS_SWARM:-true}"
-      # Remote Docker TCP TLS (paths under /etc/traefik/certificates/…). Leave unset for local unix://.
-      - "--providers.swarm.tls.ca=${TRAEFIK_PROVIDERS_SWARM_TLS_CA:-}"
-      - "--providers.swarm.tls.cert=${TRAEFIK_PROVIDERS_SWARM_TLS_CERT:-}"
-      - "--providers.swarm.tls.key=${TRAEFIK_PROVIDERS_SWARM_TLS_KEY:-}"
+      # # Remote Docker TCP TLS (paths under /etc/traefik/certificates/…). Leave unset for local unix://.
+      # - "--providers.swarm.tls.ca=${TRAEFIK_PROVIDERS_SWARM_TLS_CA:-}"
+      # - "--providers.swarm.tls.cert=${TRAEFIK_PROVIDERS_SWARM_TLS_CERT:-}"
+      # - "--providers.swarm.tls.key=${TRAEFIK_PROVIDERS_SWARM_TLS_KEY:-}"
       - "--providers.docker=${TRAEFIK_PROVIDERS_DOCKER:-true}"
       - "--providers.docker.exposedByDefault=false"
       - "--providers.docker.endpoint=${TRAEFIK_PROVIDERS_DOCKER_ENDPOINT:-unix:///var/run/docker.sock}"
       - "--providers.docker.network=${TRAEFIK_PROVIDERS_DOCKER_NETWORK:-dokploy-network}"
       - "--providers.docker.watch=${TRAEFIK_PROVIDERS_DOCKER:-true}"
-      - "--providers.docker.tls.ca=${TRAEFIK_PROVIDERS_DOCKER_TLS_CA:-}"
-      - "--providers.docker.tls.cert=${TRAEFIK_PROVIDERS_DOCKER_TLS_CERT:-}"
-      - "--providers.docker.tls.key=${TRAEFIK_PROVIDERS_DOCKER_TLS_KEY:-}"
+      # - "--providers.docker.tls.ca=${TRAEFIK_PROVIDERS_DOCKER_TLS_CA:-}"
+      # - "--providers.docker.tls.cert=${TRAEFIK_PROVIDERS_DOCKER_TLS_CERT:-}"
+      # - "--providers.docker.tls.key=${TRAEFIK_PROVIDERS_DOCKER_TLS_KEY:-}"
       - "--providers.file.directory=/etc/traefik/rules"
       - "--providers.file.watch=true"
       # HTTP-01 on :80 — stable with WebSocket ALPN (http/1.1 only); TLS-ALPN caused failed orders + LE rate limits.

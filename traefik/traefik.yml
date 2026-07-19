@@ -1,0 +1,60 @@
+# Traefik static config (default: local unix socket).
+# Mounted as /etc/traefik/traefik.yml — use this file (or a copy) instead of
+# packing provider TLS into Compose CLI flags.
+#
+# Priority: CLI > env > file. Do not set empty --providers.*.tls.* on the CLI
+# or Traefik will speak HTTPS to the unix socket.
+#
+# Copy / adapt:
+#   config/traefik.atelier.yml  → remote Swarm TCP + TLS
+
+global:
+  sendAnonymousUsage: false
+
+api:
+  dashboard: true
+  insecure: true
+  # basePath is usually set via CLI: --api.basePath=/traefik
+
+ping: {}
+
+log:
+  level: INFO
+
+accessLog:
+  filePath: /var/log/traefik/access.log
+  format: json
+
+metrics:
+  prometheus: {}
+
+serversTransport:
+  insecureSkipVerify: true
+
+entryPoints:
+  web:
+    address: ":80"
+  websecure:
+    address: ":443"
+
+providers:
+  # Dynamic file routes (middlewares, routers) — not this static file
+  file:
+    directory: /etc/traefik/rules
+    watch: true
+
+  docker:
+    endpoint: "unix:///var/run/docker.sock"
+    exposedByDefault: false
+    network: dokploy-network
+    watch: true
+    # tls:   # only for tcp://… Docker API — omit for unix://
+
+  swarm:
+    endpoint: "unix:///var/run/docker.sock"
+    exposedByDefault: false
+    network: dokploy-network
+    watch: true
+    # tls:   # only for tcp://… Docker API — omit for unix://
+
+# ACME / plugins / api.basePath stay on Compose CLI (env-interpolated).
