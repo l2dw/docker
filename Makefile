@@ -320,7 +320,7 @@ TRAEFIK_STACK_NAME := traefik
 TRAEFIK_SERVICES_SHORT := traefik
 traefik-pull-images: ## Pull images for the traefik stack
 	$(MAKE) docker-pull-images PROJECT_NAME=$(TRAEFIK_STACK_NAME)
-traefik-stack-up: .traefik-stack-setup ## Deploy the traefik stack
+traefik-stack-up: ## Deploy the traefik stack
 	$(MAKE) stack-deploy STACK_NAME=$(TRAEFIK_STACK_NAME)
 traefik-stack-down: ## Remove the traefik stack
 	$(MAKE) stack-rm STACK_NAME=$(TRAEFIK_STACK_NAME)
