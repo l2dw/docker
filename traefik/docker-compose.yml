@@ -45,6 +45,7 @@ services:
       # Static config (providers, TLS to Docker API, …). Site copies: config/traefik.atelier.yml
       # - ${TRAEFIK_CONFIG_FILE:-./traefik.yml}:/etc/traefik/traefik.yml:ro
       - ${TRAEFIK_LOGS_DIR:-traefik_logs}:/var/log/traefik
+      - ${TRAEFIK_CONFIG_DIR:-traefik_config}:/etc/traefik:z
       - ${TRAEFIK_CERTIFICATES_DIR:-traefik_certificates}:/etc/traefik/certificates:z
       - ${TRAEFIK_RULES_DIR:-traefik_rules}:/etc/traefik/rules
       - ${DOCKER_RUNTIME_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
@@ -137,14 +138,14 @@ services:
         # htpasswd hashes use $ → double each when passed through Compose/Swarm interpolation (cenadmin:$$apr1$$...)
         - "traefik.http.middlewares.basic-auth.basicAuth.users=${TRAEFIK_BASIC_AUTH_CREDENTIALS}"
         ## Dummy port for Swarm provider when routing to api@internal
-        - "traefik.http.services.traefik.loadbalancer.server.port=8080"
+        - "traefik.http.services.${APP_NAME:-traefik}.loadbalancer.server.port=8080"
         # ## Secure router configuration
-        - "traefik.http.routers.traefik.tls=${TRAEFIK_TLS_ENABLED:-false}"
-        - "traefik.http.routers.traefik.tls.certresolver=${TRAEFIK_TLS_CERTRESOLVER:-letsencrypt}"
-        - "traefik.http.routers.traefik.entrypoints=${TRAEFIK_ENTRYPOINTS:-web}"
-        - "traefik.http.routers.traefik.rule=Host(`${TRAEFIK_DOMAIN:-example.com}`) && PathPrefix(`${TRAEFIK_BASE_PATH:-/traefik}`)"
-        - "traefik.http.routers.traefik.service=api@internal"
-        - "traefik.http.routers.traefik.middlewares=${TRAEFIK_MIDDLEWARES:-}"
+        - "traefik.http.routers.${APP_NAME:-traefik}.tls=${TRAEFIK_TLS_ENABLED:-false}"
+        - "traefik.http.routers.${APP_NAME:-traefik}.tls.certresolver=${TRAEFIK_TLS_CERTRESOLVER:-letsencrypt}"
+        - "traefik.http.routers.${APP_NAME:-traefik}.entrypoints=${TRAEFIK_ENTRYPOINTS:-web}"
+        - "traefik.http.routers.${APP_NAME:-traefik}.rule=Host(`${TRAEFIK_DOMAIN:-example.com}`) && PathPrefix(`${TRAEFIK_BASE_PATH:-/traefik}`)"
+        - "traefik.http.routers.${APP_NAME:-traefik}.service=api@internal"
+        - "traefik.http.routers.${APP_NAME:-traefik}.middlewares=${TRAEFIK_MIDDLEWARES:-}"
         ## Homepage configuration
         - "homepage.group=${HOMEPAGE_GROUP:-Infra}"
         - "homepage.name=${HOMEPAGE_NAME:-Traefik}"
@@ -166,14 +167,14 @@ services:
       # htpasswd hashes use $ → double each when passed through Compose/Swarm interpolation (cenadmin:$$apr1$$...)
       - "traefik.http.middlewares.basic-auth.basicAuth.users=${TRAEFIK_BASIC_AUTH_CREDENTIALS}"
       ## Dummy port for Swarm provider when routing to api@internal
-      - "traefik.http.services.traefik.loadbalancer.server.port=8080"
+      - "traefik.http.services.${APP_NAME:-traefik}.loadbalancer.server.port=8080"
       # ## Secure router configuration
-      - "traefik.http.routers.traefik.tls=${TRAEFIK_TLS_ENABLED:-false}"
-      - "traefik.http.routers.traefik.tls.certresolver=${TRAEFIK_TLS_CERTRESOLVER:-letsencrypt}"
-      - "traefik.http.routers.traefik.entrypoints=${TRAEFIK_ENTRYPOINTS:-web}"
-      - "traefik.http.routers.traefik.rule=Host(`${TRAEFIK_DOMAIN:-example.com}`) && PathPrefix(`${TRAEFIK_BASE_PATH:-/traefik}`)"
-      - "traefik.http.routers.traefik.service=api@internal"
-      - "traefik.http.routers.traefik.middlewares=${TRAEFIK_MIDDLEWARES:-}"
+      - "traefik.http.routers.${APP_NAME:-traefik}.tls=${TRAEFIK_TLS_ENABLED:-false}"
+      - "traefik.http.routers.${APP_NAME:-traefik}.tls.certresolver=${TRAEFIK_TLS_CERTRESOLVER:-letsencrypt}"
+      - "traefik.http.routers.${APP_NAME:-traefik}.entrypoints=${TRAEFIK_ENTRYPOINTS:-web}"
+      - "traefik.http.routers.${APP_NAME:-traefik}.rule=Host(`${TRAEFIK_DOMAIN:-example.com}`) && PathPrefix(`${TRAEFIK_BASE_PATH:-/traefik}`)"
+      - "traefik.http.routers.${APP_NAME:-traefik}.service=api@internal"
+      - "traefik.http.routers.${APP_NAME:-traefik}.middlewares=${TRAEFIK_MIDDLEWARES:-}"
       ## Homepage configuration
       - "homepage.group=${HOMEPAGE_GROUP:-Infra}"
       - "homepage.name=${HOMEPAGE_NAME:-Traefik}"
