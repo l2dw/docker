@@ -43,25 +43,45 @@ services:
         mode: ${TRAEFIK_PORT_MODE:-host}
     volumes:
       # Static config (providers, TLS to Docker API, …). Site copies: config/traefik.atelier.yml
-      - ${TRAEFIK_CONFIG_FILE:-./traefik.yml}:/etc/traefik/traefik.yml:ro
+      # - ${TRAEFIK_CONFIG_FILE:-./traefik.yml}:/etc/traefik/traefik.yml:ro
       - ${TRAEFIK_LOGS_DIR:-traefik_logs}:/var/log/traefik
       - ${TRAEFIK_CERTIFICATES_DIR:-traefik_certificates}:/etc/traefik/certificates:z
       - ${TRAEFIK_RULES_DIR:-traefik_rules}:/etc/traefik/rules
       - ${DOCKER_RUNTIME_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
     command:
-      # Provider endpoints/TLS live in TRAEFIK_CONFIG_FILE (traefik.yml).
-      # CLI wins over file — do not pass empty --providers.*.tls.* (forces HTTPS on unix://).
-      # On atelier (remote swarm + TLS), set TRAEFIK_PROVIDERS_DOCKER_ENABLED=false.
-      - "--configFile=/etc/traefik/traefik.yml"
+      - "--global.sendAnonymousUsage=false"
+      - "--api.dashboard=true"
+      - "--api.insecure=true"
       - "--api.basePath=${TRAEFIK_BASE_PATH:-/traefik}"
+      - "--entrypoints.web.address=:80"
       - "--entrypoints.web.transport.respondingTimeouts.readTimeout=${TRAEFIK_TRANSPORT_READ_TIMEOUT:-600s}"
       - "--entrypoints.web.transport.respondingTimeouts.writeTimeout=${TRAEFIK_TRANSPORT_WRITE_TIMEOUT:-600s}"
       - "--entrypoints.web.transport.respondingTimeouts.idleTimeout=${TRAEFIK_TRANSPORT_IDLE_TIMEOUT:-180s}"
+      - "--entrypoints.websecure.address=:443"
       - "--entrypoints.websecure.transport.respondingTimeouts.readTimeout=${TRAEFIK_TRANSPORT_READ_TIMEOUT:-600s}"
       - "--entrypoints.websecure.transport.respondingTimeouts.writeTimeout=${TRAEFIK_TRANSPORT_WRITE_TIMEOUT:-600s}"
       - "--entrypoints.websecure.transport.respondingTimeouts.idleTimeout=${TRAEFIK_TRANSPORT_IDLE_TIMEOUT:-180s}"
-      - "--providers.swarm=${TRAEFIK_PROVIDERS_SWARM_ENABLED:-true}"
-      - "--providers.docker=${TRAEFIK_PROVIDERS_DOCKER_ENABLED:-true}"
+      - "--serversTransport.insecureSkipVerify=true"
+      - "--providers.swarm=${TRAEFIK_PROVIDERS_SWARM:-true}"
+      # Traefik v3 requires a scheme: unix://… or tcp://…
+      - "--providers.swarm.endpoint=${TRAEFIK_PROVIDERS_SWARM_ENDPOINT:-unix:///var/run/docker.sock}"
+      - "--providers.swarm.exposedbydefault=false"
+      - "--providers.swarm.network=${TRAEFIK_PROVIDERS_SWARM_NETWORK:-dokploy-network}"
+      - "--providers.swarm.watch=${TRAEFIK_PROVIDERS_SWARM:-true}"
+      # Remote Docker TCP TLS (paths under /etc/traefik/certificates/…). Leave unset for local unix://.
+      - "--providers.swarm.tls.ca=${TRAEFIK_PROVIDERS_SWARM_TLS_CA:-}"
+      - "--providers.swarm.tls.cert=${TRAEFIK_PROVIDERS_SWARM_TLS_CERT:-}"
+      - "--providers.swarm.tls.key=${TRAEFIK_PROVIDERS_SWARM_TLS_KEY:-}"
+      - "--providers.docker=${TRAEFIK_PROVIDERS_DOCKER:-true}"
+      - "--providers.docker.exposedByDefault=false"
+      - "--providers.docker.endpoint=${TRAEFIK_PROVIDERS_DOCKER_ENDPOINT:-unix:///var/run/docker.sock}"
+      - "--providers.docker.network=${TRAEFIK_PROVIDERS_DOCKER_NETWORK:-dokploy-network}"
+      - "--providers.docker.watch=${TRAEFIK_PROVIDERS_DOCKER:-true}"
+      - "--providers.docker.tls.ca=${TRAEFIK_PROVIDERS_DOCKER_TLS_CA:-}"
+      - "--providers.docker.tls.cert=${TRAEFIK_PROVIDERS_DOCKER_TLS_CERT:-}"
+      - "--providers.docker.tls.key=${TRAEFIK_PROVIDERS_DOCKER_TLS_KEY:-}"
+      - "--providers.file.directory=/etc/traefik/rules"
+      - "--providers.file.watch=true"
       # HTTP-01 on :80 — stable with WebSocket ALPN (http/1.1 only); TLS-ALPN caused failed orders + LE rate limits.
       - "--certificatesresolvers.default.acme.httpchallenge=true"
       - "--certificatesresolvers.default.acme.httpchallenge.entrypoint=web"
@@ -91,6 +111,7 @@ services:
       - "--experimental.plugins.traefik-modsecurity-plugin.version=v1.3.0"
       - "--experimental.plugins.rewritebody.moduleName=github.com/traefik/plugin-rewritebody"
       - "--experimental.plugins.rewritebody.version=v0.3.1"
+      # - "--configFile=/etc/traefik/traefik.yml"
       - "${TRAEFIK_COMMAND:-}"
     deploy:
       mode: ${TRAEFIK_DEPLOY_MODE:-replicated}
