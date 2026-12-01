@@ -25,7 +25,7 @@ sudo sysctl -w fs.file-max=131072
 #   fs.file-max=131072
 ```
 
-`make sonarqube-setup` prints a WARNING when the local values are too low (or a note when they cannot be read, e.g. remote Docker host / macOS). Default memory limits: `SONARQUBE_MEMORY_LIMIT=1G` (kept at the convention default on purpose; SonarQube usually needs ~4G, raise it if the container is OOM-killed), `SONARQUBE_DB_MEMORY_LIMIT=1G`.
+`make sonarqube-setup` prints a WARNING when the local values are too low (or a note when they cannot be read, e.g. remote Docker host / macOS). Default memory limits: `SONARQUBE_MEMORY_LIMIT=2G` (set on purpose; SonarQube usually needs ~4G, raise it if the container is OOM-killed), `SONARQUBE_DB_MEMORY_LIMIT=1G`.
 
 ## Files
 
