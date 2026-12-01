@@ -1,0 +1,58 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-renovate-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  cache:
+    name: ${RENOVATE_CACHE_VOLUME_NAME:-renovate_cache}
+    external: ${RENOVATE_CACHE_VOLUME_EXTERNAL:-false}
+    driver: ${RENOVATE_CACHE_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${RENOVATE_CACHE_VOLUME_TYPE:-}
+      o: ${RENOVATE_CACHE_VOLUME_OPTS:-}
+      device: ${RENOVATE_CACHE_VOLUME_PATH:-}
+
+services:
+  renovate:
+    image: ${RENOVATE_IMAGE:-ghcr.io/renovatebot/renovate:45}
+    restart: ${RENOVATE_RESTART:-no}
+    privileged: ${RENOVATE_PRIVILEGED:-false}
+    env_file:
+      - ${RENOVATE_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - LOG_LEVEL=${RENOVATE_LOG_LEVEL:-info}
+      - RENOVATE_PLATFORM=${RENOVATE_PLATFORM:-gitlab}
+      - RENOVATE_ENDPOINT=${RENOVATE_ENDPOINT:-https://gitlab.example.com/api/v4/}
+      - RENOVATE_TOKEN=${RENOVATE_TOKEN:-}
+      - RENOVATE_GIT_AUTHOR=${RENOVATE_GIT_AUTHOR:-Renovate Bot <renovate@example.com>}
+      - RENOVATE_AUTODISCOVER=${RENOVATE_AUTODISCOVER:-true}
+      - RENOVATE_AUTODISCOVER_FILTER=${RENOVATE_AUTODISCOVER_FILTER:-example-group/*}
+    volumes:
+      - cache:${RENOVATE_CACHE_VOLUME_DIR:-/tmp/renovate}:z
+    deploy:
+      mode: ${RENOVATE_DEPLOY_MODE:-replicated}
+      replicas: ${RENOVATE_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${RENOVATE_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${RENOVATE_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${RENOVATE_RESTART_POLICY_CONDITION:-none}
+        delay: ${RENOVATE_RESTART_POLICY_DELAY:-5s}
+        max_attempts: ${RENOVATE_RESTART_POLICY_MAX_ATTEMPTS:-3}
+      labels:
+        - "homepage.group=${RENOVATE_HOMEPAGE_GROUP:-DevOps}"
+        - "homepage.name=${RENOVATE_HOMEPAGE_NAME:-Renovate}"
+        - "homepage.icon=${RENOVATE_HOMEPAGE_ICON:-renovate.png}"
+        - "homepage.href=${RENOVATE_HOMEPAGE_URL:-}"
+        - "homepage.description=${RENOVATE_HOMEPAGE_DESCRIPTION:-Renovate dependency update bot (batch job)}"
+    labels:
+      - "homepage.group=${RENOVATE_HOMEPAGE_GROUP:-DevOps}"
+      - "homepage.name=${RENOVATE_HOMEPAGE_NAME:-Renovate}"
+      - "homepage.icon=${RENOVATE_HOMEPAGE_ICON:-renovate.png}"
+      - "homepage.href=${RENOVATE_HOMEPAGE_URL:-}"
+      - "homepage.description=${RENOVATE_HOMEPAGE_DESCRIPTION:-Renovate dependency update bot (batch job)}"
