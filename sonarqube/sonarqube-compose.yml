@@ -1,0 +1,94 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-sonarqube-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  data:
+    name: ${SONARQUBE_DATA_VOLUME_NAME:-sonarqube_data}
+    external: ${SONARQUBE_DATA_VOLUME_EXTERNAL:-false}
+    driver: ${SONARQUBE_DATA_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${SONARQUBE_DATA_VOLUME_TYPE:-}
+      o: ${SONARQUBE_DATA_VOLUME_OPTS:-}
+      device: ${SONARQUBE_DATA_VOLUME_PATH:-}
+
+  extensions:
+    name: ${SONARQUBE_EXTENSIONS_VOLUME_NAME:-sonarqube_extensions}
+    external: ${SONARQUBE_EXTENSIONS_VOLUME_EXTERNAL:-false}
+    driver: ${SONARQUBE_EXTENSIONS_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${SONARQUBE_EXTENSIONS_VOLUME_TYPE:-}
+      o: ${SONARQUBE_EXTENSIONS_VOLUME_OPTS:-}
+      device: ${SONARQUBE_EXTENSIONS_VOLUME_PATH:-}
+
+  logs:
+    name: ${SONARQUBE_LOGS_VOLUME_NAME:-sonarqube_logs}
+    external: ${SONARQUBE_LOGS_VOLUME_EXTERNAL:-false}
+    driver: ${SONARQUBE_LOGS_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${SONARQUBE_LOGS_VOLUME_TYPE:-}
+      o: ${SONARQUBE_LOGS_VOLUME_OPTS:-}
+      device: ${SONARQUBE_LOGS_VOLUME_PATH:-}
+
+
+services:
+  sonarqube:
+    image: ${SONARQUBE_IMAGE:-docker.io/library/sonarqube:25.12.0.117093-community}
+    restart: ${SONARQUBE_RESTART:-unless-stopped}
+    privileged: ${SONARQUBE_PRIVILEGED:-false}
+    env_file:
+      - ${SONARQUBE_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - SONAR_JDBC_URL=${SONARQUBE_JDBC_URL:-jdbc:postgresql://sonarqube-db:5432/sonarqube}
+      - SONAR_JDBC_USERNAME=${SONARQUBE_DB_USER:-sonarqube}
+      - SONAR_JDBC_PASSWORD=${SONARQUBE_DB_PASSWORD:-}
+      - SONAR_WEB_CONTEXT=${SONARQUBE_BASE_PATH:-}
+    volumes:
+      - data:${SONARQUBE_DATA_VOLUME_DIR:-/opt/sonarqube/data}:z
+      - extensions:${SONARQUBE_EXTENSIONS_VOLUME_DIR:-/opt/sonarqube/extensions}:z
+      - logs:${SONARQUBE_LOGS_VOLUME_DIR:-/opt/sonarqube/logs}:z
+    deploy:
+      mode: ${SONARQUBE_DEPLOY_MODE:-replicated}
+      replicas: ${SONARQUBE_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${SONARQUBE_MEMORY_LIMIT:-4G}
+      placement:
+        constraints:
+          - ${SONARQUBE_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${SONARQUBE_RESTART_POLICY_CONDITION:-any}
+        delay: ${SONARQUBE_RESTART_POLICY_DELAY:-5s}
+        max_attempts: ${SONARQUBE_RESTART_POLICY_MAX_ATTEMPTS:-3}
+      labels:
+        - "traefik.enable=${SONARQUBE_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
+        - "traefik.http.services.${APP_NAME:-sonarqube}.loadbalancer.server.port=${SONARQUBE_PORT:-9000}"
+        - "traefik.http.routers.${APP_NAME:-sonarqube}.entrypoints=${SONARQUBE_ENTRYPOINTS:-web}"
+        - "traefik.http.routers.${APP_NAME:-sonarqube}.rule=Host(`${SONARQUBE_DOMAIN:-sonarqube.example.com}`) && PathPrefix(`${SONARQUBE_BASE_PATH:-/}`)"
+        - "traefik.http.routers.${APP_NAME:-sonarqube}.service=${APP_NAME:-sonarqube}"
+        - "traefik.http.routers.${APP_NAME:-sonarqube}.middlewares=${SONARQUBE_MIDDLEWARES:-}"
+        - "traefik.http.routers.${APP_NAME:-sonarqube}.tls=${SONARQUBE_TLS_ENABLED:-false}"
+        - "traefik.http.routers.${APP_NAME:-sonarqube}.tls.certresolver=${SONARQUBE_TLS_CERTRESOLVER:-letsencrypt}"
+        - "homepage.group=${SONARQUBE_HOMEPAGE_GROUP:-Quality}"
+        - "homepage.name=${SONARQUBE_HOMEPAGE_NAME:-SonarQube}"
+        - "homepage.icon=${SONARQUBE_HOMEPAGE_ICON:-sonarqube.png}"
+        - "homepage.href=${SONARQUBE_HOMEPAGE_URL:-}"
+        - "homepage.description=${SONARQUBE_HOMEPAGE_DESCRIPTION:-Code quality and security analysis}"
+        - "homepage.siteMonitor=${SONARQUBE_HOMEPAGE_SITEMONITOR:-http://sonarqube:9000}"
+    labels:
+      - "traefik.enable=${SONARQUBE_TRAEFIK_LABELS_DOCKER_ENABLE:-true}"
+      - "traefik.http.services.${APP_NAME:-sonarqube}.loadbalancer.server.port=${SONARQUBE_PORT:-9000}"
+      - "traefik.http.routers.${APP_NAME:-sonarqube}.entrypoints=${SONARQUBE_ENTRYPOINTS:-web}"
+      - "traefik.http.routers.${APP_NAME:-sonarqube}.rule=Host(`${SONARQUBE_DOMAIN:-sonarqube.example.com}`) && PathPrefix(`${SONARQUBE_BASE_PATH:-/}`)"
+      - "traefik.http.routers.${APP_NAME:-sonarqube}.service=${APP_NAME:-sonarqube}"
+      - "traefik.http.routers.${APP_NAME:-sonarqube}.middlewares=${SONARQUBE_MIDDLEWARES:-}"
+      - "traefik.http.routers.${APP_NAME:-sonarqube}.tls=${SONARQUBE_TLS_ENABLED:-false}"
+      - "traefik.http.routers.${APP_NAME:-sonarqube}.tls.certresolver=${SONARQUBE_TLS_CERTRESOLVER:-letsencrypt}"
+      - "homepage.group=${SONARQUBE_HOMEPAGE_GROUP:-Quality}"
+      - "homepage.name=${SONARQUBE_HOMEPAGE_NAME:-SonarQube}"
+      - "homepage.icon=${SONARQUBE_HOMEPAGE_ICON:-sonarqube.png}"
+      - "homepage.href=${SONARQUBE_HOMEPAGE_URL:-}"
+      - "homepage.description=${SONARQUBE_HOMEPAGE_DESCRIPTION:-Code quality and security analysis}"
+      - "homepage.siteMonitor=${SONARQUBE_HOMEPAGE_SITEMONITOR:-http://sonarqube:9000}"
