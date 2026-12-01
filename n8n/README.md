@@ -35,7 +35,7 @@ Per-role files are not symlinked at the repo root. Root symlinks: `compose.yml`,
 
 ## Base path
 
-n8n has `N8N_PATH`, but its docs warn it causes issues behind reverse proxies. Default `N8N_BASE_PATH=/` (host-only routing on a dedicated subdomain). `N8N_BASE_PATH` feeds both the Traefik `PathPrefix` and `N8N_PATH`; empty or `/` is always allowed. Set `N8N_DOMAIN`, `N8N_PROTOCOL` and `N8N_WEBHOOK_URL` to the public URL. `APP_NAME=n8n` scopes Traefik router/service names (Dokploy may override). `N8N_HOMEPAGE_URL` is empty by default.
+n8n has `N8N_PATH`, but its docs warn it causes issues behind reverse proxies. Default `N8N_BASE_PATH=/n8n` (kept on purpose; n8n can be flaky behind reverse proxies, set it empty or `/` for host-only routing on a dedicated subdomain). `N8N_BASE_PATH` feeds both the Traefik `PathPrefix` and `N8N_PATH`; empty or `/` is always allowed. Set `N8N_DOMAIN`, `N8N_PROTOCOL` and `N8N_WEBHOOK_URL` to the public URL. `APP_NAME=n8n` scopes Traefik router/service names (Dokploy may override). `N8N_HOMEPAGE_URL` is empty by default.
 
 ## Networks
 
