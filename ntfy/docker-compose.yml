@@ -1,0 +1,93 @@
+# ntfy stack - compose.yml (no Traefik) and docker-compose.yml are kept in sync except Traefik labels.
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-ntfy-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  cache:
+    name: ${NTFY_CACHE_VOLUME_NAME:-ntfy_cache}
+    external: ${NTFY_CACHE_VOLUME_EXTERNAL:-false}
+    driver: ${NTFY_CACHE_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${NTFY_CACHE_VOLUME_TYPE:-}
+      o: ${NTFY_CACHE_VOLUME_OPTS:-}
+      device: ${NTFY_CACHE_VOLUME_PATH:-}
+  config:
+    name: ${NTFY_CONFIG_VOLUME_NAME:-ntfy_config}
+    external: ${NTFY_CONFIG_VOLUME_EXTERNAL:-false}
+    driver: ${NTFY_CONFIG_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${NTFY_CONFIG_VOLUME_TYPE:-}
+      o: ${NTFY_CONFIG_VOLUME_OPTS:-}
+      device: ${NTFY_CONFIG_VOLUME_PATH:-}
+
+services:
+  ntfy:
+    image: ${NTFY_IMAGE:-docker.io/binwiederhier/ntfy:v2.38.3}
+    command: serve
+    restart: ${NTFY_RESTART:-unless-stopped}
+    privileged: ${NTFY_PRIVILEGED:-false}
+    env_file:
+      - ${NTFY_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - NTFY_BASE_URL=${NTFY_BASE_URL:-http://ntfy.example.com}
+      - NTFY_LISTEN_HTTP=:${NTFY_PORT:-80}
+      - NTFY_BEHIND_PROXY=${NTFY_BEHIND_PROXY:-true}
+      - NTFY_CACHE_FILE=${NTFY_CACHE_FILE:-/var/cache/ntfy/cache.db}
+      - NTFY_ATTACHMENT_CACHE_DIR=${NTFY_ATTACHMENT_CACHE_DIR:-/var/cache/ntfy/attachments}
+      - NTFY_AUTH_FILE=${NTFY_AUTH_FILE:-/var/cache/ntfy/user.db}
+      - NTFY_AUTH_DEFAULT_ACCESS=${NTFY_AUTH_DEFAULT_ACCESS:-deny-all}
+    volumes:
+      - cache:${NTFY_CACHE_VOLUME_DIR:-/var/cache/ntfy}:z
+      - config:${NTFY_CONFIG_VOLUME_DIR:-/etc/ntfy}:z
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --tries=1 -O - http://localhost:${NTFY_PORT:-80}/v1/health | grep -q 'healthy.:true' || exit 1"]
+      interval: ${NTFY_HEALTHCHECK_INTERVAL:-60s}
+      timeout: ${NTFY_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${NTFY_HEALTHCHECK_RETRIES:-3}
+      start_period: ${NTFY_HEALTHCHECK_START_PERIOD:-30s}
+    deploy:
+      mode: ${NTFY_DEPLOY_MODE:-replicated}
+      replicas: ${NTFY_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${NTFY_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${NTFY_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${NTFY_RESTART_POLICY_CONDITION:-any}
+        delay: ${NTFY_RESTART_POLICY_DELAY:-5s}
+        max_attempts: ${NTFY_RESTART_POLICY_MAX_ATTEMPTS:-3}
+      labels:
+        - "traefik.enable=${NTFY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
+        - "traefik.http.services.${APP_NAME:-ntfy}.loadbalancer.server.port=${NTFY_PORT:-80}"
+        - "traefik.http.routers.${APP_NAME:-ntfy}.entrypoints=${NTFY_ENTRYPOINTS:-web}"
+        - "traefik.http.routers.${APP_NAME:-ntfy}.rule=Host(`${NTFY_DOMAIN:-ntfy.example.com}`) && PathPrefix(`${NTFY_BASE_PATH:-/}`)"
+        - "traefik.http.routers.${APP_NAME:-ntfy}.service=${APP_NAME:-ntfy}"
+        - "traefik.http.routers.${APP_NAME:-ntfy}.middlewares=${NTFY_MIDDLEWARES:-}"
+        - "traefik.http.routers.${APP_NAME:-ntfy}.tls=${NTFY_TLS_ENABLED:-false}"
+        - "traefik.http.routers.${APP_NAME:-ntfy}.tls.certresolver=${NTFY_TLS_CERTRESOLVER:-letsencrypt}"
+        - "homepage.group=${NTFY_HOMEPAGE_GROUP:-Monitoring}"
+        - "homepage.name=${NTFY_HOMEPAGE_NAME:-ntfy}"
+        - "homepage.icon=${NTFY_HOMEPAGE_ICON:-ntfy.png}"
+        - "homepage.href=${NTFY_HOMEPAGE_URL:-}"
+        - "homepage.description=${NTFY_HOMEPAGE_DESCRIPTION:-Push notification server}"
+        - "homepage.siteMonitor=${NTFY_HOMEPAGE_SITEMONITOR:-http://ntfy:80}"
+    labels:
+      - "traefik.enable=${NTFY_TRAEFIK_LABELS_DOCKER_ENABLE:-true}"
+      - "traefik.http.services.${APP_NAME:-ntfy}.loadbalancer.server.port=${NTFY_PORT:-80}"
+      - "traefik.http.routers.${APP_NAME:-ntfy}.entrypoints=${NTFY_ENTRYPOINTS:-web}"
+      - "traefik.http.routers.${APP_NAME:-ntfy}.rule=Host(`${NTFY_DOMAIN:-ntfy.example.com}`) && PathPrefix(`${NTFY_BASE_PATH:-/}`)"
+      - "traefik.http.routers.${APP_NAME:-ntfy}.service=${APP_NAME:-ntfy}"
+      - "traefik.http.routers.${APP_NAME:-ntfy}.middlewares=${NTFY_MIDDLEWARES:-}"
+      - "traefik.http.routers.${APP_NAME:-ntfy}.tls=${NTFY_TLS_ENABLED:-false}"
+      - "traefik.http.routers.${APP_NAME:-ntfy}.tls.certresolver=${NTFY_TLS_CERTRESOLVER:-letsencrypt}"
+      - "homepage.group=${NTFY_HOMEPAGE_GROUP:-Monitoring}"
+      - "homepage.name=${NTFY_HOMEPAGE_NAME:-ntfy}"
+      - "homepage.icon=${NTFY_HOMEPAGE_ICON:-ntfy.png}"
+      - "homepage.href=${NTFY_HOMEPAGE_URL:-}"
+      - "homepage.description=${NTFY_HOMEPAGE_DESCRIPTION:-Push notification server}"
+      - "homepage.siteMonitor=${NTFY_HOMEPAGE_SITEMONITOR:-http://ntfy:80}"
