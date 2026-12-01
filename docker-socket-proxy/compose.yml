@@ -1,0 +1,68 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-docker-socket-proxy-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+services:
+  docker-socket-proxy:
+    image: ${DOCKER_SOCKET_PROXY_IMAGE:-docker.io/tecnativa/docker-socket-proxy:v0.5.0}
+    restart: ${DOCKER_SOCKET_PROXY_RESTART:-unless-stopped}
+    privileged: ${DOCKER_SOCKET_PROXY_PRIVILEGED:-false}
+    env_file:
+      - ${DOCKER_SOCKET_PROXY_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - LOG_LEVEL=${DOCKER_SOCKET_PROXY_LOG_LEVEL:-info}
+      - CONTAINERS=${DOCKER_SOCKET_PROXY_CONTAINERS:-1}
+      - INFO=${DOCKER_SOCKET_PROXY_INFO:-1}
+      - EVENTS=${DOCKER_SOCKET_PROXY_EVENTS:-1}
+      - PING=${DOCKER_SOCKET_PROXY_PING:-1}
+      - VERSION=${DOCKER_SOCKET_PROXY_VERSION:-1}
+      - POST=${DOCKER_SOCKET_PROXY_POST:-0}
+      - IMAGES=${DOCKER_SOCKET_PROXY_IMAGES:-0}
+      - NETWORKS=${DOCKER_SOCKET_PROXY_NETWORKS:-0}
+      - SERVICES=${DOCKER_SOCKET_PROXY_SERVICES:-0}
+      - TASKS=${DOCKER_SOCKET_PROXY_TASKS:-0}
+      - NODES=${DOCKER_SOCKET_PROXY_NODES:-0}
+      - SWARM=${DOCKER_SOCKET_PROXY_SWARM:-0}
+      - SECRETS=${DOCKER_SOCKET_PROXY_SECRETS:-0}
+      - EXEC=${DOCKER_SOCKET_PROXY_EXEC:-0}
+      - VOLUMES=${DOCKER_SOCKET_PROXY_VOLUMES:-0}
+      - AUTH=${DOCKER_SOCKET_PROXY_AUTH:-0}
+      - BUILD=${DOCKER_SOCKET_PROXY_BUILD:-0}
+    volumes:
+      # Docker socket, READ-ONLY mount. Filtering is done by the proxy env flags above.
+      - ${DOCKER_SOCKET_PROXY_DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock:ro
+    # SECURITY: ports are NOT published by default (even a filtered Docker API is risky).
+    # The proxy is reachable on the stack overlay only: http://docker-socket-proxy:2375
+    # ports:
+    #   - published: ${DOCKER_SOCKET_PROXY_PUBLISHED_PORT:-2375}
+    #     target: ${DOCKER_SOCKET_PROXY_PORT:-2375}
+    #     mode: ${DOCKER_SOCKET_PROXY_PORT_MODE:-ingress}
+    #     protocol: ${DOCKER_SOCKET_PROXY_PORT_PROTOCOL:-tcp}
+    deploy:
+      mode: ${DOCKER_SOCKET_PROXY_DEPLOY_MODE:-replicated}
+      replicas: ${DOCKER_SOCKET_PROXY_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${DOCKER_SOCKET_PROXY_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          # Swarm API needs a manager: set node.role==manager in .env for swarm endpoints.
+          - ${DOCKER_SOCKET_PROXY_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${DOCKER_SOCKET_PROXY_RESTART_POLICY_CONDITION:-any}
+        delay: ${DOCKER_SOCKET_PROXY_RESTART_POLICY_DELAY:-5s}
+        max_attempts: ${DOCKER_SOCKET_PROXY_RESTART_POLICY_MAX_ATTEMPTS:-3}
+      labels:
+        - "homepage.group=${DOCKER_SOCKET_PROXY_HOMEPAGE_GROUP:-Infrastructure}"
+        - "homepage.name=${DOCKER_SOCKET_PROXY_HOMEPAGE_NAME:-Docker Socket Proxy}"
+        - "homepage.icon=${DOCKER_SOCKET_PROXY_HOMEPAGE_ICON:-docker.png}"
+        - "homepage.href=${DOCKER_SOCKET_PROXY_HOMEPAGE_URL:-}"
+        - "homepage.description=${DOCKER_SOCKET_PROXY_HOMEPAGE_DESCRIPTION:-Filtered read-only Docker API proxy}"
+    labels:
+      - "homepage.group=${DOCKER_SOCKET_PROXY_HOMEPAGE_GROUP:-Infrastructure}"
+      - "homepage.name=${DOCKER_SOCKET_PROXY_HOMEPAGE_NAME:-Docker Socket Proxy}"
+      - "homepage.icon=${DOCKER_SOCKET_PROXY_HOMEPAGE_ICON:-docker.png}"
+      - "homepage.href=${DOCKER_SOCKET_PROXY_HOMEPAGE_URL:-}"
+      - "homepage.description=${DOCKER_SOCKET_PROXY_HOMEPAGE_DESCRIPTION:-Filtered read-only Docker API proxy}"
