@@ -1,0 +1,93 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-clickhouse-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  data:
+    name: ${CLICKHOUSE_DATA_VOLUME_NAME:-clickhouse_data}
+    external: ${CLICKHOUSE_DATA_VOLUME_EXTERNAL:-false}
+    driver: ${CLICKHOUSE_DATA_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${CLICKHOUSE_DATA_VOLUME_TYPE:-}
+      o: ${CLICKHOUSE_DATA_VOLUME_OPTS:-}
+      device: ${CLICKHOUSE_DATA_VOLUME_PATH:-}
+  logs:
+    name: ${CLICKHOUSE_LOGS_VOLUME_NAME:-clickhouse_logs}
+    external: ${CLICKHOUSE_LOGS_VOLUME_EXTERNAL:-false}
+    driver: ${CLICKHOUSE_LOGS_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${CLICKHOUSE_LOGS_VOLUME_TYPE:-}
+      o: ${CLICKHOUSE_LOGS_VOLUME_OPTS:-}
+      device: ${CLICKHOUSE_LOGS_VOLUME_PATH:-}
+
+services:
+  clickhouse:
+    image: ${CLICKHOUSE_IMAGE:-docker.io/clickhouse/clickhouse-server:25.8.33.6}
+    restart: ${CLICKHOUSE_RESTART:-unless-stopped}
+    privileged: ${CLICKHOUSE_PRIVILEGED:-false}
+    env_file:
+      - ${CLICKHOUSE_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Montreal}
+      - CLICKHOUSE_DB=${CLICKHOUSE_DB:-default}
+      - CLICKHOUSE_USER=${CLICKHOUSE_USER:-clickhouse}
+      - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD:-}
+      - CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=${CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT:-1}
+    volumes:
+      - data:${CLICKHOUSE_DATA_VOLUME_DIR:-/var/lib/clickhouse}:z
+      - logs:${CLICKHOUSE_LOGS_VOLUME_DIR:-/var/log/clickhouse-server}:z
+    ports:
+      - target: ${CLICKHOUSE_PORT:-9000}
+        published: ${CLICKHOUSE_PUBLISHED_PORT:-29000}
+        protocol: ${CLICKHOUSE_PORT_PROTOCOL:-tcp}
+        mode: ${CLICKHOUSE_PORT_MODE:-ingress}
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q localhost:$${CLICKHOUSE_HTTP_PORT:-8123}/ping || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      mode: ${CLICKHOUSE_DEPLOY_MODE:-replicated}
+      replicas: ${CLICKHOUSE_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${CLICKHOUSE_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${CLICKHOUSE_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${CLICKHOUSE_RESTART_POLICY_CONDITION:-any}
+        delay: ${CLICKHOUSE_RESTART_POLICY_DELAY:-5s}
+        max_attempts: ${CLICKHOUSE_RESTART_POLICY_MAX_ATTEMPTS:-3}
+      labels:
+        - "traefik.enable=${CLICKHOUSE_TRAEFIK_LABELS_SWARM_ENABLE:-false}"
+        - "traefik.http.services.${APP_NAME:-clickhouse}.loadbalancer.server.port=${CLICKHOUSE_HTTP_PORT:-8123}"
+        - "traefik.http.routers.${APP_NAME:-clickhouse}.entrypoints=${CLICKHOUSE_ENTRYPOINTS:-web}"
+        - "traefik.http.routers.${APP_NAME:-clickhouse}.rule=Host(`${CLICKHOUSE_DOMAIN:-clickhouse.example.com}`) && PathPrefix(`${CLICKHOUSE_BASE_PATH:-/}`)"
+        - "traefik.http.routers.${APP_NAME:-clickhouse}.service=${APP_NAME:-clickhouse}"
+        - "traefik.http.routers.${APP_NAME:-clickhouse}.middlewares=${CLICKHOUSE_MIDDLEWARES:-}"
+        - "traefik.http.routers.${APP_NAME:-clickhouse}.tls=${CLICKHOUSE_TLS_ENABLED:-false}"
+        - "traefik.http.routers.${APP_NAME:-clickhouse}.tls.certresolver=${CLICKHOUSE_TLS_CERTRESOLVER:-letsencrypt}"
+        - "homepage.group=${CLICKHOUSE_HOMEPAGE_GROUP:-Database}"
+        - "homepage.name=${CLICKHOUSE_HOMEPAGE_NAME:-ClickHouse}"
+        - "homepage.icon=${CLICKHOUSE_HOMEPAGE_ICON:-clickhouse.png}"
+        - "homepage.href=${CLICKHOUSE_HOMEPAGE_URL:-}"
+        - "homepage.description=${CLICKHOUSE_HOMEPAGE_DESCRIPTION:-ClickHouse OLAP database}"
+        - "homepage.siteMonitor=${CLICKHOUSE_HOMEPAGE_SITEMONITOR:-http://clickhouse:8123/ping}"
+    labels:
+      - "traefik.enable=${CLICKHOUSE_TRAEFIK_LABELS_DOCKER_ENABLE:-false}"
+      - "traefik.http.services.${APP_NAME:-clickhouse}.loadbalancer.server.port=${CLICKHOUSE_HTTP_PORT:-8123}"
+      - "traefik.http.routers.${APP_NAME:-clickhouse}.entrypoints=${CLICKHOUSE_ENTRYPOINTS:-web}"
+      - "traefik.http.routers.${APP_NAME:-clickhouse}.rule=Host(`${CLICKHOUSE_DOMAIN:-clickhouse.example.com}`) && PathPrefix(`${CLICKHOUSE_BASE_PATH:-/}`)"
+      - "traefik.http.routers.${APP_NAME:-clickhouse}.service=${APP_NAME:-clickhouse}"
+      - "traefik.http.routers.${APP_NAME:-clickhouse}.middlewares=${CLICKHOUSE_MIDDLEWARES:-}"
+      - "traefik.http.routers.${APP_NAME:-clickhouse}.tls=${CLICKHOUSE_TLS_ENABLED:-false}"
+      - "traefik.http.routers.${APP_NAME:-clickhouse}.tls.certresolver=${CLICKHOUSE_TLS_CERTRESOLVER:-letsencrypt}"
+      - "homepage.group=${CLICKHOUSE_HOMEPAGE_GROUP:-Database}"
+      - "homepage.name=${CLICKHOUSE_HOMEPAGE_NAME:-ClickHouse}"
+      - "homepage.icon=${CLICKHOUSE_HOMEPAGE_ICON:-clickhouse.png}"
+      - "homepage.href=${CLICKHOUSE_HOMEPAGE_URL:-}"
+      - "homepage.description=${CLICKHOUSE_HOMEPAGE_DESCRIPTION:-ClickHouse OLAP database}"
+      - "homepage.siteMonitor=${CLICKHOUSE_HOMEPAGE_SITEMONITOR:-http://clickhouse:8123/ping}"
