@@ -1,0 +1,54 @@
+# uptime-kuma stack — keep compose.yml (no Traefik) and docker-compose.yml in sync.
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-uptime-kuma-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  data:
+    name: ${UPTIME_KUMA_DATA_VOLUME_NAME:-uptime_kuma_data}
+    external: ${UPTIME_KUMA_DATA_VOLUME_EXTERNAL:-false}
+    driver: ${UPTIME_KUMA_DATA_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${UPTIME_KUMA_DATA_VOLUME_TYPE:-}
+      o: ${UPTIME_KUMA_DATA_VOLUME_OPTS:-}
+      device: ${UPTIME_KUMA_DATA_VOLUME_PATH:-}
+
+services:
+  uptime-kuma:
+    image: ${UPTIME_KUMA_IMAGE:-docker.io/louislam/uptime-kuma:2.5.13}
+    restart: ${UPTIME_KUMA_RESTART:-unless-stopped}
+    privileged: ${UPTIME_KUMA_PRIVILEGED:-false}
+    env_file:
+      - ${UPTIME_KUMA_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+    volumes:
+      - data:${UPTIME_KUMA_DATA_VOLUME_DIR:-/app/data}:z
+    deploy:
+      mode: ${UPTIME_KUMA_DEPLOY_MODE:-replicated}
+      replicas: ${UPTIME_KUMA_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${UPTIME_KUMA_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${UPTIME_KUMA_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${UPTIME_KUMA_RESTART_POLICY_CONDITION:-any}
+        delay: ${UPTIME_KUMA_RESTART_POLICY_DELAY:-5s}
+        max_attempts: ${UPTIME_KUMA_RESTART_POLICY_MAX_ATTEMPTS:-3}
+      labels:
+        - "homepage.group=${UPTIME_KUMA_HOMEPAGE_GROUP:-Observability}"
+        - "homepage.name=${UPTIME_KUMA_HOMEPAGE_NAME:-Uptime Kuma}"
+        - "homepage.icon=${UPTIME_KUMA_HOMEPAGE_ICON:-uptime-kuma.png}"
+        - "homepage.href=${UPTIME_KUMA_HOMEPAGE_URL:-}"
+        - "homepage.description=${UPTIME_KUMA_HOMEPAGE_DESCRIPTION:-Uptime monitoring}"
+        - "homepage.siteMonitor=${UPTIME_KUMA_HOMEPAGE_SITEMONITOR:-http://uptime-kuma:3001}"
+    labels:
+      - "homepage.group=${UPTIME_KUMA_HOMEPAGE_GROUP:-Observability}"
+      - "homepage.name=${UPTIME_KUMA_HOMEPAGE_NAME:-Uptime Kuma}"
+      - "homepage.icon=${UPTIME_KUMA_HOMEPAGE_ICON:-uptime-kuma.png}"
+      - "homepage.href=${UPTIME_KUMA_HOMEPAGE_URL:-}"
+      - "homepage.description=${UPTIME_KUMA_HOMEPAGE_DESCRIPTION:-Uptime monitoring}"
+      - "homepage.siteMonitor=${UPTIME_KUMA_HOMEPAGE_SITEMONITOR:-http://uptime-kuma:3001}"
