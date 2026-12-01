@@ -1,0 +1,42 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-n8n-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  db:
+    name: ${N8N_DB_VOLUME_NAME:-n8n_db}
+    external: ${N8N_DB_VOLUME_EXTERNAL:-false}
+    driver: ${N8N_DB_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${N8N_DB_VOLUME_TYPE:-}
+      o: ${N8N_DB_VOLUME_OPTS:-}
+      device: ${N8N_DB_VOLUME_PATH:-}
+
+services:
+  n8n-db:
+    image: ${N8N_DB_IMAGE:-docker.io/library/postgres:16}
+    restart: ${N8N_DB_RESTART:-unless-stopped}
+    privileged: ${N8N_DB_PRIVILEGED:-false}
+    env_file:
+      - ${N8N_DB_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - POSTGRES_DB=${N8N_DB_NAME:-n8n}
+      - POSTGRES_USER=${N8N_DB_USER:-n8n}
+      - POSTGRES_PASSWORD=${N8N_DB_PASSWORD:-}
+    volumes:
+      - db:${N8N_DB_VOLUME_DIR:-/var/lib/postgresql/data}:z
+    deploy:
+      mode: ${N8N_DB_DEPLOY_MODE:-replicated}
+      replicas: ${N8N_DB_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${N8N_DB_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${N8N_DB_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${N8N_DB_RESTART_POLICY_CONDITION:-any}
+        delay: ${N8N_DB_RESTART_POLICY_DELAY:-5s}
+        max_attempts: ${N8N_DB_RESTART_POLICY_MAX_ATTEMPTS:-3}
