@@ -1,0 +1,61 @@
+# trivy stack — keep compose.yml (no Traefik) and docker-compose.yml in sync.
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-trivy-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  cache:
+    name: ${TRIVY_CACHE_VOLUME_NAME:-trivy_cache}
+    external: ${TRIVY_CACHE_VOLUME_EXTERNAL:-false}
+    driver: ${TRIVY_CACHE_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${TRIVY_CACHE_VOLUME_TYPE:-}
+      o: ${TRIVY_CACHE_VOLUME_OPTS:-}
+      device: ${TRIVY_CACHE_VOLUME_PATH:-}
+
+services:
+  trivy:
+    image: ${TRIVY_IMAGE:-ghcr.io/aquasecurity/trivy:0.77.0}
+    restart: ${TRIVY_RESTART:-unless-stopped}
+    privileged: ${TRIVY_PRIVILEGED:-false}
+    command:
+      - server
+      - --listen
+      - 0.0.0.0:${TRIVY_PORT:-4954}
+    env_file:
+      - ${TRIVY_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - TRIVY_TOKEN=${TRIVY_TOKEN:-}
+      - TRIVY_TOKEN_HEADER=${TRIVY_TOKEN_HEADER:-Trivy-Token}
+      - TRIVY_INSECURE=${TRIVY_INSECURE:-false}
+    volumes:
+      - cache:${TRIVY_CACHE_VOLUME_DIR:-/root/.cache/trivy}:z
+    deploy:
+      mode: ${TRIVY_DEPLOY_MODE:-replicated}
+      replicas: ${TRIVY_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${TRIVY_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${TRIVY_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${TRIVY_RESTART_POLICY_CONDITION:-any}
+        delay: ${TRIVY_RESTART_POLICY_DELAY:-5s}
+        max_attempts: ${TRIVY_RESTART_POLICY_MAX_ATTEMPTS:-3}
+      labels:
+        - "homepage.group=${TRIVY_HOMEPAGE_GROUP:-Security}"
+        - "homepage.name=${TRIVY_HOMEPAGE_NAME:-Trivy}"
+        - "homepage.icon=${TRIVY_HOMEPAGE_ICON:-trivy.png}"
+        - "homepage.href=${TRIVY_HOMEPAGE_URL:-}"
+        - "homepage.description=${TRIVY_HOMEPAGE_DESCRIPTION:-Vulnerability scanner server}"
+        - "homepage.siteMonitor=${TRIVY_HOMEPAGE_SITEMONITOR:-http://trivy:4954/healthz}"
+    labels:
+      - "homepage.group=${TRIVY_HOMEPAGE_GROUP:-Security}"
+      - "homepage.name=${TRIVY_HOMEPAGE_NAME:-Trivy}"
+      - "homepage.icon=${TRIVY_HOMEPAGE_ICON:-trivy.png}"
+      - "homepage.href=${TRIVY_HOMEPAGE_URL:-}"
+      - "homepage.description=${TRIVY_HOMEPAGE_DESCRIPTION:-Vulnerability scanner server}"
+      - "homepage.siteMonitor=${TRIVY_HOMEPAGE_SITEMONITOR:-http://trivy:4954/healthz}"
