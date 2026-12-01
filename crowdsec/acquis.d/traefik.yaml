@@ -1,0 +1,13 @@
+# CrowdSec acquisition example: Traefik access log (JSON or common format).
+# Delivered as a config mounted at /etc/crowdsec/acquis.d/traefik.yaml.
+# Fully commented = no effect. Uncomment, then bump CROWDSEC_ACQUIS_TRAEFIK_CONFIG_NAME (_v2) and redeploy.
+#
+# Prerequisites (Traefik stack, out of scope here):
+#   - Traefik writes its access log to a volume (e.g. accessLog.filePath=/var/log/traefik/access.log).
+#   - That volume is mounted read-only into this container:
+#     CROWDSEC_TRAEFIK_LOGS_VOLUME_NAME=<traefik logs volume>  CROWDSEC_TRAEFIK_LOGS_VOLUME_EXTERNAL=true
+#
+# filenames:
+#   - /var/log/traefik/*.log
+# labels:
+#   type: traefik

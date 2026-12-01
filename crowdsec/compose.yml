@@ -1,0 +1,89 @@
+# crowdsec stack — keep compose.yml and docker-compose.yml identical (no Traefik: LAPI is overlay-internal only).
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-crowdsec-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  data:
+    name: ${CROWDSEC_DATA_VOLUME_NAME:-crowdsec_data}
+    external: ${CROWDSEC_DATA_VOLUME_EXTERNAL:-false}
+    driver: ${CROWDSEC_DATA_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${CROWDSEC_DATA_VOLUME_TYPE:-}
+      o: ${CROWDSEC_DATA_VOLUME_OPTS:-}
+      device: ${CROWDSEC_DATA_VOLUME_PATH:-}
+  config:
+    name: ${CROWDSEC_CONFIG_VOLUME_NAME:-crowdsec_config}
+    external: ${CROWDSEC_CONFIG_VOLUME_EXTERNAL:-false}
+    driver: ${CROWDSEC_CONFIG_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${CROWDSEC_CONFIG_VOLUME_TYPE:-}
+      o: ${CROWDSEC_CONFIG_VOLUME_OPTS:-}
+      device: ${CROWDSEC_CONFIG_VOLUME_PATH:-}
+  traefik-logs:
+    name: ${CROWDSEC_TRAEFIK_LOGS_VOLUME_NAME:-crowdsec_traefik_logs}
+    external: ${CROWDSEC_TRAEFIK_LOGS_VOLUME_EXTERNAL:-false}
+    driver: ${CROWDSEC_TRAEFIK_LOGS_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${CROWDSEC_TRAEFIK_LOGS_VOLUME_TYPE:-}
+      o: ${CROWDSEC_TRAEFIK_LOGS_VOLUME_OPTS:-}
+      device: ${CROWDSEC_TRAEFIK_LOGS_VOLUME_PATH:-}
+
+# Acquisition delivered as a Swarm/Compose config (immutable: bump the _vN suffix after editing).
+# The shipped file is fully commented: it activates nothing until you uncomment it.
+configs:
+  crowdsec_acquis_traefik:
+    name: ${CROWDSEC_ACQUIS_TRAEFIK_CONFIG_NAME:-crowdsec_acquis_traefik_v1}
+    file: ./acquis.d/traefik.yaml
+
+services:
+  crowdsec:
+    image: ${CROWDSEC_IMAGE:-docker.io/crowdsecurity/crowdsec:v1.7.4}
+    restart: ${CROWDSEC_RESTART:-unless-stopped}
+    privileged: ${CROWDSEC_PRIVILEGED:-false}
+    env_file:
+      - ${CROWDSEC_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - COLLECTIONS=${CROWDSEC_COLLECTIONS:-crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/base-http-scenarios}
+      - BOUNCER_KEY_TRAEFIK=${CROWDSEC_BOUNCER_KEY_TRAEFIK:-}
+      - GID=${CROWDSEC_GID:-1000}
+      - DISABLE_ONLINE_API=${CROWDSEC_DISABLE_ONLINE_API:-false}
+      - ENROLL_KEY=${CROWDSEC_ENROLL_KEY:-}
+      - METRICS_PORT=${CROWDSEC_METRICS_PORT:-6060}
+    volumes:
+      - data:${CROWDSEC_DATA_VOLUME_DIR:-/var/lib/crowdsec/data}:z
+      - config:${CROWDSEC_CONFIG_VOLUME_DIR:-/etc/crowdsec}:z
+      - traefik-logs:${CROWDSEC_TRAEFIK_LOGS_VOLUME_DIR:-/var/log/traefik}:ro,z
+    configs:
+      - source: crowdsec_acquis_traefik
+        target: ${CROWDSEC_ACQUIS_TRAEFIK_TARGET:-/etc/crowdsec/acquis.d/traefik.yaml}
+        mode: 0444
+    deploy:
+      mode: ${CROWDSEC_DEPLOY_MODE:-replicated}
+      replicas: ${CROWDSEC_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${CROWDSEC_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${CROWDSEC_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${CROWDSEC_RESTART_POLICY_CONDITION:-any}
+        delay: ${CROWDSEC_RESTART_POLICY_DELAY:-5s}
+        max_attempts: ${CROWDSEC_RESTART_POLICY_MAX_ATTEMPTS:-3}
+      labels:
+        - "homepage.group=${CROWDSEC_HOMEPAGE_GROUP:-Security}"
+        - "homepage.name=${CROWDSEC_HOMEPAGE_NAME:-CrowdSec}"
+        - "homepage.icon=${CROWDSEC_HOMEPAGE_ICON:-crowdsec.png}"
+        - "homepage.href=${CROWDSEC_HOMEPAGE_URL:-}"
+        - "homepage.description=${CROWDSEC_HOMEPAGE_DESCRIPTION:-Collaborative intrusion prevention (LAPI)}"
+        - "homepage.siteMonitor=${CROWDSEC_HOMEPAGE_SITEMONITOR:-http://crowdsec:8080/health}"
+    labels:
+      - "homepage.group=${CROWDSEC_HOMEPAGE_GROUP:-Security}"
+      - "homepage.name=${CROWDSEC_HOMEPAGE_NAME:-CrowdSec}"
+      - "homepage.icon=${CROWDSEC_HOMEPAGE_ICON:-crowdsec.png}"
+      - "homepage.href=${CROWDSEC_HOMEPAGE_URL:-}"
+      - "homepage.description=${CROWDSEC_HOMEPAGE_DESCRIPTION:-Collaborative intrusion prevention (LAPI)}"
+      - "homepage.siteMonitor=${CROWDSEC_HOMEPAGE_SITEMONITOR:-http://crowdsec:8080/health}"
