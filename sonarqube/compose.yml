@@ -63,7 +63,7 @@ services:
       replicas: ${SONARQUBE_DEPLOY_REPLICAS:-1}
       resources:
         limits:
-          memory: ${SONARQUBE_MEMORY_LIMIT:-4G}
+          memory: ${SONARQUBE_MEMORY_LIMIT:-1G}
       placement:
         constraints:
           - ${SONARQUBE_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
