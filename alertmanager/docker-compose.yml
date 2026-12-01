@@ -1,0 +1,87 @@
+# alertmanager stack — keep compose.yml (no Traefik) and docker-compose.yml in sync.
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-alertmanager-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  data:
+    name: ${ALERTMANAGER_DATA_VOLUME_NAME:-alertmanager_data}
+    external: ${ALERTMANAGER_DATA_VOLUME_EXTERNAL:-false}
+    driver: ${ALERTMANAGER_DATA_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${ALERTMANAGER_DATA_VOLUME_TYPE:-}
+      o: ${ALERTMANAGER_DATA_VOLUME_OPTS:-}
+      device: ${ALERTMANAGER_DATA_VOLUME_PATH:-}
+
+# Configuration delivered as a Swarm/Compose config (immutable: bump the _vN suffix after editing).
+# Point ALERTMANAGER_CONFIG_FILE at a private copy (path relative to alertmanager/) for real receivers.
+configs:
+  alertmanager_config:
+    name: ${ALERTMANAGER_CONFIG_NAME:-alertmanager_config_v1}
+    file: ${ALERTMANAGER_CONFIG_FILE:-./alertmanager.yml}
+
+services:
+  alertmanager:
+    image: ${ALERTMANAGER_IMAGE:-docker.io/prom/alertmanager:v0.35.1}
+    restart: ${ALERTMANAGER_RESTART:-unless-stopped}
+    privileged: ${ALERTMANAGER_PRIVILEGED:-false}
+    env_file:
+      - ${ALERTMANAGER_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=${ALERTMANAGER_DATA_VOLUME_DIR:-/alertmanager}
+      - --web.listen-address=:${ALERTMANAGER_PORT:-9093}
+      - --web.external-url=${ALERTMANAGER_EXTERNAL_URL:-}
+      - --web.route-prefix=${ALERTMANAGER_ROUTE_PREFIX:-/}
+    configs:
+      - source: alertmanager_config
+        target: /etc/alertmanager/alertmanager.yml
+        mode: 0444
+    volumes:
+      - data:${ALERTMANAGER_DATA_VOLUME_DIR:-/alertmanager}:z
+    deploy:
+      mode: ${ALERTMANAGER_DEPLOY_MODE:-replicated}
+      replicas: ${ALERTMANAGER_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${ALERTMANAGER_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${ALERTMANAGER_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${ALERTMANAGER_RESTART_POLICY_CONDITION:-any}
+        delay: ${ALERTMANAGER_RESTART_POLICY_DELAY:-5s}
+        max_attempts: ${ALERTMANAGER_RESTART_POLICY_MAX_ATTEMPTS:-3}
+      labels:
+        - "traefik.enable=${ALERTMANAGER_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
+        - "traefik.http.services.${APP_NAME:-alertmanager}.loadbalancer.server.port=${ALERTMANAGER_PORT:-9093}"
+        - "traefik.http.routers.${APP_NAME:-alertmanager}.entrypoints=${ALERTMANAGER_ENTRYPOINTS:-web}"
+        - "traefik.http.routers.${APP_NAME:-alertmanager}.rule=Host(`${ALERTMANAGER_DOMAIN:-alertmanager.example.com}`) && PathPrefix(`${ALERTMANAGER_BASE_PATH:-/}`)"
+        - "traefik.http.routers.${APP_NAME:-alertmanager}.service=${APP_NAME:-alertmanager}"
+        - "traefik.http.routers.${APP_NAME:-alertmanager}.middlewares=${ALERTMANAGER_MIDDLEWARES:-}"
+        - "traefik.http.routers.${APP_NAME:-alertmanager}.tls=${ALERTMANAGER_TLS_ENABLED:-false}"
+        - "traefik.http.routers.${APP_NAME:-alertmanager}.tls.certresolver=${ALERTMANAGER_TLS_CERTRESOLVER:-letsencrypt}"
+        - "homepage.group=${ALERTMANAGER_HOMEPAGE_GROUP:-Observability}"
+        - "homepage.name=${ALERTMANAGER_HOMEPAGE_NAME:-Alertmanager}"
+        - "homepage.icon=${ALERTMANAGER_HOMEPAGE_ICON:-alertmanager.png}"
+        - "homepage.href=${ALERTMANAGER_HOMEPAGE_URL:-}"
+        - "homepage.description=${ALERTMANAGER_HOMEPAGE_DESCRIPTION:-Alert routing and silencing}"
+        - "homepage.siteMonitor=${ALERTMANAGER_HOMEPAGE_SITEMONITOR:-http://alertmanager:9093/alertmanager/-/healthy}"
+    labels:
+      - "traefik.enable=${ALERTMANAGER_TRAEFIK_LABELS_DOCKER_ENABLE:-true}"
+      - "traefik.http.services.${APP_NAME:-alertmanager}.loadbalancer.server.port=${ALERTMANAGER_PORT:-9093}"
+      - "traefik.http.routers.${APP_NAME:-alertmanager}.entrypoints=${ALERTMANAGER_ENTRYPOINTS:-web}"
+      - "traefik.http.routers.${APP_NAME:-alertmanager}.rule=Host(`${ALERTMANAGER_DOMAIN:-alertmanager.example.com}`) && PathPrefix(`${ALERTMANAGER_BASE_PATH:-/}`)"
+      - "traefik.http.routers.${APP_NAME:-alertmanager}.service=${APP_NAME:-alertmanager}"
+      - "traefik.http.routers.${APP_NAME:-alertmanager}.middlewares=${ALERTMANAGER_MIDDLEWARES:-}"
+      - "traefik.http.routers.${APP_NAME:-alertmanager}.tls=${ALERTMANAGER_TLS_ENABLED:-false}"
+      - "traefik.http.routers.${APP_NAME:-alertmanager}.tls.certresolver=${ALERTMANAGER_TLS_CERTRESOLVER:-letsencrypt}"
+      - "homepage.group=${ALERTMANAGER_HOMEPAGE_GROUP:-Observability}"
+      - "homepage.name=${ALERTMANAGER_HOMEPAGE_NAME:-Alertmanager}"
+      - "homepage.icon=${ALERTMANAGER_HOMEPAGE_ICON:-alertmanager.png}"
+      - "homepage.href=${ALERTMANAGER_HOMEPAGE_URL:-}"
+      - "homepage.description=${ALERTMANAGER_HOMEPAGE_DESCRIPTION:-Alert routing and silencing}"
+      - "homepage.siteMonitor=${ALERTMANAGER_HOMEPAGE_SITEMONITOR:-http://alertmanager:9093/alertmanager/-/healthy}"
