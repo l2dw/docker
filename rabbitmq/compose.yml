@@ -51,3 +51,4 @@ services:
         condition: ${RABBITMQ_RESTART_POLICY_CONDITION:-any}
         delay: ${RABBITMQ_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${RABBITMQ_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${RABBITMQ_RESTART_POLICY_WINDOW:-120s}
