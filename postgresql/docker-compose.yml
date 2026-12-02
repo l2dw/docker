@@ -52,10 +52,10 @@ services:
         mode: ${POSTGRESQL_PORT_MODE:-ingress}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
-      interval: 30s
-      timeout: 10s
-      retries: 10
-      start_period: 20s
+      interval: ${POSTGRESQL_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${POSTGRESQL_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${POSTGRESQL_HEALTHCHECK_RETRIES:-10}
+      start_period: ${POSTGRESQL_HEALTHCHECK_START_PERIOD:-20s}
     deploy:
       mode: ${POSTGRESQL_DEPLOY_MODE:-replicated}
       replicas: ${POSTGRESQL_DEPLOY_REPLICAS:-1}
@@ -69,6 +69,7 @@ services:
         condition: ${POSTGRESQL_RESTART_POLICY_CONDITION:-any}
         delay: ${POSTGRESQL_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${POSTGRESQL_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${POSTGRESQL_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "homepage.group=${POSTGRESQL_HOMEPAGE_GROUP:-Database}"
         - "homepage.name=${POSTGRESQL_HOMEPAGE_NAME:-PostgreSQL}"
