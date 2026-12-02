@@ -15,7 +15,7 @@ volumes:
 
 services:
   bytestash:
-    image: ${BYTESTASH_IMAGE:-ghcr.io/jordan-dalby/bytestash:latest}
+    image: ${BYTESTASH_IMAGE:-ghcr.io/jordan-dalby/bytestash:1.6.2}
     restart: ${BYTESTASH_RESTART:-any}
     privileged: ${BYTESTASH_PRIVILEGED:-false}
     env_file:
@@ -23,21 +23,29 @@ services:
     environment:
       - TZ=${TZ:-America/Montreal}
       - ALLOWED_HOSTS=${BYTESTASH_ALLOWED_HOSTS:-localhost,127.0.0.1,bytestash.example.com}
-      - BASE_PATH=${BYTESTASH_BASE_PATH:-/bytestash}
+      - BASE_PATH=${BYTESTASH_BASE_PATH:-}
       - JWT_SECRET=${BYTESTASH_JWT_SECRET:-}
       - TOKEN_EXPIRY=${BYTESTASH_TOKEN_EXPIRY:-24h}
-      - ALLOW_NEW_ACCOUNTS=${BYTESTASH_ALLOW_NEW_ACCOUNTS:-true}
+      - ALLOW_NEW_ACCOUNTS=${BYTESTASH_ALLOW_NEW_ACCOUNTS:-false}
       - DEBUG=${BYTESTASH_DEBUG:-false}
       - DISABLE_ACCOUNTS=${BYTESTASH_DISABLE_ACCOUNTS:-false}
       - DISABLE_INTERNAL_ACCOUNTS=${BYTESTASH_DISABLE_INTERNAL_ACCOUNTS:-false}
+      - ALLOW_PASSWORD_CHANGES=${BYTESTASH_ALLOW_PASSWORD_CHANGES:-false}
       - OIDC_ENABLED=${BYTESTASH_OIDC_ENABLED:-false}
       - OIDC_DISPLAY_NAME=${BYTESTASH_OIDC_DISPLAY_NAME:-}
       - OIDC_ISSUER_URL=${BYTESTASH_OIDC_ISSUER_URL:-}
       - OIDC_CLIENT_ID=${BYTESTASH_OIDC_CLIENT_ID:-}
       - OIDC_CLIENT_SECRET=${BYTESTASH_OIDC_CLIENT_SECRET:-}
       - OIDC_SCOPES=${BYTESTASH_OIDC_SCOPES:-}
+      - PUBLIC_URL=${BYTESTASH_PUBLIC_URL:-}
     volumes:
       - data:${BYTESTASH_DATA_VOLUME_DIR:-/data/snippets}:z
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:5000$${BASE_PATH}/api/auth/config || exit 1"]
+      interval: ${BYTESTASH_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${BYTESTASH_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${BYTESTASH_HEALTHCHECK_RETRIES:-5}
+      start_period: ${BYTESTASH_HEALTHCHECK_START_PERIOD:-60s}
     deploy:
       mode: ${BYTESTASH_DEPLOY_MODE:-replicated}
       replicas: ${BYTESTASH_DEPLOY_REPLICAS:-1}
