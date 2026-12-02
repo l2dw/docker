@@ -16,7 +16,7 @@ volumes:
 services:
   mariadb:
     image: ${MARIADB_IMAGE:-docker.io/library/mariadb:11}
-    restart: ${MARIADB_RESTART:-unless-stopped}
+    restart: ${MARIADB_RESTART:-any}
     privileged: ${MARIADB_PRIVILEGED:-false}
     env_file:
       - ${MARIADB_ENV_FILE:-.env.example}
@@ -55,7 +55,6 @@ services:
       restart_policy:
         condition: ${MARIADB_RESTART_POLICY_CONDITION:-any}
         delay: ${MARIADB_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${MARIADB_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${MARIADB_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "homepage.group=${MARIADB_HOMEPAGE_GROUP:-Database}"
