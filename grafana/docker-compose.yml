@@ -41,7 +41,7 @@ configs:
 services:
   grafana:
     image: ${GRAFANA_IMAGE:-docker.io/grafana/grafana:13.3.1}
-    restart: ${GRAFANA_RESTART:-unless-stopped}
+    restart: ${GRAFANA_RESTART:-any}
     privileged: ${GRAFANA_PRIVILEGED:-false}
     env_file:
       - ${GRAFANA_ENV_FILE:-.env.example}
@@ -119,7 +119,6 @@ services:
       restart_policy:
         condition: ${GRAFANA_RESTART_POLICY_CONDITION:-any}
         delay: ${GRAFANA_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${GRAFANA_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${GRAFANA_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "traefik.enable=${GRAFANA_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
