@@ -1,6 +1,6 @@
 # ntfy
 
-**ntfy** (`docker.io/binwiederhier/ntfy:v2.38.3`, commande `serve`, port HTTP 80) : serveur de notifications push. Healthcheck `GET /v1/health`. Pas de secret requis ; l'accès anonyme est refusé par défaut (`NTFY_AUTH_DEFAULT_ACCESS=deny-all`, base d'auth `NTFY_AUTH_FILE`).
+**ntfy** (`docker.io/binwiederhier/ntfy:v2.38.3`, commande `serve`, port HTTP 80) : serveur de notifications push. Healthcheck `GET /v1/health`. Pas de secret requis ; l'accès anonyme est refusé par défaut (`NTFY_AUTH_DEFAULT_ACCESS=deny-all`, base d'auth `NTFY_AUTH_FILE`). Réglages Swarm : `NTFY_RESTART_POLICY_WINDOW` (défaut `120s`, fenêtre avant remise à zéro du compteur `max_attempts`) et healthcheck `NTFY_HEALTHCHECK_INTERVAL`, `NTFY_HEALTHCHECK_TIMEOUT`, `NTFY_HEALTHCHECK_RETRIES`, `NTFY_HEALTHCHECK_START_PERIOD`.
 
 ## Démarrage
 
