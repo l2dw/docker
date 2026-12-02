@@ -14,7 +14,7 @@ volumes:
 services:
   wallos:
     image: ${WALLOS_IMAGE:-docker.io/bellamy/wallos:5.4.2}
-    restart: ${WALLOS_RESTART:-unless-stopped}
+    restart: ${WALLOS_RESTART:-any}
     privileged: ${WALLOS_PRIVILEGED:-false}
     env_file:
       - ${WALLOS_ENV_FILE:-.env.example}
