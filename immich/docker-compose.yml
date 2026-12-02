@@ -41,6 +41,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${IMMICH_SERVER_RESTART_POLICY_WINDOW:-300s}
       update_config:
         order: start-first
         failure_action: rollback
@@ -99,6 +100,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${IMMICH_ML_RESTART_POLICY_WINDOW:-300s}
       update_config:
         order: start-first
         failure_action: rollback
