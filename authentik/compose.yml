@@ -43,6 +43,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${AUTHENTIK_RESTART_POLICY_WINDOW:-300s}
       resources:
         limits:
           memory: ${AUTHENTIK_SERVER_MEMORY_LIMIT:-1G}
@@ -77,6 +78,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${AUTHENTIK_RESTART_POLICY_WINDOW:-300s}
       resources:
         limits:
           memory: ${AUTHENTIK_WORKER_MEMORY_LIMIT:-1G}
