@@ -58,6 +58,7 @@ services:
         condition: ${PROMETHEUS_RESTART_POLICY_CONDITION:-any}
         delay: ${PROMETHEUS_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${PROMETHEUS_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${PROMETHEUS_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "traefik.enable=${PROMETHEUS_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-prometheus}.loadbalancer.server.port=${PROMETHEUS_PORT:-9090}"
