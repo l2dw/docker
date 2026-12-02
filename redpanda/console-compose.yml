@@ -6,7 +6,7 @@ networks:
 services:
   console:
     image: ${REDPANDA_CONSOLE_IMAGE:-docker.redpanda.com/redpandadata/console:v2.8.5}
-    restart: ${REDPANDA_RESTART:-unless-stopped}
+    restart: ${REDPANDA_RESTART:-any}
     privileged: ${REDPANDA_PRIVILEGED:-false}
     env_file:
       - ${REDPANDA_CONSOLE_ENV_FILE:-.env.example}
@@ -31,7 +31,6 @@ services:
       restart_policy:
         condition: ${REDPANDA_CONSOLE_RESTART_POLICY_CONDITION:-any}
         delay: ${REDPANDA_CONSOLE_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${REDPANDA_CONSOLE_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${REDPANDA_CONSOLE_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${REDPANDA_TRAEFIK_LABELS_SWARM_ENABLE:-true}"

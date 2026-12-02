@@ -40,7 +40,7 @@ services:
       - --smp
       - "${REDPANDA_SMP:-1}"
       - --default-log-level=${REDPANDA_LOG_LEVEL:-info}
-    restart: ${REDPANDA_RESTART:-unless-stopped}
+    restart: ${REDPANDA_RESTART:-any}
     privileged: ${REDPANDA_PRIVILEGED:-false}
     env_file:
       - ${REDPANDA_ENV_FILE:-.env.example}
@@ -70,5 +70,4 @@ services:
       restart_policy:
         condition: ${REDPANDA_RESTART_POLICY_CONDITION:-any}
         delay: ${REDPANDA_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${REDPANDA_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${REDPANDA_RESTART_POLICY_WINDOW:-300s}
