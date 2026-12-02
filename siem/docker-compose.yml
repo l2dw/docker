@@ -80,7 +80,7 @@ services:
   elasticsearch:
     image: ${SIEM_ES_IMAGE:-docker.elastic.co/elasticsearch/elasticsearch:8.19.14}
     hostname: ${SIEM_ES_HOSTNAME:-elasticsearch}
-    restart: ${SIEM_ES_RESTART:-unless-stopped}
+    restart: ${SIEM_ES_RESTART:-any}
     privileged: ${SIEM_ES_PRIVILEGED:-false}
     env_file:
       - ${SIEM_ENV_FILE:-.env.example}
@@ -122,7 +122,6 @@ services:
       restart_policy:
         condition: ${SIEM_ES_RESTART_POLICY_CONDITION:-any}
         delay: ${SIEM_ES_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${SIEM_ES_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${SIEM_ES_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${SIEM_ES_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
@@ -160,7 +159,7 @@ services:
   kibana:
     image: ${SIEM_KB_IMAGE:-docker.elastic.co/kibana/kibana:8.19.14}
     hostname: ${SIEM_KB_HOSTNAME:-kibana}
-    restart: ${SIEM_KB_RESTART:-unless-stopped}
+    restart: ${SIEM_KB_RESTART:-any}
     privileged: ${SIEM_KB_PRIVILEGED:-false}
     env_file:
       - ${SIEM_ENV_FILE:-.env.example}
@@ -195,7 +194,6 @@ services:
       restart_policy:
         condition: ${SIEM_KB_RESTART_POLICY_CONDITION:-any}
         delay: ${SIEM_KB_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${SIEM_KB_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${SIEM_KB_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${SIEM_KB_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
