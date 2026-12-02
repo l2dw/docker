@@ -55,6 +55,7 @@ services:
         condition: ${ALERTMANAGER_RESTART_POLICY_CONDITION:-any}
         delay: ${ALERTMANAGER_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${ALERTMANAGER_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${ALERTMANAGER_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${ALERTMANAGER_HOMEPAGE_GROUP:-Observability}"
         - "homepage.name=${ALERTMANAGER_HOMEPAGE_NAME:-Alertmanager}"

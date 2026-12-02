@@ -49,6 +49,7 @@ Alertmanager supporte un sous-chemin via `--web.external-url` et `--web.route-pr
 - `APP_NAME=alertmanager` nomme le routeur et le service Traefik (Dokploy peut le surcharger).
 - `ALERTMANAGER_ENV_FILE` (défaut `.env.example`, production `.env`) ; `environment:` l'emporte sur le fichier. En Swarm, `env_file` n'est pas fiable : Make exporte le `.env` racine.
 - `ALERTMANAGER_HOMEPAGE_URL` reste vide par défaut (URL publique à renseigner).
+- `ALERTMANAGER_RESTART_POLICY_WINDOW` (défaut `120s`) : fenêtre d'évaluation de `deploy.restart_policy` avant de compter les tentatives de redémarrage.
 - Sans `ports:` : HTTP exposé uniquement par Traefik.
 
 ## Networks
