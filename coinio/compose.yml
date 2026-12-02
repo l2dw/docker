@@ -1,0 +1,54 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-coinio-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  data:
+    name: ${COINIO_DATA_VOLUME_NAME:-coinio_data}
+    external: ${COINIO_DATA_VOLUME_EXTERNAL:-false}
+    driver: ${COINIO_DATA_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${COINIO_DATA_VOLUME_TYPE:-}
+      o: ${COINIO_DATA_VOLUME_OPTS:-}
+      device: ${COINIO_DATA_VOLUME_PATH:-}
+
+services:
+  coinio:
+    image: ${COINIO_IMAGE:-ghcr.io/yakupemreyerli/coinio:latest}
+    restart: ${COINIO_RESTART:-any}
+    privileged: ${COINIO_PRIVILEGED:-false}
+    env_file:
+      - ${COINIO_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - COINIO_PUBLIC_URL=${COINIO_PUBLIC_URL:-}
+    volumes:
+      - data:${COINIO_DATA_VOLUME_DIR:-/data}:z
+    deploy:
+      mode: ${COINIO_DEPLOY_MODE:-replicated}
+      replicas: ${COINIO_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${COINIO_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${COINIO_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${COINIO_RESTART_POLICY_CONDITION:-any}
+        delay: ${COINIO_RESTART_POLICY_DELAY:-5s}
+        window: ${COINIO_RESTART_POLICY_WINDOW:-120s}
+      labels:
+        - "homepage.group=${COINIO_HOMEPAGE_GROUP:-Finance}"
+        - "homepage.name=${COINIO_HOMEPAGE_NAME:-Coinio}"
+        - "homepage.icon=${COINIO_HOMEPAGE_ICON:-coinio.png}"
+        - "homepage.href=${COINIO_HOMEPAGE_URL:-}"
+        - "homepage.description=${COINIO_HOMEPAGE_DESCRIPTION:-Subscription tracker}"
+        - "homepage.siteMonitor=${COINIO_HOMEPAGE_SITEMONITOR:-http://coinio:8080}"
+    labels:
+      - "homepage.group=${COINIO_HOMEPAGE_GROUP:-Finance}"
+      - "homepage.name=${COINIO_HOMEPAGE_NAME:-Coinio}"
+      - "homepage.icon=${COINIO_HOMEPAGE_ICON:-coinio.png}"
+      - "homepage.href=${COINIO_HOMEPAGE_URL:-}"
+      - "homepage.description=${COINIO_HOMEPAGE_DESCRIPTION:-Subscription tracker}"
+      - "homepage.siteMonitor=${COINIO_HOMEPAGE_SITEMONITOR:-http://coinio:8080}"
