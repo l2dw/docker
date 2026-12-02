@@ -16,7 +16,7 @@ volumes:
 services:
   app:
     image: ${RIE_IMAGE:-atelier.cen.umontreal.ca/rie/rie:latest}
-    restart: ${RIE_RESTART:-unless-stopped}
+    restart: ${RIE_RESTART:-any}
     privileged: ${RIE_PRIVILEGED:-false}
     volumes:
       - data:${RIE_DATA_VOLUME_DIR:-/appdata}:z
@@ -113,7 +113,6 @@ services:
       restart_policy:
         condition: ${RESTART_POLICY_CONDITION:-any}
         delay: ${RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${RIE_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "traefik.enable=${TRAEFIK_LABELS_SWARM_ENABLE:-true}"
