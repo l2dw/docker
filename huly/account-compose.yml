@@ -6,7 +6,7 @@ networks:
 services:
   account:
     image: ${HULY_ACCOUNT_IMAGE:-docker.io/hardcoreeng/account:v0.7.426}
-    restart: ${HULY_RESTART:-unless-stopped}
+    restart: ${HULY_RESTART:-any}
     privileged: ${HULY_PRIVILEGED:-false}
     env_file:
       - ${HULY_ACCOUNT_ENV_FILE:-.env.example}
@@ -43,7 +43,6 @@ services:
       restart_policy:
         condition: ${HULY_ACCOUNT_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_ACCOUNT_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${HULY_ACCOUNT_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${HULY_ACCOUNT_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${HULY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"

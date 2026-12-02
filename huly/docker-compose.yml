@@ -7,7 +7,7 @@ networks:
 services:
   rekoni:
     image: ${HULY_REKONI_IMAGE:-docker.io/hardcoreeng/rekoni-service:v0.7.426}
-    restart: ${HULY_RESTART:-unless-stopped}
+    restart: ${HULY_RESTART:-any}
     privileged: ${HULY_PRIVILEGED:-false}
     env_file:
       - ${HULY_REKONI_ENV_FILE:-.env.example}
@@ -28,7 +28,6 @@ services:
       restart_policy:
         condition: ${HULY_REKONI_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_REKONI_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${HULY_REKONI_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${HULY_REKONI_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${HULY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
@@ -55,7 +54,7 @@ services:
 
   transactor:
     image: ${HULY_TRANSACTOR_IMAGE:-docker.io/hardcoreeng/transactor:v0.7.426}
-    restart: ${HULY_RESTART:-unless-stopped}
+    restart: ${HULY_RESTART:-any}
     privileged: ${HULY_PRIVILEGED:-false}
     env_file:
       - ${HULY_TRANSACTOR_ENV_FILE:-.env.example}
@@ -86,7 +85,6 @@ services:
       restart_policy:
         condition: ${HULY_TRANSACTOR_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_TRANSACTOR_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${HULY_TRANSACTOR_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${HULY_TRANSACTOR_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${HULY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
@@ -127,7 +125,7 @@ services:
 
   collaborator:
     image: ${HULY_COLLABORATOR_IMAGE:-docker.io/hardcoreeng/collaborator:v0.7.426}
-    restart: ${HULY_RESTART:-unless-stopped}
+    restart: ${HULY_RESTART:-any}
     privileged: ${HULY_PRIVILEGED:-false}
     env_file:
       - ${HULY_COLLABORATOR_ENV_FILE:-.env.example}
@@ -152,7 +150,6 @@ services:
       restart_policy:
         condition: ${HULY_COLLABORATOR_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_COLLABORATOR_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${HULY_COLLABORATOR_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${HULY_COLLABORATOR_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${HULY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
@@ -179,7 +176,7 @@ services:
 
   account:
     image: ${HULY_ACCOUNT_IMAGE:-docker.io/hardcoreeng/account:v0.7.426}
-    restart: ${HULY_RESTART:-unless-stopped}
+    restart: ${HULY_RESTART:-any}
     privileged: ${HULY_PRIVILEGED:-false}
     env_file:
       - ${HULY_ACCOUNT_ENV_FILE:-.env.example}
@@ -216,7 +213,6 @@ services:
       restart_policy:
         condition: ${HULY_ACCOUNT_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_ACCOUNT_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${HULY_ACCOUNT_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${HULY_ACCOUNT_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${HULY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
@@ -243,7 +239,7 @@ services:
 
   workspace:
     image: ${HULY_WORKSPACE_IMAGE:-docker.io/hardcoreeng/workspace:v0.7.426}
-    restart: ${HULY_RESTART:-unless-stopped}
+    restart: ${HULY_RESTART:-any}
     privileged: ${HULY_PRIVILEGED:-false}
     env_file:
       - ${HULY_WORKSPACE_ENV_FILE:-.env.example}
@@ -273,12 +269,11 @@ services:
       restart_policy:
         condition: ${HULY_WORKSPACE_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_WORKSPACE_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${HULY_WORKSPACE_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${HULY_WORKSPACE_RESTART_POLICY_WINDOW:-300s}
 
   front:
     image: ${HULY_FRONT_IMAGE:-docker.io/hardcoreeng/front:v0.7.426}
-    restart: ${HULY_RESTART:-unless-stopped}
+    restart: ${HULY_RESTART:-any}
     privileged: ${HULY_PRIVILEGED:-false}
     env_file:
       - ${HULY_FRONT_ENV_FILE:-.env.example}
@@ -323,7 +318,6 @@ services:
       restart_policy:
         condition: ${HULY_FRONT_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_FRONT_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${HULY_FRONT_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${HULY_FRONT_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${HULY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
@@ -360,7 +354,7 @@ services:
 
   fulltext:
     image: ${HULY_FULLTEXT_IMAGE:-docker.io/hardcoreeng/fulltext:v0.7.426}
-    restart: ${HULY_RESTART:-unless-stopped}
+    restart: ${HULY_RESTART:-any}
     privileged: ${HULY_PRIVILEGED:-false}
     env_file:
       - ${HULY_FULLTEXT_ENV_FILE:-.env.example}
@@ -389,12 +383,11 @@ services:
       restart_policy:
         condition: ${HULY_FULLTEXT_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_FULLTEXT_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${HULY_FULLTEXT_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${HULY_FULLTEXT_RESTART_POLICY_WINDOW:-300s}
 
   stream:
     image: ${HULY_STREAM_IMAGE:-docker.io/hardcoreeng/stream:v0.7.426}
-    restart: ${HULY_RESTART:-unless-stopped}
+    restart: ${HULY_RESTART:-any}
     privileged: ${HULY_PRIVILEGED:-false}
     env_file:
       - ${HULY_STREAM_ENV_FILE:-.env.example}
@@ -421,7 +414,6 @@ services:
       restart_policy:
         condition: ${HULY_STREAM_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_STREAM_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${HULY_STREAM_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${HULY_STREAM_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${HULY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
@@ -460,7 +452,7 @@ services:
 
   datalake:
     image: ${HULY_DATALAKE_IMAGE:-docker.io/hardcoreeng/datalake:v0.7.426}
-    restart: ${HULY_RESTART:-unless-stopped}
+    restart: ${HULY_RESTART:-any}
     privileged: ${HULY_PRIVILEGED:-false}
     env_file:
       - ${HULY_DATALAKE_ENV_FILE:-.env.example}
@@ -488,7 +480,6 @@ services:
       restart_policy:
         condition: ${HULY_DATALAKE_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_DATALAKE_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${HULY_DATALAKE_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${HULY_DATALAKE_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${HULY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
@@ -519,7 +510,7 @@ services:
 
   media:
     image: ${HULY_MEDIA_IMAGE:-docker.io/hardcoreeng/media:v0.7.426}
-    restart: ${HULY_RESTART:-unless-stopped}
+    restart: ${HULY_RESTART:-any}
     privileged: ${HULY_PRIVILEGED:-false}
     env_file:
       - ${HULY_MEDIA_ENV_FILE:-.env.example}
@@ -543,13 +534,12 @@ services:
       restart_policy:
         condition: ${HULY_MEDIA_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_MEDIA_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${HULY_MEDIA_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${HULY_MEDIA_RESTART_POLICY_WINDOW:-300s}
 
 
   mail:
     image: ${HULY_MAIL_IMAGE:-docker.io/hardcoreeng/mail:v0.7.426}
-    restart: ${HULY_RESTART:-unless-stopped}
+    restart: ${HULY_RESTART:-any}
     privileged: ${HULY_PRIVILEGED:-false}
     env_file:
       - ${HULY_MAIL_ENV_FILE:-.env.example}
@@ -575,12 +565,11 @@ services:
       restart_policy:
         condition: ${HULY_MAIL_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_MAIL_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${HULY_MAIL_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${HULY_MAIL_RESTART_POLICY_WINDOW:-300s}
 
   stats:
     image: ${HULY_STATS_IMAGE:-docker.io/hardcoreeng/stats:v0.7.426}
-    restart: ${HULY_RESTART:-unless-stopped}
+    restart: ${HULY_RESTART:-any}
     privileged: ${HULY_PRIVILEGED:-false}
     env_file:
       - ${HULY_STATS_ENV_FILE:-.env.example}
@@ -602,7 +591,6 @@ services:
       restart_policy:
         condition: ${HULY_STATS_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_STATS_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${HULY_STATS_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${HULY_STATS_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${HULY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
@@ -629,7 +617,7 @@ services:
 
   kvs:
     image: ${HULY_KVS_IMAGE:-docker.io/hardcoreeng/hulykvs:v0.7.426}
-    restart: ${HULY_RESTART:-unless-stopped}
+    restart: ${HULY_RESTART:-any}
     privileged: ${HULY_PRIVILEGED:-false}
     env_file:
       - ${HULY_KVS_ENV_FILE:-.env.example}
@@ -651,5 +639,4 @@ services:
       restart_policy:
         condition: ${HULY_KVS_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_KVS_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${HULY_KVS_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${HULY_KVS_RESTART_POLICY_WINDOW:-300s}

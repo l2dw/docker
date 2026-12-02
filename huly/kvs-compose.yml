@@ -6,7 +6,7 @@ networks:
 services:
   kvs:
     image: ${HULY_KVS_IMAGE:-docker.io/hardcoreeng/hulykvs:v0.7.426}
-    restart: ${HULY_RESTART:-unless-stopped}
+    restart: ${HULY_RESTART:-any}
     privileged: ${HULY_PRIVILEGED:-false}
     env_file:
       - ${HULY_KVS_ENV_FILE:-.env.example}
@@ -28,5 +28,4 @@ services:
       restart_policy:
         condition: ${HULY_KVS_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_KVS_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${HULY_KVS_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${HULY_KVS_RESTART_POLICY_WINDOW:-300s}
