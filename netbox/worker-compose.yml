@@ -59,6 +59,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${NETBOX_WORKER_RESTART_POLICY_WINDOW:-300s}
       update_config:
         order: stop-first
         failure_action: rollback
