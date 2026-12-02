@@ -32,7 +32,7 @@ volumes:
 services:
   postgresql:
     image: ${POSTGRESQL_IMAGE:-docker.io/library/postgres:16}
-    restart: ${POSTGRESQL_RESTART:-unless-stopped}
+    restart: ${POSTGRESQL_RESTART:-any}
     privileged: ${POSTGRESQL_PRIVILEGED:-false}
     env_file:
       - ${POSTGRESQL_ENV_FILE:-.env.example}
@@ -68,7 +68,6 @@ services:
       restart_policy:
         condition: ${POSTGRESQL_RESTART_POLICY_CONDITION:-any}
         delay: ${POSTGRESQL_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${POSTGRESQL_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${POSTGRESQL_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "homepage.group=${POSTGRESQL_HOMEPAGE_GROUP:-Database}"
