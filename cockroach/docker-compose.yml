@@ -31,7 +31,7 @@ services:
       - 0.0.0.0:8080
       - --advertise-addr
       - ${COCKROACH_ADVERTISE_ADDR:-cockroach}
-    restart: ${COCKROACH_RESTART:-unless-stopped}
+    restart: ${COCKROACH_RESTART:-any}
     privileged: ${COCKROACH_PRIVILEGED:-false}
     env_file:
       - ${COCKROACH_ENV_FILE:-.env.example}
@@ -68,7 +68,6 @@ services:
       restart_policy:
         condition: ${COCKROACH_RESTART_POLICY_CONDITION:-any}
         delay: ${COCKROACH_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${COCKROACH_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${COCKROACH_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${COCKROACH_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
