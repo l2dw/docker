@@ -27,6 +27,7 @@ services:
         condition: ${PLANE_WEB_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_WEB_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${PLANE_WEB_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${PLANE_WEB_RESTART_POLICY_WINDOW:-300s}
 
   space:
     image: ${PLANE_SPACE_IMAGE:-docker.io/makeplane/plane-space:stable}
@@ -51,6 +52,7 @@ services:
         condition: ${PLANE_SPACE_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_SPACE_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${PLANE_SPACE_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${PLANE_SPACE_RESTART_POLICY_WINDOW:-300s}
 
   admin:
     image: ${PLANE_ADMIN_IMAGE:-docker.io/makeplane/plane-admin:stable}
@@ -75,6 +77,7 @@ services:
         condition: ${PLANE_ADMIN_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_ADMIN_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${PLANE_ADMIN_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${PLANE_ADMIN_RESTART_POLICY_WINDOW:-300s}
 
   live:
     image: ${PLANE_LIVE_IMAGE:-docker.io/makeplane/plane-live:stable}
@@ -104,6 +107,7 @@ services:
         condition: ${PLANE_LIVE_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_LIVE_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${PLANE_LIVE_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${PLANE_LIVE_RESTART_POLICY_WINDOW:-300s}
 
   api:
     image: ${PLANE_API_IMAGE:-docker.io/makeplane/plane-backend:stable}
@@ -159,6 +163,7 @@ services:
         condition: ${PLANE_API_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_API_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${PLANE_API_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${PLANE_API_RESTART_POLICY_WINDOW:-300s}
 
   worker:
     image: ${PLANE_WORKER_IMAGE:-docker.io/makeplane/plane-backend:stable}
@@ -214,6 +219,7 @@ services:
         condition: ${PLANE_WORKER_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_WORKER_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${PLANE_WORKER_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${PLANE_WORKER_RESTART_POLICY_WINDOW:-300s}
 
   beat-worker:
     image: ${PLANE_BEAT_WORKER_IMAGE:-docker.io/makeplane/plane-backend:stable}
@@ -269,6 +275,7 @@ services:
         condition: ${PLANE_BEAT_WORKER_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_BEAT_WORKER_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${PLANE_BEAT_WORKER_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${PLANE_BEAT_WORKER_RESTART_POLICY_WINDOW:-300s}
 
   migrator:
     image: ${PLANE_MIGRATOR_IMAGE:-docker.io/makeplane/plane-backend:stable}
@@ -324,3 +331,4 @@ services:
         condition: ${PLANE_MIGRATOR_RESTART_POLICY_CONDITION:-on-failure}
         delay: ${PLANE_MIGRATOR_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${PLANE_MIGRATOR_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${PLANE_MIGRATOR_RESTART_POLICY_WINDOW:-300s}

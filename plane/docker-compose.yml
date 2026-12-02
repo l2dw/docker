@@ -27,6 +27,7 @@ services:
         condition: ${PLANE_WEB_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_WEB_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${PLANE_WEB_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${PLANE_WEB_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${PLANE_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-plane}-web.loadbalancer.server.port=${PLANE_WEB_PORT:-3000}"
@@ -81,6 +82,7 @@ services:
         condition: ${PLANE_SPACE_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_SPACE_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${PLANE_SPACE_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${PLANE_SPACE_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${PLANE_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-plane}-space.loadbalancer.server.port=${PLANE_SPACE_PORT:-3000}"
@@ -123,6 +125,7 @@ services:
         condition: ${PLANE_ADMIN_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_ADMIN_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${PLANE_ADMIN_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${PLANE_ADMIN_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${PLANE_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-plane}-admin.loadbalancer.server.port=${PLANE_ADMIN_PORT:-3000}"
@@ -170,6 +173,7 @@ services:
         condition: ${PLANE_LIVE_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_LIVE_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${PLANE_LIVE_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${PLANE_LIVE_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${PLANE_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-plane}-live.loadbalancer.server.port=${PLANE_LIVE_PORT:-3000}"
@@ -243,6 +247,7 @@ services:
         condition: ${PLANE_API_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_API_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${PLANE_API_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${PLANE_API_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${PLANE_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-plane}-api.loadbalancer.server.port=${PLANE_API_PORT:-8000}"
@@ -316,6 +321,7 @@ services:
         condition: ${PLANE_WORKER_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_WORKER_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${PLANE_WORKER_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${PLANE_WORKER_RESTART_POLICY_WINDOW:-300s}
 
   beat-worker:
     image: ${PLANE_BEAT_WORKER_IMAGE:-docker.io/makeplane/plane-backend:stable}
@@ -371,6 +377,7 @@ services:
         condition: ${PLANE_BEAT_WORKER_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_BEAT_WORKER_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${PLANE_BEAT_WORKER_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${PLANE_BEAT_WORKER_RESTART_POLICY_WINDOW:-300s}
 
   migrator:
     image: ${PLANE_MIGRATOR_IMAGE:-docker.io/makeplane/plane-backend:stable}
@@ -426,3 +433,4 @@ services:
         condition: ${PLANE_MIGRATOR_RESTART_POLICY_CONDITION:-on-failure}
         delay: ${PLANE_MIGRATOR_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${PLANE_MIGRATOR_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${PLANE_MIGRATOR_RESTART_POLICY_WINDOW:-300s}

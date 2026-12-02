@@ -27,6 +27,7 @@ services:
         condition: ${PLANE_WEB_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_WEB_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${PLANE_WEB_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${PLANE_WEB_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${PLANE_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-plane}-web.loadbalancer.server.port=${PLANE_WEB_PORT:-3000}"
