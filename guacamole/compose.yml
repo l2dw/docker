@@ -22,6 +22,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${GUACAMOLE_GUACD_RESTART_POLICY_WINDOW:-300s}
       update_config:
         order: stop-first
         failure_action: rollback
@@ -51,10 +52,10 @@ services:
       test:
         - CMD-SHELL
         - curl -fsS http://127.0.0.1:8080/guacamole/ >/dev/null || curl -fsS http://127.0.0.1:8080/ >/dev/null || exit 1
-      interval: 30s
-      timeout: 10s
-      retries: 10
-      start_period: 60s
+      interval: ${GUACAMOLE_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${GUACAMOLE_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${GUACAMOLE_HEALTHCHECK_RETRIES:-10}
+      start_period: ${GUACAMOLE_HEALTHCHECK_START_PERIOD:-60s}
     deploy:
       mode: ${GUACAMOLE_DEPLOY_MODE:-replicated}
       replicas: ${GUACAMOLE_DEPLOY_REPLICAS:-1}
@@ -64,6 +65,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${GUACAMOLE_RESTART_POLICY_WINDOW:-300s}
       update_config:
         order: stop-first
         failure_action: rollback
