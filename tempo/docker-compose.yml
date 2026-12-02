@@ -24,7 +24,7 @@ configs:
 services:
   tempo:
     image: ${TEMPO_IMAGE:-docker.io/grafana/tempo:3.1.1}
-    restart: ${TEMPO_RESTART:-unless-stopped}
+    restart: ${TEMPO_RESTART:-any}
     privileged: ${TEMPO_PRIVILEGED:-false}
     command:
       - -config.file=/etc/tempo/tempo.yaml
@@ -65,7 +65,6 @@ services:
       restart_policy:
         condition: ${TEMPO_RESTART_POLICY_CONDITION:-any}
         delay: ${TEMPO_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${TEMPO_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${TEMPO_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${TEMPO_HOMEPAGE_GROUP:-Observability}"
