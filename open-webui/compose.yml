@@ -1,0 +1,72 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-open-webui-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  data:
+    name: ${OPEN_WEBUI_DATA_VOLUME_NAME:-open-webui_data}
+    external: ${OPEN_WEBUI_DATA_VOLUME_EXTERNAL:-false}
+    driver: ${OPEN_WEBUI_DATA_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${OPEN_WEBUI_DATA_VOLUME_TYPE:-}
+      o: ${OPEN_WEBUI_DATA_VOLUME_OPTS:-}
+      device: ${OPEN_WEBUI_DATA_VOLUME_PATH:-}
+
+services:
+  open-webui:
+    image: ${OPEN_WEBUI_IMAGE:-ghcr.io/open-webui/open-webui:v0.13.5}
+    restart: ${OPEN_WEBUI_RESTART:-any}
+    privileged: ${OPEN_WEBUI_PRIVILEGED:-false}
+    env_file:
+      - ${OPEN_WEBUI_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - PORT=${OPEN_WEBUI_PORT:-8080}
+      - WEBUI_SECRET_KEY=${OPEN_WEBUI_SECRET_KEY:-}
+      - WEBUI_URL=${OPEN_WEBUI_URL:-http://open-webui.example.com}
+      - WEBUI_NAME=${OPEN_WEBUI_NAME:-OpenWebUI}
+      - ENABLE_SIGNUP=${OPEN_WEBUI_ENABLE_SIGNUP:-false}
+      - DEFAULT_USER_ROLE=${OPEN_WEBUI_DEFAULT_USER_ROLE:-pending}
+      - ENABLE_OLLAMA_API=${OPEN_WEBUI_ENABLE_OLLAMA_API:-false}
+      - OLLAMA_BASE_URL=${OPEN_WEBUI_OLLAMA_BASE_URL:-}
+      - OPENAI_API_BASE_URL=${OPEN_WEBUI_OPENAI_API_BASE_URL:-}
+      - OPENAI_API_KEY=${OPEN_WEBUI_OPENAI_API_KEY:-}
+      - SCARF_NO_ANALYTICS=${OPEN_WEBUI_SCARF_NO_ANALYTICS:-true}
+      - DO_NOT_TRACK=${OPEN_WEBUI_DO_NOT_TRACK:-true}
+      - ANONYMIZED_TELEMETRY=${OPEN_WEBUI_ANONYMIZED_TELEMETRY:-false}
+    volumes:
+      - data:${OPEN_WEBUI_DATA_VOLUME_DIR:-/app/backend/data}:z
+    healthcheck:
+      test: ["CMD-SHELL", "curl --silent --fail http://localhost:${OPEN_WEBUI_PORT:-8080}/health | jq -ne 'input.status == true' || exit 1"]
+      interval: ${OPEN_WEBUI_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${OPEN_WEBUI_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${OPEN_WEBUI_HEALTHCHECK_RETRIES:-5}
+      start_period: ${OPEN_WEBUI_HEALTHCHECK_START_PERIOD:-180s}
+    deploy:
+      mode: ${OPEN_WEBUI_DEPLOY_MODE:-replicated}
+      replicas: ${OPEN_WEBUI_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${OPEN_WEBUI_MEMORY_LIMIT:-2G}
+      placement:
+        constraints:
+          - ${OPEN_WEBUI_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${OPEN_WEBUI_RESTART_POLICY_CONDITION:-any}
+        delay: ${OPEN_WEBUI_RESTART_POLICY_DELAY:-5s}
+        window: ${OPEN_WEBUI_RESTART_POLICY_WINDOW:-300s}
+      labels:
+        - "homepage.group=${OPEN_WEBUI_HOMEPAGE_GROUP:-AI}"
+        - "homepage.name=${OPEN_WEBUI_HOMEPAGE_NAME:-OpenWebUI}"
+        - "homepage.icon=${OPEN_WEBUI_HOMEPAGE_ICON:-open-webui.png}"
+        - "homepage.href=${OPEN_WEBUI_HOMEPAGE_URL:-}"
+        - "homepage.description=${OPEN_WEBUI_HOMEPAGE_DESCRIPTION:-Self-hosted-LLM-chat-UI}"
+        - "homepage.siteMonitor=${OPEN_WEBUI_HOMEPAGE_SITEMONITOR:-http://open-webui:8080}"
+    labels:
+      - "homepage.group=${OPEN_WEBUI_HOMEPAGE_GROUP:-AI}"
+      - "homepage.name=${OPEN_WEBUI_HOMEPAGE_NAME:-OpenWebUI}"
+      - "homepage.icon=${OPEN_WEBUI_HOMEPAGE_ICON:-open-webui.png}"
+      - "homepage.href=${OPEN_WEBUI_HOMEPAGE_URL:-}"
+      - "homepage.description=${OPEN_WEBUI_HOMEPAGE_DESCRIPTION:-Self-hosted-LLM-chat-UI}"
+      - "homepage.siteMonitor=${OPEN_WEBUI_HOMEPAGE_SITEMONITOR:-http://open-webui:8080}"
