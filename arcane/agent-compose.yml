@@ -31,6 +31,7 @@ services:
           - ${ARCANE_AGENT_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
       restart_policy:
         condition: on-failure
+        window: ${ARCANE_AGENT_RESTART_POLICY_WINDOW:-120s}
       resources:
         limits:
           memory: ${ARCANE_AGENT_MEMORY_LIMIT:-256M}

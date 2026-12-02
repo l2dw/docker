@@ -37,10 +37,10 @@ services:
       - ${ARCANE_BACKUPS_DIR:-arcane-backups}:/backups
     healthcheck:
       test: ["CMD", "./arcane", "health", "--timeout", "2s"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
-      start_period: 15s
+      interval: ${ARCANE_HEALTHCHECK_INTERVAL:-10s}
+      timeout: ${ARCANE_HEALTHCHECK_TIMEOUT:-3s}
+      retries: ${ARCANE_HEALTHCHECK_RETRIES:-5}
+      start_period: ${ARCANE_HEALTHCHECK_START_PERIOD:-15s}
     deploy:
       mode: ${ARCANE_DEPLOY_MODE:-replicated}
       replicas: ${ARCANE_DEPLOY_REPLICAS:-1}
@@ -50,6 +50,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${ARCANE_RESTART_POLICY_WINDOW:-120s}
       resources:
         limits:
           memory: ${ARCANE_MEMORY_LIMIT:-512M}
