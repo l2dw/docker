@@ -38,10 +38,10 @@ services:
       test:
         - CMD-SHELL
         - python -c "import requests; requests.get('http://127.0.0.1:${BUGSINK_PORT:-8000}/health/ready').raise_for_status()"
-      interval: 10s
-      timeout: 20s
-      retries: 10
-      start_period: 30s
+      interval: ${BUGSINK_HEALTHCHECK_INTERVAL:-10s}
+      timeout: ${BUGSINK_HEALTHCHECK_TIMEOUT:-20s}
+      retries: ${BUGSINK_HEALTHCHECK_RETRIES:-10}
+      start_period: ${BUGSINK_HEALTHCHECK_START_PERIOD:-30s}
     deploy:
       mode: ${BUGSINK_DEPLOY_MODE:-replicated}
       replicas: ${BUGSINK_DEPLOY_REPLICAS:-1}
@@ -55,6 +55,7 @@ services:
         condition: ${BUGSINK_RESTART_POLICY_CONDITION:-any}
         delay: ${BUGSINK_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${BUGSINK_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${BUGSINK_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${BUGSINK_HOMEPAGE_GROUP:-Observability}"
         - "homepage.name=${BUGSINK_HOMEPAGE_NAME:-Bugsink}"
