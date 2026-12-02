@@ -16,7 +16,7 @@ volumes:
 services:
   n8n-db:
     image: ${N8N_DB_IMAGE:-docker.io/library/postgres:16}
-    restart: ${N8N_DB_RESTART:-unless-stopped}
+    restart: ${N8N_DB_RESTART:-any}
     privileged: ${N8N_DB_PRIVILEGED:-false}
     env_file:
       - ${N8N_DB_ENV_FILE:-.env.example}
@@ -39,5 +39,4 @@ services:
       restart_policy:
         condition: ${N8N_DB_RESTART_POLICY_CONDITION:-any}
         delay: ${N8N_DB_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${N8N_DB_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${N8N_DB_RESTART_POLICY_WINDOW:-120s}
