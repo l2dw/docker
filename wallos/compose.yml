@@ -36,10 +36,10 @@ services:
       test:
         - CMD-SHELL
         - curl -fsS http://127.0.0.1/ >/dev/null || exit 1
-      interval: 30s
-      timeout: 10s
-      retries: 10
-      start_period: 40s
+      interval: ${WALLOS_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${WALLOS_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${WALLOS_HEALTHCHECK_RETRIES:-10}
+      start_period: ${WALLOS_HEALTHCHECK_START_PERIOD:-40s}
     deploy:
       mode: ${WALLOS_DEPLOY_MODE:-replicated}
       replicas: ${WALLOS_DEPLOY_REPLICAS:-1}
@@ -49,6 +49,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${WALLOS_RESTART_POLICY_WINDOW:-120s}
       update_config:
         order: stop-first
         failure_action: rollback
