@@ -34,10 +34,10 @@ services:
       test:
         - CMD-SHELL
         - curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5601${KIBANA_SERVER_BASE_PATH:-}/api/status | grep -qE '^(200|401)'
-      interval: 15s
-      timeout: 10s
-      retries: 20
-      start_period: 120s
+      interval: ${KIBANA_HEALTHCHECK_INTERVAL:-15s}
+      timeout: ${KIBANA_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${KIBANA_HEALTHCHECK_RETRIES:-20}
+      start_period: ${KIBANA_HEALTHCHECK_START_PERIOD:-120s}
     networks:
       default: {}
     deploy:
@@ -53,6 +53,7 @@ services:
         condition: ${KIBANA_RESTART_POLICY_CONDITION:-any}
         delay: ${KIBANA_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${KIBANA_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${KIBANA_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "homepage.group=${KIBANA_HOMEPAGE_GROUP:-Search}"
         - "homepage.name=${KIBANA_HOMEPAGE_NAME:-Kibana}"
