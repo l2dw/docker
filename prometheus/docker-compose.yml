@@ -25,7 +25,7 @@ configs:
 services:
   prometheus:
     image: ${PROMETHEUS_IMAGE:-docker.io/prom/prometheus:v3.16.0}
-    restart: ${PROMETHEUS_RESTART:-unless-stopped}
+    restart: ${PROMETHEUS_RESTART:-any}
     privileged: ${PROMETHEUS_PRIVILEGED:-false}
     command:
       - --config.file=/etc/prometheus/prometheus.yml
@@ -60,7 +60,6 @@ services:
       restart_policy:
         condition: ${PROMETHEUS_RESTART_POLICY_CONDITION:-any}
         delay: ${PROMETHEUS_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${PROMETHEUS_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${PROMETHEUS_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "traefik.enable=${PROMETHEUS_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
@@ -96,7 +95,7 @@ services:
   prometheus-node-exporter:
     image: ${PROMETHEUS_NODE_EXPORTER_IMAGE:-docker.io/prom/node-exporter:v1.12.1}
     hostname: "{{.Node.Hostname}}"
-    restart: ${PROMETHEUS_RESTART:-unless-stopped}
+    restart: ${PROMETHEUS_RESTART:-any}
     privileged: ${PROMETHEUS_NODE_EXPORTER_PRIVILEGED:-false}
     command:
       - --path.procfs=/host/proc
@@ -124,13 +123,12 @@ services:
       restart_policy:
         condition: ${PROMETHEUS_RESTART_POLICY_CONDITION:-any}
         delay: ${PROMETHEUS_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${PROMETHEUS_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${PROMETHEUS_RESTART_POLICY_WINDOW:-120s}
 
   prometheus-cadvisor:
     image: ${PROMETHEUS_CADVISOR_IMAGE:-ghcr.io/google/cadvisor:v0.61.0}
     hostname: "{{.Node.Hostname}}"
-    restart: ${PROMETHEUS_RESTART:-unless-stopped}
+    restart: ${PROMETHEUS_RESTART:-any}
     privileged: ${PROMETHEUS_CADVISOR_PRIVILEGED:-false}
     command:
       - --port=${PROMETHEUS_CADVISOR_PORT:-8080}
@@ -161,12 +159,11 @@ services:
       restart_policy:
         condition: ${PROMETHEUS_RESTART_POLICY_CONDITION:-any}
         delay: ${PROMETHEUS_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${PROMETHEUS_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${PROMETHEUS_RESTART_POLICY_WINDOW:-120s}
 
   prometheus-blackbox-exporter:
     image: ${PROMETHEUS_BLACKBOX_EXPORTER_IMAGE:-docker.io/prom/blackbox-exporter:v0.29.1}
-    restart: ${PROMETHEUS_RESTART:-unless-stopped}
+    restart: ${PROMETHEUS_RESTART:-any}
     privileged: ${PROMETHEUS_BLACKBOX_EXPORTER_PRIVILEGED:-false}
     command:
       - --config.file=/etc/blackbox_exporter/config.yml
@@ -190,5 +187,4 @@ services:
       restart_policy:
         condition: ${PROMETHEUS_RESTART_POLICY_CONDITION:-any}
         delay: ${PROMETHEUS_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${PROMETHEUS_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${PROMETHEUS_RESTART_POLICY_WINDOW:-120s}
