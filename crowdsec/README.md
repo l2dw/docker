@@ -34,6 +34,7 @@ make crowdsec-compose-up    # Compose
 - `APP_NAME=crowdsec` (surchargeable par Dokploy ; sans effet Traefik ici).
 - `CROWDSEC_ENV_FILE` (défaut `.env.example`, production `.env`) ; `environment:` l'emporte sur le fichier. En Swarm, `env_file` n'est pas fiable : Make exporte le `.env` racine.
 - Mémoire : `CROWDSEC_MEMORY_LIMIT=1G`.
+- Redémarrage Swarm : `CROWDSEC_RESTART_POLICY_WINDOW` (défaut `120s`) fixe la fenêtre d'évaluation de `max_attempts`. Aucun healthcheck n'est défini.
 - Ports : aucun `ports:`. Pour exposer la LAPI à un hôte externe, utiliser un override local non versionné.
 
 ## Base path

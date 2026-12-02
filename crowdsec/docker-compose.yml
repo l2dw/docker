@@ -73,6 +73,7 @@ services:
         condition: ${CROWDSEC_RESTART_POLICY_CONDITION:-any}
         delay: ${CROWDSEC_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${CROWDSEC_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${CROWDSEC_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${CROWDSEC_HOMEPAGE_GROUP:-Security}"
         - "homepage.name=${CROWDSEC_HOMEPAGE_NAME:-CrowdSec}"
