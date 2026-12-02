@@ -6,7 +6,7 @@ networks:
 services:
   postfix-relay:
     image: ${POSTFIX_RELAY_IMAGE:-docker.io/boky/postfix:5.1.0-alpine}
-    restart: ${POSTFIX_RELAY_RESTART:-unless-stopped}
+    restart: ${POSTFIX_RELAY_RESTART:-any}
     privileged: ${POSTFIX_RELAY_PRIVILEGED:-false}
     env_file:
       - ${POSTFIX_RELAY_ENV_FILE:-.env.example}
@@ -33,7 +33,6 @@ services:
       restart_policy:
         condition: ${POSTFIX_RELAY_RESTART_POLICY_CONDITION:-any}
         delay: ${POSTFIX_RELAY_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${POSTFIX_RELAY_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${POSTFIX_RELAY_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${POSTFIX_RELAY_HOMEPAGE_GROUP:-Infrastructure}"
