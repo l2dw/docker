@@ -12,7 +12,7 @@ services:
   posteio:
     image: ${POSTEIO_IMAGE:-docker.io/analogic/poste.io:latest}
     hostname: ${POSTEIO_HOSTNAME:-mail.example.com}
-    restart: ${POSTEIO_RESTART:-unless-stopped}
+    restart: ${POSTEIO_RESTART:-any}
     privileged: ${POSTEIO_PRIVILEGED:-false}
     stop_grace_period: 1m
     env_file:
