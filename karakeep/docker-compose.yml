@@ -11,7 +11,7 @@ volumes:
 services:
   karakeep-web:
     image: ${KARAKEEP_IMAGE:-ghcr.io/karakeep-app/karakeep:release}
-    restart: ${KARAKEEP_RESTART:-unless-stopped}
+    restart: ${KARAKEEP_RESTART:-any}
     privileged: ${KARAKEEP_PRIVILEGED:-false}
     env_file:
       - ${KARAKEEP_WEB_ENV_FILE:-.env.example}
@@ -77,7 +77,7 @@ services:
 
   karakeep-chrome:
     image: ${KARAKEEP_CHROME_IMAGE:-ghcr.io/karakeep-app/karakeep-chrome:release}
-    restart: ${KARAKEEP_RESTART:-unless-stopped}
+    restart: ${KARAKEEP_RESTART:-any}
     privileged: ${KARAKEEP_PRIVILEGED:-false}
     init: true
     env_file:
