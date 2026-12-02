@@ -48,6 +48,7 @@ services:
         condition: ${APP_RESTART_POLICY_CONDITION:-any}
         delay: ${APP_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${APP_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${APP_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "traefik.enable=${APP_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-app}.loadbalancer.server.port=${APP_PORT:-3000}"

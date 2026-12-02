@@ -35,6 +35,7 @@ services:
         condition: ${APP_RESTART_POLICY_CONDITION:-any}
         delay: ${APP_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${APP_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${APP_RESTART_POLICY_WINDOW:-120s}
       labels:
         ## Homepage configuration
         - "homepage.enabled=${APP_HOMEPAGE_ENABLED:-true}"
