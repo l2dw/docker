@@ -18,7 +18,7 @@ configs:
 services:
   nextcloud:
     image: ${NEXTCLOUD_IMAGE:-docker.io/library/nextcloud:27}
-    restart: ${NEXTCLOUD_RESTART:-unless-stopped}
+    restart: ${NEXTCLOUD_RESTART:-any}
     privileged: ${NEXTCLOUD_PRIVILEGED:-false}
     env_file:
       - ${NEXTCLOUD_ENV_FILE:-.env.example}
