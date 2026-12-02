@@ -23,7 +23,7 @@ volumes:
 
 services:
   s3-client:
-    image: ${S3_CLIENT_IMAGE:-docker.io/minio/mc:latest}
+    image: ${S3_CLIENT_IMAGE:-docker.io/chainguard/minio-client:latest-dev@sha256:967a85d9c0a5e884e71b1d96e56b7448a73b45c9a39c23646de607e0890c4361}
     restart: ${S3_CLIENT_RESTART:-any}
     privileged: ${S3_CLIENT_PRIVILEGED:-false}
     entrypoint: ["/bin/sh", "-c"]
@@ -34,7 +34,7 @@ services:
       - TZ=${TZ:-America/Montreal}
     volumes:
       - data:${S3_CLIENT_DATA_VOLUME_DIR:-/data}:z
-      - config:${S3_CLIENT_CONFIG_VOLUME_DIR:-/root/.mc}:z
+      - config:${S3_CLIENT_CONFIG_VOLUME_DIR:-/home/nonroot}:z
     deploy:
       mode: ${S3_CLIENT_DEPLOY_MODE:-replicated}
       replicas: ${S3_CLIENT_DEPLOY_REPLICAS:-1}
