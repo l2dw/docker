@@ -65,6 +65,7 @@ services:
         condition: ${OPENTELEMETRY_RESTART_POLICY_CONDITION:-any}
         delay: ${OPENTELEMETRY_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${OPENTELEMETRY_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${OPENTELEMETRY_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${OPENTELEMETRY_HOMEPAGE_GROUP:-Observability}"
         - "homepage.name=${OPENTELEMETRY_HOMEPAGE_NAME:-OpenTelemetry}"
