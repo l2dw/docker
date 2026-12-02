@@ -1,0 +1,54 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-hyperdx-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+services:
+  hyperdx-otel-collector:
+    image: ${HYPERDX_OTEL_COLLECTOR_IMAGE:-docker.io/clickhouse/clickstack-otel-collector:2.47.0}
+    restart: ${HYPERDX_OTEL_COLLECTOR_RESTART:-any}
+    privileged: ${HYPERDX_OTEL_COLLECTOR_PRIVILEGED:-false}
+    env_file:
+      - ${HYPERDX_OTEL_COLLECTOR_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - CLICKHOUSE_ENDPOINT=tcp://hyperdx-clickhouse:9000?dial_timeout=10s
+      - CLICKHOUSE_USER=${HYPERDX_CLICKHOUSE_USER:-hyperdx}
+      - CLICKHOUSE_PASSWORD=${HYPERDX_CLICKHOUSE_PASSWORD:-}
+      - HYPERDX_OTEL_EXPORTER_CLICKHOUSE_DATABASE=${HYPERDX_OTEL_EXPORTER_CLICKHOUSE_DATABASE:-default}
+      - HYPERDX_OTEL_EXPORTER_CREATE_LEGACY_SCHEMA=${HYPERDX_OTEL_EXPORTER_CREATE_LEGACY_SCHEMA:-true}
+      - OPAMP_SERVER_URL=http://hyperdx:${HYPERDX_OPAMP_PORT:-4320}
+      - HYPERDX_LOG_LEVEL=${HYPERDX_LOG_LEVEL:-info}
+    ports:
+      - published: ${HYPERDX_OTLP_GRPC_PUBLISHED_PORT:-4317}
+        target: ${HYPERDX_OTLP_GRPC_PORT:-4317}
+        mode: ${HYPERDX_OTLP_PORT_MODE:-ingress}
+        protocol: ${HYPERDX_OTLP_PORT_PROTOCOL:-tcp}
+      - published: ${HYPERDX_OTLP_HTTP_PUBLISHED_PORT:-4318}
+        target: ${HYPERDX_OTLP_HTTP_PORT:-4318}
+        mode: ${HYPERDX_OTLP_PORT_MODE:-ingress}
+        protocol: ${HYPERDX_OTLP_PORT_PROTOCOL:-tcp}
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --quiet
+        - --spider
+        - http://127.0.0.1:13133/
+      interval: ${HYPERDX_OTEL_COLLECTOR_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${HYPERDX_OTEL_COLLECTOR_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${HYPERDX_OTEL_COLLECTOR_HEALTHCHECK_RETRIES:-5}
+      start_period: ${HYPERDX_OTEL_COLLECTOR_HEALTHCHECK_START_PERIOD:-60s}
+    deploy:
+      mode: ${HYPERDX_OTEL_COLLECTOR_DEPLOY_MODE:-replicated}
+      replicas: ${HYPERDX_OTEL_COLLECTOR_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${HYPERDX_OTEL_COLLECTOR_MEMORY_LIMIT:-512M}
+      placement:
+        constraints:
+          - ${HYPERDX_OTEL_COLLECTOR_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${HYPERDX_OTEL_COLLECTOR_RESTART_POLICY_CONDITION:-any}
+        delay: ${HYPERDX_OTEL_COLLECTOR_RESTART_POLICY_DELAY:-5s}
+        window: ${HYPERDX_OTEL_COLLECTOR_RESTART_POLICY_WINDOW:-120s}

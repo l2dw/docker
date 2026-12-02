@@ -1,0 +1,61 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-hyperdx-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  clickhouse:
+    name: ${HYPERDX_CLICKHOUSE_VOLUME_NAME:-hyperdx_clickhouse}
+    external: ${HYPERDX_CLICKHOUSE_VOLUME_EXTERNAL:-false}
+    driver: ${HYPERDX_CLICKHOUSE_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${HYPERDX_CLICKHOUSE_VOLUME_TYPE:-}
+      o: ${HYPERDX_CLICKHOUSE_VOLUME_OPTS:-}
+      device: ${HYPERDX_CLICKHOUSE_VOLUME_PATH:-}
+
+configs:
+  clickhouse-config:
+    name: ${HYPERDX_CLICKHOUSE_CONFIG_NAME:-hyperdx_clickhouse_config_v1}
+    file: ${HYPERDX_CLICKHOUSE_CONFIG_FILE:-./clickhouse-config.xml}
+
+services:
+  hyperdx-clickhouse:
+    image: ${HYPERDX_CLICKHOUSE_IMAGE:-docker.io/clickhouse/clickhouse-server:26.3.77.6-alpine}
+    restart: ${HYPERDX_CLICKHOUSE_RESTART:-any}
+    privileged: ${HYPERDX_CLICKHOUSE_PRIVILEGED:-false}
+    env_file:
+      - ${HYPERDX_CLICKHOUSE_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - CLICKHOUSE_USER=${HYPERDX_CLICKHOUSE_USER:-hyperdx}
+      - CLICKHOUSE_PASSWORD=${HYPERDX_CLICKHOUSE_PASSWORD:-}
+      - CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1
+    configs:
+      - source: clickhouse-config
+        target: /etc/clickhouse-server/config.d/hyperdx.xml
+    volumes:
+      - clickhouse:${HYPERDX_CLICKHOUSE_VOLUME_DIR:-/var/lib/clickhouse}:z
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --quiet
+        - --spider
+        - http://127.0.0.1:8123/ping
+      interval: ${HYPERDX_CLICKHOUSE_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${HYPERDX_CLICKHOUSE_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${HYPERDX_CLICKHOUSE_HEALTHCHECK_RETRIES:-5}
+      start_period: ${HYPERDX_CLICKHOUSE_HEALTHCHECK_START_PERIOD:-120s}
+    deploy:
+      mode: ${HYPERDX_CLICKHOUSE_DEPLOY_MODE:-replicated}
+      replicas: ${HYPERDX_CLICKHOUSE_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${HYPERDX_CLICKHOUSE_MEMORY_LIMIT:-2G}
+      placement:
+        constraints:
+          - ${HYPERDX_CLICKHOUSE_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${HYPERDX_CLICKHOUSE_RESTART_POLICY_CONDITION:-any}
+        delay: ${HYPERDX_CLICKHOUSE_RESTART_POLICY_DELAY:-5s}
+        window: ${HYPERDX_CLICKHOUSE_RESTART_POLICY_WINDOW:-300s}

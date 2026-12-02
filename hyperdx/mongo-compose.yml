@@ -1,0 +1,54 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-hyperdx-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  mongo:
+    name: ${HYPERDX_MONGO_VOLUME_NAME:-hyperdx_mongo}
+    external: ${HYPERDX_MONGO_VOLUME_EXTERNAL:-false}
+    driver: ${HYPERDX_MONGO_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${HYPERDX_MONGO_VOLUME_TYPE:-}
+      o: ${HYPERDX_MONGO_VOLUME_OPTS:-}
+      device: ${HYPERDX_MONGO_VOLUME_PATH:-}
+
+services:
+  hyperdx-mongo:
+    image: ${HYPERDX_MONGO_IMAGE:-docker.io/library/mongo:8.0.38}
+    restart: ${HYPERDX_MONGO_RESTART:-any}
+    privileged: ${HYPERDX_MONGO_PRIVILEGED:-false}
+    env_file:
+      - ${HYPERDX_MONGO_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+    command:
+      - mongod
+      - --wiredTigerCacheSizeGB
+      - "${HYPERDX_MONGO_WIREDTIGER_CACHE_GB:-0.25}"
+    volumes:
+      - mongo:${HYPERDX_MONGO_VOLUME_DIR:-/data/db}:z
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "quit(db.adminCommand('ping').ok ? 0 : 1)"
+      interval: ${HYPERDX_MONGO_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${HYPERDX_MONGO_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${HYPERDX_MONGO_HEALTHCHECK_RETRIES:-5}
+      start_period: ${HYPERDX_MONGO_HEALTHCHECK_START_PERIOD:-60s}
+    deploy:
+      mode: ${HYPERDX_MONGO_DEPLOY_MODE:-replicated}
+      replicas: ${HYPERDX_MONGO_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${HYPERDX_MONGO_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${HYPERDX_MONGO_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${HYPERDX_MONGO_RESTART_POLICY_CONDITION:-any}
+        delay: ${HYPERDX_MONGO_RESTART_POLICY_DELAY:-5s}
+        window: ${HYPERDX_MONGO_RESTART_POLICY_WINDOW:-300s}

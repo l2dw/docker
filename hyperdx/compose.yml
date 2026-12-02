@@ -1,0 +1,217 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-hyperdx-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  mongo:
+    name: ${HYPERDX_MONGO_VOLUME_NAME:-hyperdx_mongo}
+    external: ${HYPERDX_MONGO_VOLUME_EXTERNAL:-false}
+    driver: ${HYPERDX_MONGO_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${HYPERDX_MONGO_VOLUME_TYPE:-}
+      o: ${HYPERDX_MONGO_VOLUME_OPTS:-}
+      device: ${HYPERDX_MONGO_VOLUME_PATH:-}
+  clickhouse:
+    name: ${HYPERDX_CLICKHOUSE_VOLUME_NAME:-hyperdx_clickhouse}
+    external: ${HYPERDX_CLICKHOUSE_VOLUME_EXTERNAL:-false}
+    driver: ${HYPERDX_CLICKHOUSE_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${HYPERDX_CLICKHOUSE_VOLUME_TYPE:-}
+      o: ${HYPERDX_CLICKHOUSE_VOLUME_OPTS:-}
+      device: ${HYPERDX_CLICKHOUSE_VOLUME_PATH:-}
+
+configs:
+  clickhouse-config:
+    name: ${HYPERDX_CLICKHOUSE_CONFIG_NAME:-hyperdx_clickhouse_config_v1}
+    file: ${HYPERDX_CLICKHOUSE_CONFIG_FILE:-./clickhouse-config.xml}
+
+services:
+  hyperdx:
+    image: ${HYPERDX_IMAGE:-docker.io/hyperdx/hyperdx:2.47.0}
+    restart: ${HYPERDX_RESTART:-any}
+    privileged: ${HYPERDX_PRIVILEGED:-false}
+    env_file:
+      - ${HYPERDX_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - FRONTEND_URL=${HYPERDX_APP_URL:-http://hyperdx.example.com}
+      - HYPERDX_APP_URL=${HYPERDX_APP_URL:-http://hyperdx.example.com}
+      - HYPERDX_APP_PORT=${HYPERDX_PORT:-8080}
+      - HYPERDX_API_PORT=${HYPERDX_API_PORT:-8000}
+      - HYPERDX_OPAMP_PORT=${HYPERDX_OPAMP_PORT:-4320}
+      - HYPERDX_LOG_LEVEL=${HYPERDX_LOG_LEVEL:-info}
+      - SERVER_URL=http://127.0.0.1:${HYPERDX_API_PORT:-8000}
+      - MONGO_URI=mongodb://hyperdx-mongo:27017/hyperdx
+      - EXPRESS_SESSION_SECRET=${HYPERDX_SESSION_SECRET:-}
+      - TOKEN_ENCRYPTION_KEY=${HYPERDX_TOKEN_ENCRYPTION_KEY:-}
+      - USAGE_STATS_ENABLED=${HYPERDX_USAGE_STATS_ENABLED:-false}
+      - NEXT_TELEMETRY_DISABLED=1
+      - 'DEFAULT_CONNECTIONS=[{"name":"Local ClickHouse","host":"http://hyperdx-clickhouse:8123","username":"${HYPERDX_CLICKHOUSE_USER:-hyperdx}","password":"${HYPERDX_CLICKHOUSE_PASSWORD:-}"}]'
+      - 'DEFAULT_SOURCES=[{"from":{"databaseName":"default","tableName":"otel_logs"},"kind":"log","timestampValueExpression":"Timestamp","name":"Logs","displayedTimestampValueExpression":"Timestamp","implicitColumnExpression":"Body","serviceNameExpression":"ServiceName","bodyExpression":"Body","eventAttributesExpression":"LogAttributes","resourceAttributesExpression":"ResourceAttributes","defaultTableSelectExpression":"Timestamp,ServiceName,SeverityText,Body","severityTextExpression":"SeverityText","severityNumberExpression":"SeverityNumber","eventNameExpression":"EventName","traceIdExpression":"TraceId","spanIdExpression":"SpanId","metadataMaterializedViews":{"kvRollupTable":"otel_logs_kv_rollup_15m","granularity":"15 minute"},"connection":"Local ClickHouse","traceSourceId":"Traces","metricSourceId":"Metrics"},{"from":{"databaseName":"default","tableName":"otel_traces"},"kind":"trace","timestampValueExpression":"Timestamp","name":"Traces","displayedTimestampValueExpression":"Timestamp","implicitColumnExpression":"SpanName","serviceNameExpression":"ServiceName","eventAttributesExpression":"SpanAttributes","resourceAttributesExpression":"ResourceAttributes","defaultTableSelectExpression":"Timestamp,ServiceName,StatusCode,round(Duration/1e6),SpanName","traceIdExpression":"TraceId","spanIdExpression":"SpanId","durationExpression":"Duration","durationPrecision":9,"parentSpanIdExpression":"ParentSpanId","spanNameExpression":"SpanName","spanKindExpression":"SpanKind","statusCodeExpression":"StatusCode","statusMessageExpression":"StatusMessage","spanEventsValueExpression":"Events","spanLinksValueExpression":"Links","metadataMaterializedViews":{"kvRollupTable":"otel_traces_kv_rollup_15m","granularity":"15 minute"},"connection":"Local ClickHouse","logSourceId":"Logs","sessionSourceId":"Sessions","metricSourceId":"Metrics"},{"from":{"databaseName":"default","tableName":""},"kind":"metric","timestampValueExpression":"TimeUnix","name":"Metrics","resourceAttributesExpression":"ResourceAttributes","metricTables":{"gauge":"otel_metrics_gauge","histogram":"otel_metrics_histogram","sum":"otel_metrics_sum","summary":"otel_metrics_summary","exponential histogram":"otel_metrics_exponential_histogram"},"connection":"Local ClickHouse","logSourceId":"Logs"},{"from":{"databaseName":"default","tableName":"hyperdx_sessions"},"kind":"session","timestampValueExpression":"TimestampTime","name":"Sessions","resourceAttributesExpression":"ResourceAttributes","connection":"Local ClickHouse","traceSourceId":"Traces"}]'
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "require('http').get('http://127.0.0.1:${HYPERDX_API_PORT:-8000}/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+      interval: ${HYPERDX_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${HYPERDX_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${HYPERDX_HEALTHCHECK_RETRIES:-5}
+      start_period: ${HYPERDX_HEALTHCHECK_START_PERIOD:-60s}
+    deploy:
+      mode: ${HYPERDX_DEPLOY_MODE:-replicated}
+      replicas: ${HYPERDX_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${HYPERDX_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${HYPERDX_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${HYPERDX_RESTART_POLICY_CONDITION:-any}
+        delay: ${HYPERDX_RESTART_POLICY_DELAY:-5s}
+        window: ${HYPERDX_RESTART_POLICY_WINDOW:-300s}
+      labels:
+        - "homepage.group=${HYPERDX_HOMEPAGE_GROUP:-Monitoring}"
+        - "homepage.name=${HYPERDX_HOMEPAGE_NAME:-HyperDX}"
+        - "homepage.icon=${HYPERDX_HOMEPAGE_ICON:-hyperdx.png}"
+        - "homepage.href=${HYPERDX_HOMEPAGE_URL:-}"
+        - "homepage.description=${HYPERDX_HOMEPAGE_DESCRIPTION:-Observability: logs, traces, sessions}"
+        - "homepage.siteMonitor=${HYPERDX_HOMEPAGE_SITEMONITOR:-http://hyperdx:8080}"
+    labels:
+      - "homepage.group=${HYPERDX_HOMEPAGE_GROUP:-Monitoring}"
+      - "homepage.name=${HYPERDX_HOMEPAGE_NAME:-HyperDX}"
+      - "homepage.icon=${HYPERDX_HOMEPAGE_ICON:-hyperdx.png}"
+      - "homepage.href=${HYPERDX_HOMEPAGE_URL:-}"
+      - "homepage.description=${HYPERDX_HOMEPAGE_DESCRIPTION:-Observability: logs, traces, sessions}"
+      - "homepage.siteMonitor=${HYPERDX_HOMEPAGE_SITEMONITOR:-http://hyperdx:8080}"
+
+  hyperdx-mongo:
+    image: ${HYPERDX_MONGO_IMAGE:-docker.io/library/mongo:8.0.38}
+    restart: ${HYPERDX_MONGO_RESTART:-any}
+    privileged: ${HYPERDX_MONGO_PRIVILEGED:-false}
+    env_file:
+      - ${HYPERDX_MONGO_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+    command:
+      - mongod
+      - --wiredTigerCacheSizeGB
+      - "${HYPERDX_MONGO_WIREDTIGER_CACHE_GB:-0.25}"
+    volumes:
+      - mongo:${HYPERDX_MONGO_VOLUME_DIR:-/data/db}:z
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "quit(db.adminCommand('ping').ok ? 0 : 1)"
+      interval: ${HYPERDX_MONGO_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${HYPERDX_MONGO_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${HYPERDX_MONGO_HEALTHCHECK_RETRIES:-5}
+      start_period: ${HYPERDX_MONGO_HEALTHCHECK_START_PERIOD:-60s}
+    deploy:
+      mode: ${HYPERDX_MONGO_DEPLOY_MODE:-replicated}
+      replicas: ${HYPERDX_MONGO_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${HYPERDX_MONGO_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${HYPERDX_MONGO_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${HYPERDX_MONGO_RESTART_POLICY_CONDITION:-any}
+        delay: ${HYPERDX_MONGO_RESTART_POLICY_DELAY:-5s}
+        window: ${HYPERDX_MONGO_RESTART_POLICY_WINDOW:-300s}
+
+  hyperdx-clickhouse:
+    image: ${HYPERDX_CLICKHOUSE_IMAGE:-docker.io/clickhouse/clickhouse-server:26.3.77.6-alpine}
+    restart: ${HYPERDX_CLICKHOUSE_RESTART:-any}
+    privileged: ${HYPERDX_CLICKHOUSE_PRIVILEGED:-false}
+    env_file:
+      - ${HYPERDX_CLICKHOUSE_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - CLICKHOUSE_USER=${HYPERDX_CLICKHOUSE_USER:-hyperdx}
+      - CLICKHOUSE_PASSWORD=${HYPERDX_CLICKHOUSE_PASSWORD:-}
+      - CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1
+    configs:
+      - source: clickhouse-config
+        target: /etc/clickhouse-server/config.d/hyperdx.xml
+    volumes:
+      - clickhouse:${HYPERDX_CLICKHOUSE_VOLUME_DIR:-/var/lib/clickhouse}:z
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --quiet
+        - --spider
+        - http://127.0.0.1:8123/ping
+      interval: ${HYPERDX_CLICKHOUSE_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${HYPERDX_CLICKHOUSE_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${HYPERDX_CLICKHOUSE_HEALTHCHECK_RETRIES:-5}
+      start_period: ${HYPERDX_CLICKHOUSE_HEALTHCHECK_START_PERIOD:-120s}
+    deploy:
+      mode: ${HYPERDX_CLICKHOUSE_DEPLOY_MODE:-replicated}
+      replicas: ${HYPERDX_CLICKHOUSE_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${HYPERDX_CLICKHOUSE_MEMORY_LIMIT:-2G}
+      placement:
+        constraints:
+          - ${HYPERDX_CLICKHOUSE_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${HYPERDX_CLICKHOUSE_RESTART_POLICY_CONDITION:-any}
+        delay: ${HYPERDX_CLICKHOUSE_RESTART_POLICY_DELAY:-5s}
+        window: ${HYPERDX_CLICKHOUSE_RESTART_POLICY_WINDOW:-300s}
+
+  hyperdx-otel-collector:
+    image: ${HYPERDX_OTEL_COLLECTOR_IMAGE:-docker.io/clickhouse/clickstack-otel-collector:2.47.0}
+    restart: ${HYPERDX_OTEL_COLLECTOR_RESTART:-any}
+    privileged: ${HYPERDX_OTEL_COLLECTOR_PRIVILEGED:-false}
+    env_file:
+      - ${HYPERDX_OTEL_COLLECTOR_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - CLICKHOUSE_ENDPOINT=tcp://hyperdx-clickhouse:9000?dial_timeout=10s
+      - CLICKHOUSE_USER=${HYPERDX_CLICKHOUSE_USER:-hyperdx}
+      - CLICKHOUSE_PASSWORD=${HYPERDX_CLICKHOUSE_PASSWORD:-}
+      - HYPERDX_OTEL_EXPORTER_CLICKHOUSE_DATABASE=${HYPERDX_OTEL_EXPORTER_CLICKHOUSE_DATABASE:-default}
+      - HYPERDX_OTEL_EXPORTER_CREATE_LEGACY_SCHEMA=${HYPERDX_OTEL_EXPORTER_CREATE_LEGACY_SCHEMA:-true}
+      - OPAMP_SERVER_URL=http://hyperdx:${HYPERDX_OPAMP_PORT:-4320}
+      - HYPERDX_LOG_LEVEL=${HYPERDX_LOG_LEVEL:-info}
+    ports:
+      - published: ${HYPERDX_OTLP_GRPC_PUBLISHED_PORT:-4317}
+        target: ${HYPERDX_OTLP_GRPC_PORT:-4317}
+        mode: ${HYPERDX_OTLP_PORT_MODE:-ingress}
+        protocol: ${HYPERDX_OTLP_PORT_PROTOCOL:-tcp}
+      - published: ${HYPERDX_OTLP_HTTP_PUBLISHED_PORT:-4318}
+        target: ${HYPERDX_OTLP_HTTP_PORT:-4318}
+        mode: ${HYPERDX_OTLP_PORT_MODE:-ingress}
+        protocol: ${HYPERDX_OTLP_PORT_PROTOCOL:-tcp}
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --quiet
+        - --spider
+        - http://127.0.0.1:13133/
+      interval: ${HYPERDX_OTEL_COLLECTOR_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${HYPERDX_OTEL_COLLECTOR_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${HYPERDX_OTEL_COLLECTOR_HEALTHCHECK_RETRIES:-5}
+      start_period: ${HYPERDX_OTEL_COLLECTOR_HEALTHCHECK_START_PERIOD:-60s}
+    deploy:
+      mode: ${HYPERDX_OTEL_COLLECTOR_DEPLOY_MODE:-replicated}
+      replicas: ${HYPERDX_OTEL_COLLECTOR_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${HYPERDX_OTEL_COLLECTOR_MEMORY_LIMIT:-512M}
+      placement:
+        constraints:
+          - ${HYPERDX_OTEL_COLLECTOR_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${HYPERDX_OTEL_COLLECTOR_RESTART_POLICY_CONDITION:-any}
+        delay: ${HYPERDX_OTEL_COLLECTOR_RESTART_POLICY_DELAY:-5s}
+        window: ${HYPERDX_OTEL_COLLECTOR_RESTART_POLICY_WINDOW:-120s}

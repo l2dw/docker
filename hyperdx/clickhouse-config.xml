@@ -1,0 +1,11 @@
+<clickhouse>
+  <logger>
+    <level>warning</level>
+  </logger>
+  <!-- HyperDX uses hyperdx_* custom settings (same as the official docker/clickhouse/local/config.xml) -->
+  <custom_settings_prefixes>hyperdx</custom_settings_prefixes>
+  <!-- Keep below the container memory limit (HYPERDX_CLICKHOUSE_MEMORY_LIMIT, default 2G) -->
+  <max_server_memory_usage>1610612736</max_server_memory_usage>
+  <mark_cache_size>134217728</mark_cache_size>
+  <uncompressed_cache_size>67108864</uncompressed_cache_size>
+</clickhouse>

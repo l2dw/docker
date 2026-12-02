@@ -1,0 +1,81 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-hyperdx-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+services:
+  hyperdx:
+    image: ${HYPERDX_IMAGE:-docker.io/hyperdx/hyperdx:2.47.0}
+    restart: ${HYPERDX_RESTART:-any}
+    privileged: ${HYPERDX_PRIVILEGED:-false}
+    env_file:
+      - ${HYPERDX_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - FRONTEND_URL=${HYPERDX_APP_URL:-http://hyperdx.example.com}
+      - HYPERDX_APP_URL=${HYPERDX_APP_URL:-http://hyperdx.example.com}
+      - HYPERDX_APP_PORT=${HYPERDX_PORT:-8080}
+      - HYPERDX_API_PORT=${HYPERDX_API_PORT:-8000}
+      - HYPERDX_OPAMP_PORT=${HYPERDX_OPAMP_PORT:-4320}
+      - HYPERDX_LOG_LEVEL=${HYPERDX_LOG_LEVEL:-info}
+      - SERVER_URL=http://127.0.0.1:${HYPERDX_API_PORT:-8000}
+      - MONGO_URI=mongodb://hyperdx-mongo:27017/hyperdx
+      - EXPRESS_SESSION_SECRET=${HYPERDX_SESSION_SECRET:-}
+      - TOKEN_ENCRYPTION_KEY=${HYPERDX_TOKEN_ENCRYPTION_KEY:-}
+      - USAGE_STATS_ENABLED=${HYPERDX_USAGE_STATS_ENABLED:-false}
+      - NEXT_TELEMETRY_DISABLED=1
+      - 'DEFAULT_CONNECTIONS=[{"name":"Local ClickHouse","host":"http://hyperdx-clickhouse:8123","username":"${HYPERDX_CLICKHOUSE_USER:-hyperdx}","password":"${HYPERDX_CLICKHOUSE_PASSWORD:-}"}]'
+      - 'DEFAULT_SOURCES=[{"from":{"databaseName":"default","tableName":"otel_logs"},"kind":"log","timestampValueExpression":"Timestamp","name":"Logs","displayedTimestampValueExpression":"Timestamp","implicitColumnExpression":"Body","serviceNameExpression":"ServiceName","bodyExpression":"Body","eventAttributesExpression":"LogAttributes","resourceAttributesExpression":"ResourceAttributes","defaultTableSelectExpression":"Timestamp,ServiceName,SeverityText,Body","severityTextExpression":"SeverityText","severityNumberExpression":"SeverityNumber","eventNameExpression":"EventName","traceIdExpression":"TraceId","spanIdExpression":"SpanId","metadataMaterializedViews":{"kvRollupTable":"otel_logs_kv_rollup_15m","granularity":"15 minute"},"connection":"Local ClickHouse","traceSourceId":"Traces","metricSourceId":"Metrics"},{"from":{"databaseName":"default","tableName":"otel_traces"},"kind":"trace","timestampValueExpression":"Timestamp","name":"Traces","displayedTimestampValueExpression":"Timestamp","implicitColumnExpression":"SpanName","serviceNameExpression":"ServiceName","eventAttributesExpression":"SpanAttributes","resourceAttributesExpression":"ResourceAttributes","defaultTableSelectExpression":"Timestamp,ServiceName,StatusCode,round(Duration/1e6),SpanName","traceIdExpression":"TraceId","spanIdExpression":"SpanId","durationExpression":"Duration","durationPrecision":9,"parentSpanIdExpression":"ParentSpanId","spanNameExpression":"SpanName","spanKindExpression":"SpanKind","statusCodeExpression":"StatusCode","statusMessageExpression":"StatusMessage","spanEventsValueExpression":"Events","spanLinksValueExpression":"Links","metadataMaterializedViews":{"kvRollupTable":"otel_traces_kv_rollup_15m","granularity":"15 minute"},"connection":"Local ClickHouse","logSourceId":"Logs","sessionSourceId":"Sessions","metricSourceId":"Metrics"},{"from":{"databaseName":"default","tableName":""},"kind":"metric","timestampValueExpression":"TimeUnix","name":"Metrics","resourceAttributesExpression":"ResourceAttributes","metricTables":{"gauge":"otel_metrics_gauge","histogram":"otel_metrics_histogram","sum":"otel_metrics_sum","summary":"otel_metrics_summary","exponential histogram":"otel_metrics_exponential_histogram"},"connection":"Local ClickHouse","logSourceId":"Logs"},{"from":{"databaseName":"default","tableName":"hyperdx_sessions"},"kind":"session","timestampValueExpression":"TimestampTime","name":"Sessions","resourceAttributesExpression":"ResourceAttributes","connection":"Local ClickHouse","traceSourceId":"Traces"}]'
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "require('http').get('http://127.0.0.1:${HYPERDX_API_PORT:-8000}/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+      interval: ${HYPERDX_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${HYPERDX_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${HYPERDX_HEALTHCHECK_RETRIES:-5}
+      start_period: ${HYPERDX_HEALTHCHECK_START_PERIOD:-60s}
+    deploy:
+      mode: ${HYPERDX_DEPLOY_MODE:-replicated}
+      replicas: ${HYPERDX_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${HYPERDX_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${HYPERDX_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${HYPERDX_RESTART_POLICY_CONDITION:-any}
+        delay: ${HYPERDX_RESTART_POLICY_DELAY:-5s}
+        window: ${HYPERDX_RESTART_POLICY_WINDOW:-300s}
+      labels:
+        - "traefik.enable=${HYPERDX_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
+        - "traefik.http.services.${APP_NAME:-hyperdx}.loadbalancer.server.port=${HYPERDX_PORT:-8080}"
+        - "traefik.http.routers.${APP_NAME:-hyperdx}.entrypoints=${HYPERDX_ENTRYPOINTS:-web}"
+        - "traefik.http.routers.${APP_NAME:-hyperdx}.rule=Host(`${HYPERDX_DOMAIN:-hyperdx.example.com}`) && PathPrefix(`${HYPERDX_BASE_PATH:-/}`)"
+        - "traefik.http.routers.${APP_NAME:-hyperdx}.service=${APP_NAME:-hyperdx}"
+        - "traefik.http.routers.${APP_NAME:-hyperdx}.middlewares=${HYPERDX_MIDDLEWARES:-}"
+        - "traefik.http.routers.${APP_NAME:-hyperdx}.tls=${HYPERDX_TLS_ENABLED:-false}"
+        - "traefik.http.routers.${APP_NAME:-hyperdx}.tls.certresolver=${HYPERDX_TLS_CERTRESOLVER:-letsencrypt}"
+        - "homepage.group=${HYPERDX_HOMEPAGE_GROUP:-Monitoring}"
+        - "homepage.name=${HYPERDX_HOMEPAGE_NAME:-HyperDX}"
+        - "homepage.icon=${HYPERDX_HOMEPAGE_ICON:-hyperdx.png}"
+        - "homepage.href=${HYPERDX_HOMEPAGE_URL:-}"
+        - "homepage.description=${HYPERDX_HOMEPAGE_DESCRIPTION:-Observability: logs, traces, sessions}"
+        - "homepage.siteMonitor=${HYPERDX_HOMEPAGE_SITEMONITOR:-http://hyperdx:8080}"
+    labels:
+      - "traefik.enable=${HYPERDX_TRAEFIK_LABELS_DOCKER_ENABLE:-true}"
+      - "traefik.http.services.${APP_NAME:-hyperdx}.loadbalancer.server.port=${HYPERDX_PORT:-8080}"
+      - "traefik.http.routers.${APP_NAME:-hyperdx}.entrypoints=${HYPERDX_ENTRYPOINTS:-web}"
+      - "traefik.http.routers.${APP_NAME:-hyperdx}.rule=Host(`${HYPERDX_DOMAIN:-hyperdx.example.com}`) && PathPrefix(`${HYPERDX_BASE_PATH:-/}`)"
+      - "traefik.http.routers.${APP_NAME:-hyperdx}.service=${APP_NAME:-hyperdx}"
+      - "traefik.http.routers.${APP_NAME:-hyperdx}.middlewares=${HYPERDX_MIDDLEWARES:-}"
+      - "traefik.http.routers.${APP_NAME:-hyperdx}.tls=${HYPERDX_TLS_ENABLED:-false}"
+      - "traefik.http.routers.${APP_NAME:-hyperdx}.tls.certresolver=${HYPERDX_TLS_CERTRESOLVER:-letsencrypt}"
+      - "homepage.group=${HYPERDX_HOMEPAGE_GROUP:-Monitoring}"
+      - "homepage.name=${HYPERDX_HOMEPAGE_NAME:-HyperDX}"
+      - "homepage.icon=${HYPERDX_HOMEPAGE_ICON:-hyperdx.png}"
+      - "homepage.href=${HYPERDX_HOMEPAGE_URL:-}"
+      - "homepage.description=${HYPERDX_HOMEPAGE_DESCRIPTION:-Observability: logs, traces, sessions}"
+      - "homepage.siteMonitor=${HYPERDX_HOMEPAGE_SITEMONITOR:-http://hyperdx:8080}"
