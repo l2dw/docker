@@ -20,6 +20,8 @@ make docker-socket-proxy-compose-up   # Compose
 
 `docker stack deploy` does not read `.env` alone: use Make (it exports the root `.env`). Compose uses `env_file` (`DOCKER_SOCKET_PROXY_ENV_FILE`, default `.env.example`; use `.env` in production); `environment:` overrides the file. Swarm relies on Make export + `environment:` interpolation, not `env_file`.
 
+Swarm `deploy.restart_policy.window` is set with `DOCKER_SOCKET_PROXY_RESTART_POLICY_WINDOW` (default `60s`).
+
 Other targets: `docker-socket-proxy-pull-images`, `-stack-down|recreate|upgrade|logs|watch-logs`, `-debug`, `-debug-logs`, `-compose-down|restart|recreate|upgrade|logs|watch-logs`.
 
 | File | Content |

@@ -54,6 +54,7 @@ services:
         condition: ${DOCKER_SOCKET_PROXY_RESTART_POLICY_CONDITION:-any}
         delay: ${DOCKER_SOCKET_PROXY_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${DOCKER_SOCKET_PROXY_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${DOCKER_SOCKET_PROXY_RESTART_POLICY_WINDOW:-60s}
       labels:
         - "homepage.group=${DOCKER_SOCKET_PROXY_HOMEPAGE_GROUP:-Infrastructure}"
         - "homepage.name=${DOCKER_SOCKET_PROXY_HOMEPAGE_NAME:-Docker Socket Proxy}"
