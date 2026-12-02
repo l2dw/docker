@@ -20,7 +20,7 @@ volumes:
 services:
   paperless:
     image: ${PAPERLESS_IMAGE:-ghcr.io/paperless-ngx/paperless-ngx:3.0.5}
-    restart: ${PAPERLESS_RESTART:-unless-stopped}
+    restart: ${PAPERLESS_RESTART:-any}
     privileged: ${PAPERLESS_PRIVILEGED:-false}
     env_file:
       - ${PAPERLESS_ENV_FILE:-.env.example}
