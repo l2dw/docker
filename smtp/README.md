@@ -1,31 +1,48 @@
-# Smtp
+# SMTP relay
 
-## Makefile
+Outbound SMTP relay (TCP 25) based on [namshi/smtp](https://github.com/namshi/docker-smtp), forwarding to an upstream smarthost (Google Workspace, university relay, …). TCP service: no Traefik, port published directly.
+
+| File | Content |
+|---|---|
+| `docker-compose.yml` | Canonical stack (Make / Swarm), Homepage labels |
+| `compose.yml` | Twin file (identical, no Traefik is used by this stack) |
 
 ```sh
-# Run from devops/docker-templates (parent of the smtp/ folder)
-
-## 1. copy and adjust .env from .env.example
-make smtp-deploy
-make smtp-remove
-make smtp-redeploy
-make smtp-stack-logs
-make smtp-stack-watch
-make smtp-stack-debug
-# compose
-make smtp-up
-make smtp-down
-make smtp-recreate
-make smtp-compose-logs
-make smtp-compose-watch
+make smtp-setup
+make smtp-compose-up    # Docker Compose
+make smtp-stack-up      # Docker Swarm
+make smtp-debug
+make smtp-debug-logs
 make smtp-test-send
 ```
 
+`make smtp-setup` creates `smtp/.env`, syncs `DEFAULT_NETWORK_EXTERNAL` and warns when the smarthost or `SMTP_MAILNAME` is not set. Never commit `smtp/.env` (it holds `SMTP_SMARTHOST_PASSWORD`).
+
+## Env files
+
+`SMTP_ENV_FILE` (default `.env.example`, relative to `smtp/`) is loaded via Compose `env_file`; use `.env` in production. The `environment:` list overrides the file. `docker stack deploy` does not load `env_file` reliably: Swarm relies on Make exporting the env and on `environment:` interpolation, so deploy with `make smtp-stack-up`. `APP_NAME` is unused for routing (no Traefik) but kept for Dokploy.
+
+## Base path
+
+Not applicable: SMTP is a TCP service (no HTTP, no Traefik). `SMTP_HOMEPAGE_URL` stays empty.
+
+## Networks
+
+Default is the stack-local `smtp-network` (`DEFAULT_NETWORK_EXTERNAL=false`), created by Compose or Swarm. To join the shared Dokploy overlay set `DEFAULT_NETWORK_NAME=dokploy-network` and `DEFAULT_NETWORK_EXTERNAL=true` (the setup target synchronizes the flag). Manual: `docker network create smtp-network --driver overlay` (Swarm).
+
+## Volumes
+
+None: the relay keeps no persistent state in this stack (the mail queue is transient).
+
+## Ports
+
+TCP `SMTP_PUBLISHED_PORT` (default 25) maps to container port `SMTP_PORT` (25), long-form `ports:` in `ingress` mode (`SMTP_PORT_MODE=host` to keep the client source IP).
+
 ## Configuration
 
-Copy `smtp/.env.example` into the parent `devops/docker-templates/.env` (Makefile exports those keys for `make smtp-up` / `make smtp-deploy`). Adjust `SMTP_RELAY_NETWORKS` so it starts with `:` and lists the subnets allowed to submit mail on port 25.
+Copy `smtp/.env.example` into the parent `devops/docker-templates/.env` (Makefile exports those keys for `make smtp-compose-up` / `make smtp-stack-up`). Adjust `SMTP_RELAY_NETWORKS` so it starts with `:` and lists the subnets allowed to submit mail on port 25.
 
-The image is [namshi/smtp](https://github.com/namshi/docker-smtp). Compose maps `SMTP_RELAY_*` to `GMAIL_*` (Gmail) or `SMARTHOST_*` (other upstream hosts). Do not set both modes unless you intend Gmail to take precedence.
+The image is [namshi/smtp](https://github.com/namshi/docker-smtp). Compose maps `SMTP_SMARTHOST_*` to the image `SMARTHOST_*` variables, and `SMTP_RELAY_*` to the alternative `RELAY_*` / `SMTP_USER` / `SMTP_PASS` mode. Use one mode only.
 
 ### Google
 
@@ -42,7 +59,7 @@ SMTP_RELAY_HOST=smtp.gmail.com
 SMTP_RELAY_PORT=587
 SMTP_RELAY_USER=you@yourdomain.com
 SMTP_RELAY_PASS=your-app-password
-SMTP_RELAY_SMARTHOST_ALIASES=*.gmail.com
+SMTP_SMARTHOST_ALIASES=*.gmail.com
 ```
 
 
@@ -53,14 +70,14 @@ For server IP–based relay without per-message credentials, configure [SMTP rel
 ```env
 SMTP_RELAY_HOST=smtp.gmail.com
 SMTP_RELAY_PORT=587
-SMTP_RELAY_SMARTHOST_ALIASES=*.google.com
+SMTP_SMARTHOST_ALIASES=*.google.com
 ```
 
 `SMTP_RELAY_USER` / `SMTP_RELAY_PASS` are only required if your Workspace policy uses SMTP authentication on that route.
 
 ## Testing
 
-Run these from `devops/docker-templates` after `make smtp-up` (or `make smtp-deploy` on Swarm).
+Run these from the repository root after `make smtp-compose-up` (or `make smtp-stack-up` on Swarm).
 
 ### 1. Container and port
 
@@ -70,7 +87,7 @@ make smtp-compose-logs
 # or: docker logs -f smtp-smtp-1
 ```
 
-Expect the container **Up** and port **25** published (e.g. `0.0.0.0:25->25/tcp`). Change the host port with `SMTP_RELAY_NODE_PORT` in `.env` if 25 is already in use.
+Expect the container **Up** and port **25** published (e.g. `0.0.0.0:25->25/tcp`). Change the host port with `SMTP_PUBLISHED_PORT` in `.env` if 25 is already in use.
 
 ### 2. SMTP handshake (no mail sent)
 
@@ -119,7 +136,7 @@ swaks \
   --body 'If you receive this, the relay works.'
 ```
 
-Use `127.0.0.1:2525` if you mapped `SMTP_RELAY_NODE_PORT=2525`.
+Use `127.0.0.1:2525` if you mapped `SMTP_PUBLISHED_PORT=2525`.
 
 **telnet** (manual):
 
@@ -146,7 +163,7 @@ Success at the relay: `250` after the message body (`.` on its own line). Failur
 While sending, watch logs:
 
 ```sh
-make smtp-compose-watch
+make smtp-compose-logs
 ```
 
 Look for:
@@ -155,7 +172,7 @@ Look for:
 - **Handoff to upstream** — no immediate `rejected` after the message is queued
 - **Smarthost / auth errors** — `authentication failed`, `all hosts for 'smtp.gmail.com' have been abandoned`, etc.
 
-For Gmail / Google Workspace via `SMTP_RELAY_HOST=smtp.gmail.com`, set `SMTP_RELAY_SMARTHOST_ALIASES=*.gmail.com` in `.env` and recreate the stack.
+For Gmail / Google Workspace via `SMTP_RELAY_HOST=smtp.gmail.com`, set `SMTP_SMARTHOST_ALIASES=*.gmail.com` in `.env` and recreate the stack.
 
 Confirm delivery in the recipient inbox (check spam). Delivery can take a minute.
 
@@ -167,7 +184,7 @@ Point the app at `host:25` (or the server hostname when remote). TLS is between 
 
 | Step | Good sign |
 |------|-----------|
-| `docker ps` | Container **Up**, port 25 (or `SMTP_RELAY_NODE_PORT`) mapped |
+| `docker ps` | Container **Up**, port 25 (or `SMTP_PUBLISHED_PORT`) mapped |
 | `nc` / `HELO` | `220` then `250` |
 | `swaks` / telnet | `250` after message body |
 | Logs | No auth / reject errors after send |
@@ -176,6 +193,6 @@ Point the app at `host:25` (or the server hostname when remote). TLS is between 
 ### Common failures
 
 - **Relay rejects the client** — widen `SMTP_RELAY_NETWORKS` to include your Docker bridge or LAN subnet.
-- **Gmail `530 Authentication Required`** — relay accepted mail locally but Gmail rejected AUTH. For `smtp.gmail.com`, set `SMTP_RELAY_SMARTHOST_ALIASES=*.gmail.com` (namshi matches `passwd.client` by host name), plus user/pass; recreate the stack. Check `docker exec smtp-smtp-1 cat /etc/exim4/passwd.client` shows `*.gmail.com:...`. If the file exists and AUTH still fails, regenerate the [App Password](https://myaccount.google.com/apppasswords) (16 characters, no spaces in `.env`).
-- **Port 25 in use on the host** — set `SMTP_RELAY_NODE_PORT=2525` and test against that port.
+- **Gmail `530 Authentication Required`** — relay accepted mail locally but Gmail rejected AUTH. For `smtp.gmail.com`, set `SMTP_SMARTHOST_ALIASES=*.gmail.com` (namshi matches `passwd.client` by host name), plus user/pass; recreate the stack. Check `docker exec smtp-smtp-1 cat /etc/exim4/passwd.client` shows `*.gmail.com:...`. If the file exists and AUTH still fails, regenerate the [App Password](https://myaccount.google.com/apppasswords) (16 characters, no spaces in `.env`).
+- **Port 25 in use on the host** — set `SMTP_PUBLISHED_PORT=2525` and test against that port.
 - **linux/amd64 on Apple Silicon** — image may run under emulation; check logs for crashes or timeouts.
