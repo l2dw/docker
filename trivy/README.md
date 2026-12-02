@@ -43,6 +43,7 @@ Use TLS (`TRIVY_TLS_ENABLED=true`) when exposed beyond a trusted network: the to
 | `TRIVY_DB_REPOSITORY`, `TRIVY_JAVA_DB_REPOSITORY` | Optional vulnerability DB mirrors; commented in `.env.example` (do not leave them set but empty) |
 | `TRIVY_DOMAIN`, `TRIVY_BASE_PATH` | Traefik Host / path (`/`) |
 | `TRIVY_MEMORY_LIMIT` | Memory limit (`1G`) |
+| `TRIVY_RESTART_POLICY_WINDOW` | Swarm restart-policy window (`120s`) after `max_attempts` |
 | `TRIVY_ENV_FILE` | Compose `env_file` path |
 | `APP_NAME` | Scopes Traefik router/service names (`trivy`; Dokploy may override) |
 
