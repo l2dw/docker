@@ -23,7 +23,7 @@ volumes:
 services:
   xibo-xmr:
     image: ${XIBO_XMR_IMAGE:-ghcr.io/xibosignage/xibo-xmr:1.3}
-    restart: ${XIBO_XMR_RESTART:-unless-stopped}
+    restart: ${XIBO_XMR_RESTART:-any}
     privileged: ${XIBO_XMR_PRIVILEGED:-false}
     env_file:
       - ${XIBO_XMR_ENV_FILE:-.env.example}
@@ -48,7 +48,7 @@ services:
 
   xibo-quickchart:
     image: ${XIBO_QUICKCHART_IMAGE:-docker.io/ianw/quickchart:latest}
-    restart: ${XIBO_QUICKCHART_RESTART:-unless-stopped}
+    restart: ${XIBO_QUICKCHART_RESTART:-any}
     privileged: ${XIBO_QUICKCHART_PRIVILEGED:-false}
     env_file:
       - ${XIBO_QUICKCHART_ENV_FILE:-.env.example}
@@ -73,7 +73,7 @@ services:
 
   xibo:
     image: ${XIBO_IMAGE:-ghcr.io/xibosignage/xibo-cms:release-4.5.1}
-    restart: ${XIBO_RESTART:-unless-stopped}
+    restart: ${XIBO_RESTART:-any}
     privileged: ${XIBO_PRIVILEGED:-false}
     env_file:
       - ${XIBO_ENV_FILE:-.env.example}
