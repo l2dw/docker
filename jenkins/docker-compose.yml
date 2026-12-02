@@ -16,7 +16,7 @@ volumes:
 services:
   jenkins:
     image: ${JENKINS_IMAGE:-docker.io/jenkins/jenkins:lts}
-    restart: ${JENKINS_RESTART:-unless-stopped}
+    restart: ${JENKINS_RESTART:-any}
     privileged: ${JENKINS_PRIVILEGED:-false}
     env_file:
       - ${JENKINS_ENV_FILE:-.env.example}
@@ -38,7 +38,6 @@ services:
       restart_policy:
         condition: ${JENKINS_RESTART_POLICY_CONDITION:-any}
         delay: ${JENKINS_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${JENKINS_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${JENKINS_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "traefik.enable=${JENKINS_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
