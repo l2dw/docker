@@ -59,7 +59,7 @@ volumes:
 services:
   rustfs:
     image: ${RUSTFS_IMAGE:-docker.io/rustfs/rustfs:1.0.0}
-    restart: ${RUSTFS_RESTART:-unless-stopped}
+    restart: ${RUSTFS_RESTART:-any}
     privileged: ${RUSTFS_PRIVILEGED:-false}
     env_file:
       - ${RUSTFS_ENV_FILE:-.env.example}
