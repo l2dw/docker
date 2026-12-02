@@ -17,7 +17,7 @@ volumes:
 services:
   authentik-server:
     image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server:2025.10.4}
-    restart: ${AUTHENTIK_RESTART:-unless-stopped}
+    restart: ${AUTHENTIK_RESTART:-any}
     privileged: ${AUTHENTIK_PRIVILEGED:-false}
     command: server
     env_file:
@@ -82,7 +82,7 @@ services:
 
   authentik-worker:
     image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server:2025.10.4}
-    restart: ${AUTHENTIK_RESTART:-unless-stopped}
+    restart: ${AUTHENTIK_RESTART:-any}
     privileged: ${AUTHENTIK_PRIVILEGED:-false}
     command: worker
     user: ${AUTHENTIK_WORKER_USER:-root}
