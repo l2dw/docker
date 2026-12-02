@@ -1,0 +1,112 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-litellm-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  db:
+    name: ${LITELLM_DB_VOLUME_NAME:-litellm_db}
+    external: ${LITELLM_DB_VOLUME_EXTERNAL:-false}
+    driver: ${LITELLM_DB_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${LITELLM_DB_VOLUME_TYPE:-}
+      o: ${LITELLM_DB_VOLUME_OPTS:-}
+      device: ${LITELLM_DB_VOLUME_PATH:-}
+
+services:
+  litellm:
+    image: ${LITELLM_IMAGE:-docker.litellm.ai/berriai/litellm-database:main-stable}
+    restart: ${LITELLM_RESTART:-any}
+    privileged: ${LITELLM_PRIVILEGED:-false}
+    env_file:
+      - ${LITELLM_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - DATABASE_URL=postgresql://${LITELLM_DB_USER:-litellm}:${LITELLM_DB_PASSWORD:-}@litellm-db:5432/${LITELLM_DB_NAME:-litellm}
+      - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY:-}
+      - LITELLM_SALT_KEY=${LITELLM_SALT_KEY:-}
+      - STORE_MODEL_IN_DB=${LITELLM_STORE_MODEL_IN_DB:-True}
+      - LITELLM_LOG=${LITELLM_LOG:-INFO}
+      - SERVER_ROOT_PATH=${LITELLM_BASE_PATH:-}
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:${LITELLM_PORT:-4000}${LITELLM_BASE_PATH:-}/health/liveliness', timeout=5)\""]
+      interval: ${LITELLM_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${LITELLM_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${LITELLM_HEALTHCHECK_RETRIES:-5}
+      start_period: ${LITELLM_HEALTHCHECK_START_PERIOD:-120s}
+    deploy:
+      mode: ${LITELLM_DEPLOY_MODE:-replicated}
+      replicas: ${LITELLM_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${LITELLM_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${LITELLM_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${LITELLM_RESTART_POLICY_CONDITION:-any}
+        delay: ${LITELLM_RESTART_POLICY_DELAY:-5s}
+        window: ${LITELLM_RESTART_POLICY_WINDOW:-120s}
+      labels:
+        - "traefik.enable=${LITELLM_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
+        - "traefik.http.services.${APP_NAME:-litellm}.loadbalancer.server.port=${LITELLM_PORT:-4000}"
+        - "traefik.http.routers.${APP_NAME:-litellm}.entrypoints=${LITELLM_ENTRYPOINTS:-web}"
+        - "traefik.http.routers.${APP_NAME:-litellm}.rule=Host(`${LITELLM_DOMAIN:-litellm.example.com}`) && PathPrefix(`${LITELLM_BASE_PATH:-/}`)"
+        - "traefik.http.routers.${APP_NAME:-litellm}.service=${APP_NAME:-litellm}"
+        - "traefik.http.routers.${APP_NAME:-litellm}.middlewares=${LITELLM_MIDDLEWARES:-}"
+        - "traefik.http.routers.${APP_NAME:-litellm}.tls=${LITELLM_TLS_ENABLED:-false}"
+        - "traefik.http.routers.${APP_NAME:-litellm}.tls.certresolver=${LITELLM_TLS_CERTRESOLVER:-letsencrypt}"
+        - "homepage.group=${LITELLM_HOMEPAGE_GROUP:-AI}"
+        - "homepage.name=${LITELLM_HOMEPAGE_NAME:-LiteLLM}"
+        - "homepage.icon=${LITELLM_HOMEPAGE_ICON:-litellm.png}"
+        - "homepage.href=${LITELLM_HOMEPAGE_URL:-}"
+        - "homepage.description=${LITELLM_HOMEPAGE_DESCRIPTION:-LLM gateway / proxy}"
+        - "homepage.siteMonitor=${LITELLM_HOMEPAGE_SITEMONITOR:-http://litellm:4000/litellm/health/liveliness}"
+    labels:
+      - "traefik.enable=${LITELLM_TRAEFIK_LABELS_DOCKER_ENABLE:-true}"
+      - "traefik.http.services.${APP_NAME:-litellm}.loadbalancer.server.port=${LITELLM_PORT:-4000}"
+      - "traefik.http.routers.${APP_NAME:-litellm}.entrypoints=${LITELLM_ENTRYPOINTS:-web}"
+      - "traefik.http.routers.${APP_NAME:-litellm}.rule=Host(`${LITELLM_DOMAIN:-litellm.example.com}`) && PathPrefix(`${LITELLM_BASE_PATH:-/}`)"
+      - "traefik.http.routers.${APP_NAME:-litellm}.service=${APP_NAME:-litellm}"
+      - "traefik.http.routers.${APP_NAME:-litellm}.middlewares=${LITELLM_MIDDLEWARES:-}"
+      - "traefik.http.routers.${APP_NAME:-litellm}.tls=${LITELLM_TLS_ENABLED:-false}"
+      - "traefik.http.routers.${APP_NAME:-litellm}.tls.certresolver=${LITELLM_TLS_CERTRESOLVER:-letsencrypt}"
+      - "homepage.group=${LITELLM_HOMEPAGE_GROUP:-AI}"
+      - "homepage.name=${LITELLM_HOMEPAGE_NAME:-LiteLLM}"
+      - "homepage.icon=${LITELLM_HOMEPAGE_ICON:-litellm.png}"
+      - "homepage.href=${LITELLM_HOMEPAGE_URL:-}"
+      - "homepage.description=${LITELLM_HOMEPAGE_DESCRIPTION:-LLM gateway / proxy}"
+      - "homepage.siteMonitor=${LITELLM_HOMEPAGE_SITEMONITOR:-http://litellm:4000/litellm/health/liveliness}"
+
+  litellm-db:
+    image: ${LITELLM_DB_IMAGE:-docker.io/library/postgres:16-alpine}
+    restart: ${LITELLM_DB_RESTART:-any}
+    privileged: ${LITELLM_DB_PRIVILEGED:-false}
+    env_file:
+      - ${LITELLM_DB_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - POSTGRES_USER=${LITELLM_DB_USER:-litellm}
+      - POSTGRES_PASSWORD=${LITELLM_DB_PASSWORD:-}
+      - POSTGRES_DB=${LITELLM_DB_NAME:-litellm}
+    volumes:
+      - db:${LITELLM_DB_VOLUME_DIR:-/var/lib/postgresql/data}:z
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: ${LITELLM_DB_HEALTHCHECK_INTERVAL:-10s}
+      timeout: ${LITELLM_DB_HEALTHCHECK_TIMEOUT:-5s}
+      retries: ${LITELLM_DB_HEALTHCHECK_RETRIES:-10}
+      start_period: ${LITELLM_DB_HEALTHCHECK_START_PERIOD:-120s}
+    deploy:
+      mode: ${LITELLM_DB_DEPLOY_MODE:-replicated}
+      replicas: ${LITELLM_DB_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${LITELLM_DB_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${LITELLM_DB_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${LITELLM_DB_RESTART_POLICY_CONDITION:-any}
+        delay: ${LITELLM_DB_RESTART_POLICY_DELAY:-5s}
+        window: ${LITELLM_DB_RESTART_POLICY_WINDOW:-300s}
