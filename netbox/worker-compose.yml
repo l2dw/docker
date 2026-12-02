@@ -17,7 +17,7 @@ volumes:
 services:
   netbox-worker:
     image: ${NETBOX_WORKER_IMAGE:-docker.io/netboxcommunity/netbox:v4.6-5.0.2}
-    restart: ${NETBOX_WORKER_RESTART:-unless-stopped}
+    restart: ${NETBOX_WORKER_RESTART:-any}
     privileged: ${NETBOX_WORKER_PRIVILEGED:-false}
     env_file:
       - ${NETBOX_WORKER_ENV_FILE:-.env.example}
