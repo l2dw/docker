@@ -45,6 +45,7 @@ services:
         condition: ${MEILISEARCH_RESTART_POLICY_CONDITION:-any}
         delay: ${MEILISEARCH_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${MEILISEARCH_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${MEILISEARCH_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "traefik.enable=${MEILISEARCH_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.middlewares.${APP_NAME:-meilisearch}-strip.stripprefix.prefixes=${MEILISEARCH_BASE_PATH:-/}"
