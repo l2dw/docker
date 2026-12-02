@@ -29,6 +29,7 @@ services:
         condition: ${HULY_REKONI_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_REKONI_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_REKONI_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_REKONI_RESTART_POLICY_WINDOW:-300s}
 
   transactor:
     image: ${HULY_TRANSACTOR_IMAGE:-docker.io/hardcoreeng/transactor:v0.7.426}
@@ -64,6 +65,7 @@ services:
         condition: ${HULY_TRANSACTOR_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_TRANSACTOR_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_TRANSACTOR_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_TRANSACTOR_RESTART_POLICY_WINDOW:-300s}
 
   collaborator:
     image: ${HULY_COLLABORATOR_IMAGE:-docker.io/hardcoreeng/collaborator:v0.7.426}
@@ -93,6 +95,7 @@ services:
         condition: ${HULY_COLLABORATOR_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_COLLABORATOR_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_COLLABORATOR_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_COLLABORATOR_RESTART_POLICY_WINDOW:-300s}
 
   account:
     image: ${HULY_ACCOUNT_IMAGE:-docker.io/hardcoreeng/account:v0.7.426}
@@ -134,6 +137,7 @@ services:
         condition: ${HULY_ACCOUNT_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_ACCOUNT_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_ACCOUNT_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_ACCOUNT_RESTART_POLICY_WINDOW:-300s}
 
   workspace:
     image: ${HULY_WORKSPACE_IMAGE:-docker.io/hardcoreeng/workspace:v0.7.426}
@@ -168,6 +172,7 @@ services:
         condition: ${HULY_WORKSPACE_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_WORKSPACE_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_WORKSPACE_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_WORKSPACE_RESTART_POLICY_WINDOW:-300s}
 
   front:
     image: ${HULY_FRONT_IMAGE:-docker.io/hardcoreeng/front:v0.7.426}
@@ -216,6 +221,7 @@ services:
         condition: ${HULY_FRONT_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_FRONT_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_FRONT_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_FRONT_RESTART_POLICY_WINDOW:-300s}
 
   fulltext:
     image: ${HULY_FULLTEXT_IMAGE:-docker.io/hardcoreeng/fulltext:v0.7.426}
@@ -249,6 +255,7 @@ services:
         condition: ${HULY_FULLTEXT_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_FULLTEXT_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_FULLTEXT_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_FULLTEXT_RESTART_POLICY_WINDOW:-300s}
 
   stream:
     image: ${HULY_STREAM_IMAGE:-docker.io/hardcoreeng/stream:v0.7.426}
@@ -280,6 +287,7 @@ services:
         condition: ${HULY_STREAM_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_STREAM_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_STREAM_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_STREAM_RESTART_POLICY_WINDOW:-300s}
 
   datalake:
     image: ${HULY_DATALAKE_IMAGE:-docker.io/hardcoreeng/datalake:v0.7.426}
@@ -312,6 +320,7 @@ services:
         condition: ${HULY_DATALAKE_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_DATALAKE_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_DATALAKE_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_DATALAKE_RESTART_POLICY_WINDOW:-300s}
 
   media:
     image: ${HULY_MEDIA_IMAGE:-docker.io/hardcoreeng/media:v0.7.426}
@@ -340,6 +349,7 @@ services:
         condition: ${HULY_MEDIA_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_MEDIA_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_MEDIA_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_MEDIA_RESTART_POLICY_WINDOW:-300s}
 
 
   mail:
@@ -371,6 +381,7 @@ services:
         condition: ${HULY_MAIL_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_MAIL_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_MAIL_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_MAIL_RESTART_POLICY_WINDOW:-300s}
 
   stats:
     image: ${HULY_STATS_IMAGE:-docker.io/hardcoreeng/stats:v0.7.426}
@@ -397,6 +408,7 @@ services:
         condition: ${HULY_STATS_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_STATS_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_STATS_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_STATS_RESTART_POLICY_WINDOW:-300s}
 
   kvs:
     image: ${HULY_KVS_IMAGE:-docker.io/hardcoreeng/hulykvs:v0.7.426}
@@ -423,3 +435,4 @@ services:
         condition: ${HULY_KVS_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_KVS_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_KVS_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_KVS_RESTART_POLICY_WINDOW:-300s}

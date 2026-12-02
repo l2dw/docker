@@ -29,3 +29,4 @@ services:
         condition: ${HULY_KVS_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_KVS_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_KVS_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_KVS_RESTART_POLICY_WINDOW:-300s}

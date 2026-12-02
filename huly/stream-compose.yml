@@ -34,6 +34,7 @@ services:
         condition: ${HULY_STREAM_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_STREAM_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_STREAM_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_STREAM_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${HULY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-huly}-stream.loadbalancer.server.port=1080"

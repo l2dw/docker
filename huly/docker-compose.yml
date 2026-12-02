@@ -29,6 +29,7 @@ services:
         condition: ${HULY_REKONI_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_REKONI_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_REKONI_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_REKONI_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${HULY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-huly}-rekoni.loadbalancer.server.port=${HULY_REKONI_PORT:-4004}"
@@ -86,6 +87,7 @@ services:
         condition: ${HULY_TRANSACTOR_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_TRANSACTOR_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_TRANSACTOR_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_TRANSACTOR_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${HULY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-huly}-transactor.loadbalancer.server.port=${HULY_TRANSACTOR_PORT:-3333}"
@@ -151,6 +153,7 @@ services:
         condition: ${HULY_COLLABORATOR_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_COLLABORATOR_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_COLLABORATOR_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_COLLABORATOR_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${HULY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-huly}-collaborator.loadbalancer.server.port=${HULY_COLLABORATOR_PORT:-3078}"
@@ -214,6 +217,7 @@ services:
         condition: ${HULY_ACCOUNT_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_ACCOUNT_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_ACCOUNT_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_ACCOUNT_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${HULY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-huly}-account.loadbalancer.server.port=${HULY_ACCOUNT_PORT:-3000}"
@@ -270,6 +274,7 @@ services:
         condition: ${HULY_WORKSPACE_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_WORKSPACE_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_WORKSPACE_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_WORKSPACE_RESTART_POLICY_WINDOW:-300s}
 
   front:
     image: ${HULY_FRONT_IMAGE:-docker.io/hardcoreeng/front:v0.7.426}
@@ -319,6 +324,7 @@ services:
         condition: ${HULY_FRONT_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_FRONT_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_FRONT_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_FRONT_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${HULY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-huly}-front.loadbalancer.server.port=${HULY_FRONT_PORT:-8080}"
@@ -384,6 +390,7 @@ services:
         condition: ${HULY_FULLTEXT_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_FULLTEXT_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_FULLTEXT_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_FULLTEXT_RESTART_POLICY_WINDOW:-300s}
 
   stream:
     image: ${HULY_STREAM_IMAGE:-docker.io/hardcoreeng/stream:v0.7.426}
@@ -415,6 +422,7 @@ services:
         condition: ${HULY_STREAM_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_STREAM_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_STREAM_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_STREAM_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${HULY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-huly}-stream.loadbalancer.server.port=1080"
@@ -481,6 +489,7 @@ services:
         condition: ${HULY_DATALAKE_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_DATALAKE_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_DATALAKE_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_DATALAKE_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${HULY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-huly}-datalake.loadbalancer.server.port=${HULY_DATALAKE_PORT:-4030}"
@@ -535,6 +544,7 @@ services:
         condition: ${HULY_MEDIA_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_MEDIA_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_MEDIA_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_MEDIA_RESTART_POLICY_WINDOW:-300s}
 
 
   mail:
@@ -566,6 +576,7 @@ services:
         condition: ${HULY_MAIL_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_MAIL_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_MAIL_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_MAIL_RESTART_POLICY_WINDOW:-300s}
 
   stats:
     image: ${HULY_STATS_IMAGE:-docker.io/hardcoreeng/stats:v0.7.426}
@@ -592,6 +603,7 @@ services:
         condition: ${HULY_STATS_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_STATS_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_STATS_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_STATS_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${HULY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-huly}-stats.loadbalancer.server.port=${HULY_STATS_PORT:-4900}"
@@ -640,3 +652,4 @@ services:
         condition: ${HULY_KVS_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_KVS_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_KVS_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_KVS_RESTART_POLICY_WINDOW:-300s}

@@ -32,6 +32,7 @@ services:
         condition: ${HULY_COLLABORATOR_RESTART_POLICY_CONDITION:-any}
         delay: ${HULY_COLLABORATOR_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${HULY_COLLABORATOR_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${HULY_COLLABORATOR_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${HULY_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-huly}-collaborator.loadbalancer.server.port=${HULY_COLLABORATOR_PORT:-3078}"
