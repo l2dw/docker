@@ -35,10 +35,10 @@ services:
       test:
         - CMD-SHELL
         - (curl -sk https://127.0.0.1:8220/api/status || curl -s http://127.0.0.1:8220/api/status) | grep -q status
-      interval: 15s
-      timeout: 10s
-      retries: 20
-      start_period: 90s
+      interval: ${FLEET_SERVER_HEALTHCHECK_INTERVAL:-15s}
+      timeout: ${FLEET_SERVER_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${FLEET_SERVER_HEALTHCHECK_RETRIES:-20}
+      start_period: ${FLEET_SERVER_HEALTHCHECK_START_PERIOD:-90s}
     networks:
       default: {}
     deploy:
@@ -54,6 +54,7 @@ services:
         condition: ${FLEET_SERVER_RESTART_POLICY_CONDITION:-any}
         delay: ${FLEET_SERVER_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${FLEET_SERVER_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${FLEET_SERVER_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "traefik.enable=${FLEET_SERVER_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.middlewares.${APP_NAME:-fleet-server}-strip.stripprefix.prefixes=${FLEET_SERVER_BASE_PATH:-/fleet}"
