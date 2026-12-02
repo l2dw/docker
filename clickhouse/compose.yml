@@ -24,7 +24,7 @@ volumes:
 services:
   clickhouse:
     image: ${CLICKHOUSE_IMAGE:-docker.io/clickhouse/clickhouse-server:25.8.33.6}
-    restart: ${CLICKHOUSE_RESTART:-unless-stopped}
+    restart: ${CLICKHOUSE_RESTART:-any}
     privileged: ${CLICKHOUSE_PRIVILEGED:-false}
     env_file:
       - ${CLICKHOUSE_ENV_FILE:-.env.example}
@@ -60,7 +60,6 @@ services:
       restart_policy:
         condition: ${CLICKHOUSE_RESTART_POLICY_CONDITION:-any}
         delay: ${CLICKHOUSE_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${CLICKHOUSE_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${CLICKHOUSE_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "homepage.group=${CLICKHOUSE_HOMEPAGE_GROUP:-Database}"
