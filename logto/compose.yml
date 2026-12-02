@@ -6,7 +6,7 @@ networks:
 services:
   logto:
     image: ${LOGTO_IMAGE:-ghcr.io/logto-io/logto:latest}
-    restart: ${LOGTO_RESTART:-unless-stopped}
+    restart: ${LOGTO_RESTART:-any}
     privileged: ${LOGTO_PRIVILEGED:-false}
     entrypoint:
       - sh
