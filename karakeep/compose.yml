@@ -38,6 +38,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${KARAKEEP_RESTART_POLICY_WINDOW:-120s}
       resources:
         limits:
           memory: ${KARAKEEP_WEB_MEMORY_LIMIT:-1G}
@@ -66,6 +67,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${KARAKEEP_CHROME_RESTART_POLICY_WINDOW:-120s}
       resources:
         limits:
           memory: ${KARAKEEP_CHROME_MEMORY_LIMIT:-1G}
