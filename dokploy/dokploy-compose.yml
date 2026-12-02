@@ -43,7 +43,7 @@ services:
   dokploy:
     image: ${DOKPLOY_DOKPLOY_IMAGE:-docker.io/dokploy/dokploy:latest}
     privileged: ${DOKPLOY_PRIVILEGED:-false}
-    restart: ${DOKPLOY_DOKPLOY_RESTART:-unless-stopped}
+    restart: ${DOKPLOY_DOKPLOY_RESTART:-any}
     # Swarm `stack deploy` does not reliably apply env_file — Make exports
     # $(INFRA_DIR)/dokploy/.env via stack-deploy before interpolation.
     env_file:

@@ -117,7 +117,7 @@ services:
     image: ${DOKPLOY_POSTGRES_IMAGE:-docker.io/postgres:16}
     privileged: ${DOKPLOY_POSTGRES_PRIVILEGED:-false}
     # Compose only (Swarm uses deploy.restart_policy)
-    restart: ${DOKPLOY_POSTGRES_RESTART:-unless-stopped}
+    restart: ${DOKPLOY_POSTGRES_RESTART:-any}
     env_file:
       - ${DOKPLOY_POSTGRES_ENV_FILE:-.env.example}
     environment:
@@ -164,7 +164,7 @@ services:
   redis:
     image: ${DOKPLOY_REDIS_IMAGE:-docker.io/redis:7}
     user: redis
-    restart: ${DOKPLOY_REDIS_RESTART:-unless-stopped}
+    restart: ${DOKPLOY_REDIS_RESTART:-any}
     privileged: ${DOKPLOY_REDIS_PRIVILEGED:-false}
     env_file:
       - ${DOKPLOY_REDIS_ENV_FILE:-.env.example}
@@ -208,7 +208,7 @@ services:
   dokploy:
     image: ${DOKPLOY_DOKPLOY_IMAGE:-docker.io/dokploy/dokploy:latest}
     privileged: ${DOKPLOY_PRIVILEGED:-false}
-    restart: ${DOKPLOY_DOKPLOY_RESTART:-unless-stopped}
+    restart: ${DOKPLOY_DOKPLOY_RESTART:-any}
     # Swarm `stack deploy` does not reliably apply env_file — Make exports
     # $(INFRA_DIR)/dokploy/.env via stack-deploy before interpolation.
     env_file:
@@ -293,7 +293,7 @@ services:
   traefik:
     image: ${DOKPLOY_TRAEFIK_IMAGE:-docker.io/traefik:latest}
     privileged: ${DOKPLOY_TRAEFIK_PRIVILEGED:-false}
-    restart: ${DOKPLOY_TRAEFIK_RESTART:-unless-stopped}
+    restart: ${DOKPLOY_TRAEFIK_RESTART:-any}
     env_file:
       - ${DOKPLOY_TRAEFIK_ENV_FILE:-.env.example}
     environment:
@@ -477,7 +477,7 @@ services:
 
   certs-dumper:
     image: ${DOKPLOY_CERTS_DUMPER_IMAGE:-docker.io/ldez/traefik-certs-dumper:v2.8.3}
-    restart: ${DOKPLOY_CERTS_DUMPER_RESTART:-unless-stopped}
+    restart: ${DOKPLOY_CERTS_DUMPER_RESTART:-any}
     privileged: ${DOKPLOY_CERTS_DUMPER_PRIVILEGED:-false}
     env_file:
       - ${DOKPLOY_CERTS_DUMPER_ENV_FILE:-.env.example}
@@ -521,7 +521,7 @@ services:
   # proxies to localhost:80 inside its container and Traefik gets 503.
   waf-dummy:
     image: ${DOKPLOY_WAF_DUMMY_IMAGE:-docker.io/traefik/whoami:v1.10}
-    restart: ${DOKPLOY_WAF_DUMMY_RESTART:-unless-stopped}
+    restart: ${DOKPLOY_WAF_DUMMY_RESTART:-any}
     privileged: ${DOKPLOY_WAF_DUMMY_PRIVILEGED:-false}
     environment:
       - TZ=${TZ:-America/Toronto}
@@ -543,7 +543,7 @@ services:
 
   waf:
     image: ${DOKPLOY_WAF_IMAGE:-docker.io/owasp/modsecurity-crs:apache}
-    restart: ${DOKPLOY_WAF_RESTART:-unless-stopped}
+    restart: ${DOKPLOY_WAF_RESTART:-any}
     privileged: ${DOKPLOY_WAF_PRIVILEGED:-false}
     env_file:
       - ${DOKPLOY_WAF_ENV_FILE:-.env.example}
