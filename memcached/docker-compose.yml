@@ -6,7 +6,7 @@ networks:
 services:
   memcached:
     image: ${MEMCACHED_IMAGE:-docker.io/library/memcached:1.6.45-alpine}
-    restart: ${MEMCACHED_RESTART:-unless-stopped}
+    restart: ${MEMCACHED_RESTART:-any}
     privileged: ${MEMCACHED_PRIVILEGED:-false}
     env_file:
       - ${MEMCACHED_ENV_FILE:-.env.example}
