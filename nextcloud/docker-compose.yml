@@ -48,10 +48,10 @@ services:
       test:
         - CMD-SHELL
         - curl -fsS http://127.0.0.1/status.php >/dev/null || exit 1
-      interval: 30s
-      timeout: 10s
-      retries: 10
-      start_period: 120s
+      interval: ${NEXTCLOUD_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${NEXTCLOUD_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${NEXTCLOUD_HEALTHCHECK_RETRIES:-10}
+      start_period: ${NEXTCLOUD_HEALTHCHECK_START_PERIOD:-120s}
     deploy:
       mode: ${NEXTCLOUD_DEPLOY_MODE:-replicated}
       replicas: ${NEXTCLOUD_DEPLOY_REPLICAS:-1}
@@ -61,6 +61,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${NEXTCLOUD_RESTART_POLICY_WINDOW:-300s}
       update_config:
         order: stop-first
         failure_action: rollback
