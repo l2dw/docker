@@ -1,0 +1,76 @@
+# openobserve stack - compose.yml (no Traefik) and docker-compose.yml are kept in sync except Traefik labels.
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-openobserve-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  data:
+    name: ${OPENOBSERVE_DATA_VOLUME_NAME:-openobserve_data}
+    external: ${OPENOBSERVE_DATA_VOLUME_EXTERNAL:-false}
+    driver: ${OPENOBSERVE_DATA_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${OPENOBSERVE_DATA_VOLUME_TYPE:-}
+      o: ${OPENOBSERVE_DATA_VOLUME_OPTS:-}
+      device: ${OPENOBSERVE_DATA_VOLUME_PATH:-}
+
+services:
+  openobserve:
+    image: ${OPENOBSERVE_IMAGE:-public.ecr.aws/zinclabs/openobserve:v0.70.0}
+    restart: ${OPENOBSERVE_RESTART:-any}
+    privileged: ${OPENOBSERVE_PRIVILEGED:-false}
+    env_file:
+      - ${OPENOBSERVE_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - ZO_ROOT_USER_EMAIL=${OPENOBSERVE_ROOT_USER_EMAIL:-admin@example.com}
+      - ZO_ROOT_USER_PASSWORD=${OPENOBSERVE_ROOT_USER_PASSWORD:-}
+      - ZO_DATA_DIR=${OPENOBSERVE_DATA_VOLUME_DIR:-/data}
+      - ZO_HTTP_PORT=${OPENOBSERVE_PORT:-5080}
+      - ZO_BASE_URI=${OPENOBSERVE_BASE_URI:-}
+      - ZO_WEB_URL=${OPENOBSERVE_WEB_URL:-http://openobserve.example.com/openobserve}
+    volumes:
+      - data:${OPENOBSERVE_DATA_VOLUME_DIR:-/data}:z
+    deploy:
+      mode: ${OPENOBSERVE_DEPLOY_MODE:-replicated}
+      replicas: ${OPENOBSERVE_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${OPENOBSERVE_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${OPENOBSERVE_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${OPENOBSERVE_RESTART_POLICY_CONDITION:-any}
+        delay: ${OPENOBSERVE_RESTART_POLICY_DELAY:-5s}
+        window: ${OPENOBSERVE_RESTART_POLICY_WINDOW:-120s}
+      labels:
+        - "traefik.enable=${OPENOBSERVE_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
+        - "traefik.http.services.${APP_NAME:-openobserve}.loadbalancer.server.port=${OPENOBSERVE_PORT:-5080}"
+        - "traefik.http.routers.${APP_NAME:-openobserve}.entrypoints=${OPENOBSERVE_ENTRYPOINTS:-web}"
+        - "traefik.http.routers.${APP_NAME:-openobserve}.rule=Host(`${OPENOBSERVE_DOMAIN:-openobserve.example.com}`) && PathPrefix(`${OPENOBSERVE_BASE_PATH:-/}`)"
+        - "traefik.http.routers.${APP_NAME:-openobserve}.service=${APP_NAME:-openobserve}"
+        - "traefik.http.routers.${APP_NAME:-openobserve}.middlewares=${OPENOBSERVE_MIDDLEWARES:-}"
+        - "traefik.http.routers.${APP_NAME:-openobserve}.tls=${OPENOBSERVE_TLS_ENABLED:-false}"
+        - "traefik.http.routers.${APP_NAME:-openobserve}.tls.certresolver=${OPENOBSERVE_TLS_CERTRESOLVER:-letsencrypt}"
+        - "homepage.group=${OPENOBSERVE_HOMEPAGE_GROUP:-Monitoring}"
+        - "homepage.name=${OPENOBSERVE_HOMEPAGE_NAME:-OpenObserve}"
+        - "homepage.icon=${OPENOBSERVE_HOMEPAGE_ICON:-openobserve.png}"
+        - "homepage.href=${OPENOBSERVE_HOMEPAGE_URL:-}"
+        - "homepage.description=${OPENOBSERVE_HOMEPAGE_DESCRIPTION:-Logs, metrics and traces observability platform}"
+        - "homepage.siteMonitor=${OPENOBSERVE_HOMEPAGE_SITEMONITOR:-http://openobserve:5080/openobserve/healthz}"
+    labels:
+      - "traefik.enable=${OPENOBSERVE_TRAEFIK_LABELS_DOCKER_ENABLE:-true}"
+      - "traefik.http.services.${APP_NAME:-openobserve}.loadbalancer.server.port=${OPENOBSERVE_PORT:-5080}"
+      - "traefik.http.routers.${APP_NAME:-openobserve}.entrypoints=${OPENOBSERVE_ENTRYPOINTS:-web}"
+      - "traefik.http.routers.${APP_NAME:-openobserve}.rule=Host(`${OPENOBSERVE_DOMAIN:-openobserve.example.com}`) && PathPrefix(`${OPENOBSERVE_BASE_PATH:-/}`)"
+      - "traefik.http.routers.${APP_NAME:-openobserve}.service=${APP_NAME:-openobserve}"
+      - "traefik.http.routers.${APP_NAME:-openobserve}.middlewares=${OPENOBSERVE_MIDDLEWARES:-}"
+      - "traefik.http.routers.${APP_NAME:-openobserve}.tls=${OPENOBSERVE_TLS_ENABLED:-false}"
+      - "traefik.http.routers.${APP_NAME:-openobserve}.tls.certresolver=${OPENOBSERVE_TLS_CERTRESOLVER:-letsencrypt}"
+      - "homepage.group=${OPENOBSERVE_HOMEPAGE_GROUP:-Monitoring}"
+      - "homepage.name=${OPENOBSERVE_HOMEPAGE_NAME:-OpenObserve}"
+      - "homepage.icon=${OPENOBSERVE_HOMEPAGE_ICON:-openobserve.png}"
+      - "homepage.href=${OPENOBSERVE_HOMEPAGE_URL:-}"
+      - "homepage.description=${OPENOBSERVE_HOMEPAGE_DESCRIPTION:-Logs, metrics and traces observability platform}"
+      - "homepage.siteMonitor=${OPENOBSERVE_HOMEPAGE_SITEMONITOR:-http://openobserve:5080/openobserve/healthz}"
