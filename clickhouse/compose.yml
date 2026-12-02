@@ -44,10 +44,10 @@ services:
         mode: ${CLICKHOUSE_PORT_MODE:-ingress}
     healthcheck:
       test: ["CMD-SHELL", "wget --spider -q localhost:$${CLICKHOUSE_HTTP_PORT:-8123}/ping || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 30s
+      interval: ${CLICKHOUSE_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${CLICKHOUSE_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${CLICKHOUSE_HEALTHCHECK_RETRIES:-5}
+      start_period: ${CLICKHOUSE_HEALTHCHECK_START_PERIOD:-120s}
     deploy:
       mode: ${CLICKHOUSE_DEPLOY_MODE:-replicated}
       replicas: ${CLICKHOUSE_DEPLOY_REPLICAS:-1}
@@ -61,6 +61,7 @@ services:
         condition: ${CLICKHOUSE_RESTART_POLICY_CONDITION:-any}
         delay: ${CLICKHOUSE_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${CLICKHOUSE_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${CLICKHOUSE_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "homepage.group=${CLICKHOUSE_HOMEPAGE_GROUP:-Database}"
         - "homepage.name=${CLICKHOUSE_HOMEPAGE_NAME:-ClickHouse}"

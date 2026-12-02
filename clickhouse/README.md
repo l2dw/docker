@@ -43,7 +43,7 @@ Set `CLICKHOUSE_TRAEFIK_LABELS_SWARM_ENABLE=true` / `CLICKHOUSE_TRAEFIK_LABELS_D
 
 The user/database/password are applied by the image entrypoint only on first initialization of the data volume.
 
-Healthcheck: `wget --spider -q localhost:8123/ping`.
+Healthcheck: `wget --spider -q localhost:8123/ping`; timings are set by `CLICKHOUSE_HEALTHCHECK_INTERVAL|TIMEOUT|RETRIES|START_PERIOD` (defaults 30s/10s/5/120s). Swarm `restart_policy.window` is set by `CLICKHOUSE_RESTART_POLICY_WINDOW` (default `300s`).
 
 ### ulimits
 
