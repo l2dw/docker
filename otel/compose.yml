@@ -24,7 +24,7 @@ configs:
 services:
   otel:
     image: ${OPENTELEMETRY_IMAGE:-docker.io/otel/opentelemetry-collector-contrib:0.165.0}
-    restart: ${OPENTELEMETRY_RESTART:-unless-stopped}
+    restart: ${OPENTELEMETRY_RESTART:-any}
     privileged: ${OPENTELEMETRY_PRIVILEGED:-false}
     command:
       - --config=/etc/otelcol-contrib/config.yaml
@@ -64,7 +64,6 @@ services:
       restart_policy:
         condition: ${OPENTELEMETRY_RESTART_POLICY_CONDITION:-any}
         delay: ${OPENTELEMETRY_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${OPENTELEMETRY_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${OPENTELEMETRY_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${OPENTELEMETRY_HOMEPAGE_GROUP:-Observability}"
