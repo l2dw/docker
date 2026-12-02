@@ -79,6 +79,7 @@ services:
       restart_policy:
         condition: ${DOKPLOY_RESTART_POLICY_CONDITION:-any}
         delay: 5s
+        window: ${DOKPLOY_RESTART_POLICY_WINDOW:-300s}
       update_config:
         # start-first + host ports = two tasks compete for the same PublishedPort on one node
         order: stop-first

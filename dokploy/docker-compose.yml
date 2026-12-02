@@ -151,6 +151,7 @@ services:
       restart_policy:
         condition: ${DOKPLOY_RESTART_POLICY_CONDITION:-any}
         delay: 5s
+        window: ${DOKPLOY_RESTART_POLICY_WINDOW:-300s}
       update_config:
         # bind-mounted PGDATA: start-first runs two tasks on the same path and corrupts/shuts down postgres
         order: stop-first
@@ -173,10 +174,10 @@ services:
     command: redis-server --maxmemory-policy noeviction --maxmemory ${DOKPLOY_REDIS_MAXMEMORY:-512mb}
     healthcheck:
       test: ['CMD', 'redis-cli', 'ping']
-      interval: 30s
-      timeout: 10s
-      retries: 10
-      start_period: 10s
+      interval: ${DOKPLOY_REDIS_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${DOKPLOY_REDIS_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${DOKPLOY_REDIS_HEALTHCHECK_RETRIES:-10}
+      start_period: ${DOKPLOY_REDIS_HEALTHCHECK_START_PERIOD:-10s}
     volumes:
       - redis-data:${DOKPLOY_REDIS_DATA_VOLUME_DIR:-/data}:z
       - redis-logs:${DOKPLOY_REDIS_LOGS_VOLUME_DIR:-/var/log/redis}:z
@@ -194,6 +195,7 @@ services:
       restart_policy:
         condition: ${DOKPLOY_RESTART_POLICY_CONDITION:-any}
         delay: 5s
+        window: ${DOKPLOY_RESTART_POLICY_WINDOW:-300s}
       update_config:
         order: stop-first
         failure_action: rollback
@@ -246,6 +248,7 @@ services:
       restart_policy:
         condition: ${DOKPLOY_RESTART_POLICY_CONDITION:-any}
         delay: 5s
+        window: ${DOKPLOY_RESTART_POLICY_WINDOW:-300s}
       update_config:
         # start-first + host ports = two tasks compete for the same PublishedPort on one node
         order: stop-first
@@ -397,6 +400,7 @@ services:
       restart_policy:
         condition: ${DOKPLOY_RESTART_POLICY_CONDITION:-any}
         delay: 5s
+        window: ${DOKPLOY_RESTART_POLICY_WINDOW:-300s}
       update_config:
         order: stop-first
         failure_action: rollback
