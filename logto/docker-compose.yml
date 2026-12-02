@@ -31,6 +31,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${LOGTO_RESTART_POLICY_WINDOW:-120s}
       resources:
         limits:
           memory: ${LOGTO_MEMORY_LIMIT:-1G}
