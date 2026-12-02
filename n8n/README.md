@@ -29,6 +29,8 @@ Per-role files are not symlinked at the repo root. Root symlinks: `compose.yml`,
 
 `N8N_` is both this stack's env prefix and n8n's vendor prefix. `env_file` loads every key of the env file into the containers, so only harmless keys are defined (`N8N_IMAGE`, `N8N_DOMAIN`, `N8N_MEMORY_LIMIT`, ...). Vendor settings are wired explicitly in `environment:` (`N8N_HOST`, `N8N_PORT`, `N8N_PROTOCOL`, `N8N_PATH`, `WEBHOOK_URL`, `N8N_ENCRYPTION_KEY`, `DB_TYPE=postgresdb`, `DB_POSTGRESDB_*`). `N8N_PORT`, `N8N_PROTOCOL` and `N8N_ENCRYPTION_KEY` intentionally share the vendor meaning. `environment:` overrides `env_file`. Swarm uses Make export + `environment:` (not `env_file`).
 
+Swarm `deploy.restart_policy.window` is set on every service and driven by `N8N_RESTART_POLICY_WINDOW` (default `120s`; `N8N_DB_RESTART_POLICY_WINDOW` for the database), so the restart counter only resets once a task stays up for that window. No service defines a `healthcheck:`, so there are no healthcheck keys.
+
 ## Env files
 
 `N8N_ENV_FILE` and `N8N_DB_ENV_FILE` (default `.env.example`, relative to `n8n/`); set to `.env` in production. Secrets live only in the gitignored `n8n/.env`.

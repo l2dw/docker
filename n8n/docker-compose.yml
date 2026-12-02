@@ -58,6 +58,7 @@ services:
         condition: ${N8N_RESTART_POLICY_CONDITION:-any}
         delay: ${N8N_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${N8N_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${N8N_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "traefik.enable=${N8N_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-n8n}.loadbalancer.server.port=${N8N_PORT:-5678}"
@@ -115,3 +116,4 @@ services:
         condition: ${N8N_DB_RESTART_POLICY_CONDITION:-any}
         delay: ${N8N_DB_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${N8N_DB_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${N8N_DB_RESTART_POLICY_WINDOW:-120s}

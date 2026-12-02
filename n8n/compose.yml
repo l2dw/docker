@@ -58,6 +58,7 @@ services:
         condition: ${N8N_RESTART_POLICY_CONDITION:-any}
         delay: ${N8N_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${N8N_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${N8N_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${N8N_HOMEPAGE_GROUP:-Automation}"
         - "homepage.name=${N8N_HOMEPAGE_NAME:-n8n}"
@@ -99,3 +100,4 @@ services:
         condition: ${N8N_DB_RESTART_POLICY_CONDITION:-any}
         delay: ${N8N_DB_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${N8N_DB_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${N8N_DB_RESTART_POLICY_WINDOW:-120s}
