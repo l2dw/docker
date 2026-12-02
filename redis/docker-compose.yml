@@ -44,6 +44,7 @@ services:
         condition: ${REDIS_RESTART_POLICY_CONDITION:-any}
         delay: ${REDIS_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${REDIS_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${REDIS_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${REDIS_HOMEPAGE_GROUP:-Infrastructure}"
         - "homepage.name=${REDIS_HOMEPAGE_NAME:-Redis}"
