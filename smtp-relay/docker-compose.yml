@@ -6,7 +6,7 @@ networks:
 services:
   smtp-relay:
     image: ${SMTP_RELAY_IMAGE:-docker.io/namshi/smtp:latest}
-    restart: ${SMTP_RELAY_RESTART:-unless-stopped}
+    restart: ${SMTP_RELAY_RESTART:-any}
     privileged: ${SMTP_RELAY_PRIVILEGED:-false}
     env_file:
       - ${SMTP_RELAY_ENV_FILE:-.env.example}
@@ -39,7 +39,6 @@ services:
       restart_policy:
         condition: ${SMTP_RELAY_RESTART_POLICY_CONDITION:-any}
         delay: ${SMTP_RELAY_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${SMTP_RELAY_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${SMTP_RELAY_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${SMTP_RELAY_HOMEPAGE_GROUP:-Infrastructure}"
