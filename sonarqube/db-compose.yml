@@ -17,7 +17,7 @@ volumes:
 services:
   sonarqube-db:
     image: ${SONARQUBE_DB_IMAGE:-docker.io/library/postgres:16}
-    restart: ${SONARQUBE_DB_RESTART:-unless-stopped}
+    restart: ${SONARQUBE_DB_RESTART:-any}
     privileged: ${SONARQUBE_DB_PRIVILEGED:-false}
     env_file:
       - ${SONARQUBE_DB_ENV_FILE:-.env.example}
@@ -40,5 +40,4 @@ services:
       restart_policy:
         condition: ${SONARQUBE_DB_RESTART_POLICY_CONDITION:-any}
         delay: ${SONARQUBE_DB_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${SONARQUBE_DB_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${SONARQUBE_DB_RESTART_POLICY_WINDOW:-300s}

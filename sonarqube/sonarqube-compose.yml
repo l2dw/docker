@@ -35,7 +35,7 @@ volumes:
 services:
   sonarqube:
     image: ${SONARQUBE_IMAGE:-docker.io/library/sonarqube:25.12.0.117093-community}
-    restart: ${SONARQUBE_RESTART:-unless-stopped}
+    restart: ${SONARQUBE_RESTART:-any}
     privileged: ${SONARQUBE_PRIVILEGED:-false}
     env_file:
       - ${SONARQUBE_ENV_FILE:-.env.example}
@@ -61,7 +61,6 @@ services:
       restart_policy:
         condition: ${SONARQUBE_RESTART_POLICY_CONDITION:-any}
         delay: ${SONARQUBE_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${SONARQUBE_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${SONARQUBE_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${SONARQUBE_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
