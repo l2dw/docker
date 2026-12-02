@@ -1,0 +1,104 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-oneuptime-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  db:
+    name: ${ONEUPTIME_DB_VOLUME_NAME:-oneuptime_db}
+    external: ${ONEUPTIME_DB_VOLUME_EXTERNAL:-false}
+    driver: ${ONEUPTIME_DB_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${ONEUPTIME_DB_VOLUME_TYPE:-}
+      o: ${ONEUPTIME_DB_VOLUME_OPTS:-}
+      device: ${ONEUPTIME_DB_VOLUME_PATH:-}
+
+services:
+  oneuptime-db:
+    image: ${ONEUPTIME_DB_IMAGE:-docker.io/library/postgres:15}
+    restart: ${ONEUPTIME_DB_RESTART:-any}
+    privileged: ${ONEUPTIME_DB_PRIVILEGED:-false}
+    env_file:
+      - ${ONEUPTIME_DB_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - POSTGRES_USER=${ONEUPTIME_DB_USER:-postgres}
+      - POSTGRES_PASSWORD=${ONEUPTIME_DB_PASSWORD:-}
+      - POSTGRES_DB=${ONEUPTIME_DB_NAME:-oneuptimedb}
+    command:
+      - postgres
+      - -c
+      - max_connections=${ONEUPTIME_DB_MAX_CONNECTIONS:-500}
+      - -c
+      - shared_buffers=${ONEUPTIME_DB_SHARED_BUFFERS:-256MB}
+      - -c
+      - effective_cache_size=${ONEUPTIME_DB_EFFECTIVE_CACHE_SIZE:-768MB}
+      - -c
+      - work_mem=${ONEUPTIME_DB_WORK_MEM:-4MB}
+      - -c
+      - maintenance_work_mem=${ONEUPTIME_DB_MAINTENANCE_WORK_MEM:-128MB}
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - effective_io_concurrency=200
+      - -c
+      - wal_compression=on
+      - -c
+      - wal_buffers=16MB
+      - -c
+      - min_wal_size=512MB
+      - -c
+      - max_wal_size=2GB
+      - -c
+      - checkpoint_completion_target=0.9
+      - -c
+      - checkpoint_timeout=15min
+      - -c
+      - bgwriter_lru_maxpages=400
+      - -c
+      - bgwriter_lru_multiplier=4.0
+      - -c
+      - jit=off
+      - -c
+      - lock_timeout=3s
+      - -c
+      - idle_in_transaction_session_timeout=60s
+      - -c
+      - autovacuum_max_workers=4
+      - -c
+      - autovacuum_vacuum_scale_factor=0.05
+      - -c
+      - autovacuum_analyze_scale_factor=0.02
+      - -c
+      - autovacuum_vacuum_cost_limit=1000
+      - -c
+      - autovacuum_vacuum_cost_delay=2ms
+      - -c
+      - autovacuum_work_mem=128MB
+      - -c
+      - log_min_duration_statement=1000
+      - -c
+      - log_lock_waits=on
+      - -c
+      - log_temp_files=10MB
+    volumes:
+      - db:${ONEUPTIME_DB_VOLUME_DIR:-/var/lib/postgresql/data}:z
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: ${ONEUPTIME_DB_HEALTHCHECK_INTERVAL:-10s}
+      timeout: ${ONEUPTIME_DB_HEALTHCHECK_TIMEOUT:-5s}
+      retries: ${ONEUPTIME_DB_HEALTHCHECK_RETRIES:-5}
+      start_period: ${ONEUPTIME_DB_HEALTHCHECK_START_PERIOD:-60s}
+    deploy:
+      mode: ${ONEUPTIME_DB_DEPLOY_MODE:-replicated}
+      replicas: ${ONEUPTIME_DB_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${ONEUPTIME_DB_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${ONEUPTIME_DB_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${ONEUPTIME_DB_RESTART_POLICY_CONDITION:-any}
+        delay: ${ONEUPTIME_DB_RESTART_POLICY_DELAY:-5s}
+        window: ${ONEUPTIME_DB_RESTART_POLICY_WINDOW:-300s}

@@ -1,0 +1,67 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-oneuptime-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+services:
+  oneuptime:
+    image: ${ONEUPTIME_IMAGE:-docker.io/oneuptime/app:18.1.0}
+    restart: ${ONEUPTIME_RESTART:-any}
+    privileged: ${ONEUPTIME_PRIVILEGED:-false}
+    env_file:
+      - ${ONEUPTIME_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - PORT=${ONEUPTIME_APP_PORT:-3002}
+      - DISABLE_TELEMETRY=true
+      - STATUS_PAGE_CNAME_RECORD=${ONEUPTIME_STATUS_PAGE_CNAME_RECORD:-oneuptime.example.com}
+      - DASHBOARD_CNAME_RECORD=${ONEUPTIME_DASHBOARD_CNAME_RECORD:-oneuptime.example.com}
+      - TRUSTED_PROXY_HOPS=${ONEUPTIME_TRUSTED_PROXY_HOPS:-2}
+      - REGISTER_PROBE_KEY=${ONEUPTIME_REGISTER_PROBE_KEY:-}
+      - GLOBAL_RUNNER_REPLICAS=0
+      - HOST=${ONEUPTIME_DOMAIN:-oneuptime.example.com}
+      - HTTP_PROTOCOL=${ONEUPTIME_HTTP_PROTOCOL:-http}
+      - PROVISION_SSL=false
+      - NODE_ENV=${ONEUPTIME_ENVIRONMENT:-production}
+      - LOG_LEVEL=${ONEUPTIME_LOG_LEVEL:-ERROR}
+      - BILLING_ENABLED=false
+      - SERVER_APP_HOSTNAME=${ONEUPTIME_APP_HOST:-oneuptime}
+      - SERVER_HOME_HOSTNAME=${ONEUPTIME_HOME_HOST:-home}
+      - APP_PORT=${ONEUPTIME_APP_PORT:-3002}
+      - HOME_PORT=${ONEUPTIME_HOME_PORT:-1444}
+      - ONEUPTIME_SECRET=${ONEUPTIME_SECRET:-}
+      - ENCRYPTION_SECRET=${ONEUPTIME_ENCRYPTION_SECRET:-}
+      - DATABASE_HOST=${ONEUPTIME_DB_HOST:-oneuptime-db}
+      - DATABASE_PORT=${ONEUPTIME_DB_PORT:-5432}
+      - DATABASE_USERNAME=${ONEUPTIME_DB_USER:-postgres}
+      - DATABASE_PASSWORD=${ONEUPTIME_DB_PASSWORD:-}
+      - DATABASE_NAME=${ONEUPTIME_DB_NAME:-oneuptimedb}
+      - VALKEY_HOST=${ONEUPTIME_VALKEY_HOST:-oneuptime-valkey}
+      - VALKEY_PORT=${ONEUPTIME_VALKEY_PORT:-6379}
+      - VALKEY_USERNAME=${ONEUPTIME_VALKEY_USERNAME:-default}
+      - VALKEY_PASSWORD=${ONEUPTIME_VALKEY_PASSWORD:-}
+      - VALKEY_DB=${ONEUPTIME_VALKEY_DB:-0}
+      - CLICKHOUSE_HOST=${ONEUPTIME_CLICKHOUSE_HOST:-oneuptime-clickhouse}
+      - CLICKHOUSE_PORT=${ONEUPTIME_CLICKHOUSE_PORT:-8123}
+      - CLICKHOUSE_USER=${ONEUPTIME_CLICKHOUSE_USER:-default}
+      - CLICKHOUSE_PASSWORD=${ONEUPTIME_CLICKHOUSE_PASSWORD:-}
+      - CLICKHOUSE_DATABASE=${ONEUPTIME_CLICKHOUSE_DATABASE:-oneuptime}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS \"http://127.0.0.1:$${PORT:-3002}/status/ready\" >/dev/null"]
+      interval: ${ONEUPTIME_HEALTHCHECK_INTERVAL:-15s}
+      timeout: ${ONEUPTIME_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${ONEUPTIME_HEALTHCHECK_RETRIES:-10}
+      start_period: ${ONEUPTIME_HEALTHCHECK_START_PERIOD:-120s}
+    deploy:
+      mode: ${ONEUPTIME_DEPLOY_MODE:-replicated}
+      replicas: ${ONEUPTIME_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${ONEUPTIME_MEMORY_LIMIT:-2G}
+      placement:
+        constraints:
+          - ${ONEUPTIME_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${ONEUPTIME_RESTART_POLICY_CONDITION:-any}
+        delay: ${ONEUPTIME_RESTART_POLICY_DELAY:-5s}
+        window: ${ONEUPTIME_RESTART_POLICY_WINDOW:-300s}

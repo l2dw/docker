@@ -1,0 +1,81 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-oneuptime-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  clickhouse:
+    name: ${ONEUPTIME_CLICKHOUSE_VOLUME_NAME:-oneuptime_clickhouse}
+    external: ${ONEUPTIME_CLICKHOUSE_VOLUME_EXTERNAL:-false}
+    driver: ${ONEUPTIME_CLICKHOUSE_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${ONEUPTIME_CLICKHOUSE_VOLUME_TYPE:-}
+      o: ${ONEUPTIME_CLICKHOUSE_VOLUME_OPTS:-}
+      device: ${ONEUPTIME_CLICKHOUSE_VOLUME_PATH:-}
+
+configs:
+  clickhouse_cluster:
+    name: oneuptime_clickhouse_cluster_${ONEUPTIME_CLICKHOUSE_CONFIG_VERSION:-v1}
+    file: ./clickhouse/cluster.xml
+  clickhouse_logger:
+    name: oneuptime_clickhouse_logger_${ONEUPTIME_CLICKHOUSE_CONFIG_VERSION:-v1}
+    file: ./clickhouse/logger.xml
+  clickhouse_memory:
+    name: oneuptime_clickhouse_memory_${ONEUPTIME_CLICKHOUSE_CONFIG_VERSION:-v1}
+    file: ./clickhouse/memory-and-concurrency.xml
+  clickhouse_system_log_ttl:
+    name: oneuptime_clickhouse_system_log_ttl_${ONEUPTIME_CLICKHOUSE_CONFIG_VERSION:-v1}
+    file: ./clickhouse/system-log-ttl.xml
+  clickhouse_distributed_insert:
+    name: oneuptime_clickhouse_distributed_insert_${ONEUPTIME_CLICKHOUSE_CONFIG_VERSION:-v1}
+    file: ./clickhouse/distributed-insert-tuning.xml
+
+services:
+  oneuptime-clickhouse:
+    image: ${ONEUPTIME_CLICKHOUSE_IMAGE:-docker.io/clickhouse/clickhouse-server:26.7.38.18}
+    restart: ${ONEUPTIME_CLICKHOUSE_RESTART:-any}
+    privileged: ${ONEUPTIME_CLICKHOUSE_PRIVILEGED:-false}
+    env_file:
+      - ${ONEUPTIME_CLICKHOUSE_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - CLICKHOUSE_USER=${ONEUPTIME_CLICKHOUSE_USER:-default}
+      - CLICKHOUSE_PASSWORD=${ONEUPTIME_CLICKHOUSE_PASSWORD:-}
+      - CLICKHOUSE_DB=${ONEUPTIME_CLICKHOUSE_DATABASE:-oneuptime}
+      - CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1
+      - CLICKHOUSE_MAX_CONCURRENT_QUERIES=${ONEUPTIME_CLICKHOUSE_MAX_CONCURRENT_QUERIES:-10000}
+      - CLICKHOUSE_MAX_SERVER_MEMORY_USAGE_RATIO=${ONEUPTIME_CLICKHOUSE_MAX_SERVER_MEMORY_USAGE_RATIO:-0.8}
+      - CLICKHOUSE_MARK_CACHE_SIZE=${ONEUPTIME_CLICKHOUSE_MARK_CACHE_SIZE:-536870912}
+      - CLICKHOUSE_INDEX_MARK_CACHE_SIZE=${ONEUPTIME_CLICKHOUSE_INDEX_MARK_CACHE_SIZE:-268435456}
+    volumes:
+      - clickhouse:${ONEUPTIME_CLICKHOUSE_VOLUME_DIR:-/var/lib/clickhouse}:z
+    configs:
+      - source: clickhouse_cluster
+        target: /etc/clickhouse-server/config.d/cluster.xml
+      - source: clickhouse_logger
+        target: /etc/clickhouse-server/config.d/logger.xml
+      - source: clickhouse_memory
+        target: /etc/clickhouse-server/config.d/memory-and-concurrency.xml
+      - source: clickhouse_system_log_ttl
+        target: /etc/clickhouse-server/config.d/system-log-ttl.xml
+      - source: clickhouse_distributed_insert
+        target: /etc/clickhouse-server/users.d/distributed-insert-tuning.xml
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --password \"$$CLICKHOUSE_PASSWORD\" --query \"SELECT 1\""]
+      interval: ${ONEUPTIME_CLICKHOUSE_HEALTHCHECK_INTERVAL:-10s}
+      timeout: ${ONEUPTIME_CLICKHOUSE_HEALTHCHECK_TIMEOUT:-5s}
+      retries: ${ONEUPTIME_CLICKHOUSE_HEALTHCHECK_RETRIES:-5}
+      start_period: ${ONEUPTIME_CLICKHOUSE_HEALTHCHECK_START_PERIOD:-120s}
+    deploy:
+      mode: ${ONEUPTIME_CLICKHOUSE_DEPLOY_MODE:-replicated}
+      replicas: ${ONEUPTIME_CLICKHOUSE_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${ONEUPTIME_CLICKHOUSE_MEMORY_LIMIT:-2G}
+      placement:
+        constraints:
+          - ${ONEUPTIME_CLICKHOUSE_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${ONEUPTIME_CLICKHOUSE_RESTART_POLICY_CONDITION:-any}
+        delay: ${ONEUPTIME_CLICKHOUSE_RESTART_POLICY_DELAY:-5s}
+        window: ${ONEUPTIME_CLICKHOUSE_RESTART_POLICY_WINDOW:-300s}

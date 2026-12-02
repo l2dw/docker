@@ -1,0 +1,413 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-oneuptime-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  db:
+    name: ${ONEUPTIME_DB_VOLUME_NAME:-oneuptime_db}
+    external: ${ONEUPTIME_DB_VOLUME_EXTERNAL:-false}
+    driver: ${ONEUPTIME_DB_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${ONEUPTIME_DB_VOLUME_TYPE:-}
+      o: ${ONEUPTIME_DB_VOLUME_OPTS:-}
+      device: ${ONEUPTIME_DB_VOLUME_PATH:-}
+
+  clickhouse:
+    name: ${ONEUPTIME_CLICKHOUSE_VOLUME_NAME:-oneuptime_clickhouse}
+    external: ${ONEUPTIME_CLICKHOUSE_VOLUME_EXTERNAL:-false}
+    driver: ${ONEUPTIME_CLICKHOUSE_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${ONEUPTIME_CLICKHOUSE_VOLUME_TYPE:-}
+      o: ${ONEUPTIME_CLICKHOUSE_VOLUME_OPTS:-}
+      device: ${ONEUPTIME_CLICKHOUSE_VOLUME_PATH:-}
+
+configs:
+  clickhouse_cluster:
+    name: oneuptime_clickhouse_cluster_${ONEUPTIME_CLICKHOUSE_CONFIG_VERSION:-v1}
+    file: ./clickhouse/cluster.xml
+  clickhouse_logger:
+    name: oneuptime_clickhouse_logger_${ONEUPTIME_CLICKHOUSE_CONFIG_VERSION:-v1}
+    file: ./clickhouse/logger.xml
+  clickhouse_memory:
+    name: oneuptime_clickhouse_memory_${ONEUPTIME_CLICKHOUSE_CONFIG_VERSION:-v1}
+    file: ./clickhouse/memory-and-concurrency.xml
+  clickhouse_system_log_ttl:
+    name: oneuptime_clickhouse_system_log_ttl_${ONEUPTIME_CLICKHOUSE_CONFIG_VERSION:-v1}
+    file: ./clickhouse/system-log-ttl.xml
+  clickhouse_distributed_insert:
+    name: oneuptime_clickhouse_distributed_insert_${ONEUPTIME_CLICKHOUSE_CONFIG_VERSION:-v1}
+    file: ./clickhouse/distributed-insert-tuning.xml
+
+services:
+  oneuptime:
+    image: ${ONEUPTIME_IMAGE:-docker.io/oneuptime/app:18.1.0}
+    restart: ${ONEUPTIME_RESTART:-any}
+    privileged: ${ONEUPTIME_PRIVILEGED:-false}
+    env_file:
+      - ${ONEUPTIME_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - PORT=${ONEUPTIME_APP_PORT:-3002}
+      - DISABLE_TELEMETRY=true
+      - STATUS_PAGE_CNAME_RECORD=${ONEUPTIME_STATUS_PAGE_CNAME_RECORD:-oneuptime.example.com}
+      - DASHBOARD_CNAME_RECORD=${ONEUPTIME_DASHBOARD_CNAME_RECORD:-oneuptime.example.com}
+      - TRUSTED_PROXY_HOPS=${ONEUPTIME_TRUSTED_PROXY_HOPS:-2}
+      - REGISTER_PROBE_KEY=${ONEUPTIME_REGISTER_PROBE_KEY:-}
+      - GLOBAL_RUNNER_REPLICAS=0
+      - HOST=${ONEUPTIME_DOMAIN:-oneuptime.example.com}
+      - HTTP_PROTOCOL=${ONEUPTIME_HTTP_PROTOCOL:-http}
+      - PROVISION_SSL=false
+      - NODE_ENV=${ONEUPTIME_ENVIRONMENT:-production}
+      - LOG_LEVEL=${ONEUPTIME_LOG_LEVEL:-ERROR}
+      - BILLING_ENABLED=false
+      - SERVER_APP_HOSTNAME=${ONEUPTIME_APP_HOST:-oneuptime}
+      - SERVER_HOME_HOSTNAME=${ONEUPTIME_HOME_HOST:-home}
+      - APP_PORT=${ONEUPTIME_APP_PORT:-3002}
+      - HOME_PORT=${ONEUPTIME_HOME_PORT:-1444}
+      - ONEUPTIME_SECRET=${ONEUPTIME_SECRET:-}
+      - ENCRYPTION_SECRET=${ONEUPTIME_ENCRYPTION_SECRET:-}
+      - DATABASE_HOST=${ONEUPTIME_DB_HOST:-oneuptime-db}
+      - DATABASE_PORT=${ONEUPTIME_DB_PORT:-5432}
+      - DATABASE_USERNAME=${ONEUPTIME_DB_USER:-postgres}
+      - DATABASE_PASSWORD=${ONEUPTIME_DB_PASSWORD:-}
+      - DATABASE_NAME=${ONEUPTIME_DB_NAME:-oneuptimedb}
+      - VALKEY_HOST=${ONEUPTIME_VALKEY_HOST:-oneuptime-valkey}
+      - VALKEY_PORT=${ONEUPTIME_VALKEY_PORT:-6379}
+      - VALKEY_USERNAME=${ONEUPTIME_VALKEY_USERNAME:-default}
+      - VALKEY_PASSWORD=${ONEUPTIME_VALKEY_PASSWORD:-}
+      - VALKEY_DB=${ONEUPTIME_VALKEY_DB:-0}
+      - CLICKHOUSE_HOST=${ONEUPTIME_CLICKHOUSE_HOST:-oneuptime-clickhouse}
+      - CLICKHOUSE_PORT=${ONEUPTIME_CLICKHOUSE_PORT:-8123}
+      - CLICKHOUSE_USER=${ONEUPTIME_CLICKHOUSE_USER:-default}
+      - CLICKHOUSE_PASSWORD=${ONEUPTIME_CLICKHOUSE_PASSWORD:-}
+      - CLICKHOUSE_DATABASE=${ONEUPTIME_CLICKHOUSE_DATABASE:-oneuptime}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS \"http://127.0.0.1:$${PORT:-3002}/status/ready\" >/dev/null"]
+      interval: ${ONEUPTIME_HEALTHCHECK_INTERVAL:-15s}
+      timeout: ${ONEUPTIME_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${ONEUPTIME_HEALTHCHECK_RETRIES:-10}
+      start_period: ${ONEUPTIME_HEALTHCHECK_START_PERIOD:-120s}
+    depends_on:
+      - oneuptime-db
+      - oneuptime-valkey
+      - oneuptime-clickhouse
+    deploy:
+      mode: ${ONEUPTIME_DEPLOY_MODE:-replicated}
+      replicas: ${ONEUPTIME_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${ONEUPTIME_MEMORY_LIMIT:-2G}
+      placement:
+        constraints:
+          - ${ONEUPTIME_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${ONEUPTIME_RESTART_POLICY_CONDITION:-any}
+        delay: ${ONEUPTIME_RESTART_POLICY_DELAY:-5s}
+        window: ${ONEUPTIME_RESTART_POLICY_WINDOW:-300s}
+
+  oneuptime-ingress:
+    image: ${ONEUPTIME_INGRESS_IMAGE:-docker.io/oneuptime/nginx:18.1.0}
+    restart: ${ONEUPTIME_INGRESS_RESTART:-any}
+    privileged: ${ONEUPTIME_INGRESS_PRIVILEGED:-false}
+    env_file:
+      - ${ONEUPTIME_INGRESS_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - PORT=${ONEUPTIME_INGRESS_STATUS_PORT:-7851}
+      - DISABLE_TELEMETRY=true
+      - NGINX_LISTEN_ADDRESS=
+      - NGINX_LISTEN_OPTIONS=
+      - DATABASE_MAX_OPEN_CONNECTIONS=${ONEUPTIME_INGRESS_DATABASE_MAX_OPEN_CONNECTIONS:-5}
+      - RUN_DATABASE_MIGRATIONS_ON_BOOT=false
+      - HOST=${ONEUPTIME_DOMAIN:-oneuptime.example.com}
+      - HTTP_PROTOCOL=${ONEUPTIME_HTTP_PROTOCOL:-http}
+      - PROVISION_SSL=false
+      - NODE_ENV=${ONEUPTIME_ENVIRONMENT:-production}
+      - LOG_LEVEL=${ONEUPTIME_LOG_LEVEL:-ERROR}
+      - BILLING_ENABLED=false
+      - SERVER_APP_HOSTNAME=${ONEUPTIME_APP_HOST:-oneuptime}
+      - SERVER_HOME_HOSTNAME=${ONEUPTIME_HOME_HOST:-home}
+      - APP_PORT=${ONEUPTIME_APP_PORT:-3002}
+      - HOME_PORT=${ONEUPTIME_HOME_PORT:-1444}
+      - ONEUPTIME_SECRET=${ONEUPTIME_SECRET:-}
+      - ENCRYPTION_SECRET=${ONEUPTIME_ENCRYPTION_SECRET:-}
+      - DATABASE_HOST=${ONEUPTIME_DB_HOST:-oneuptime-db}
+      - DATABASE_PORT=${ONEUPTIME_DB_PORT:-5432}
+      - DATABASE_USERNAME=${ONEUPTIME_DB_USER:-postgres}
+      - DATABASE_PASSWORD=${ONEUPTIME_DB_PASSWORD:-}
+      - DATABASE_NAME=${ONEUPTIME_DB_NAME:-oneuptimedb}
+      - VALKEY_HOST=${ONEUPTIME_VALKEY_HOST:-oneuptime-valkey}
+      - VALKEY_PORT=${ONEUPTIME_VALKEY_PORT:-6379}
+      - VALKEY_USERNAME=${ONEUPTIME_VALKEY_USERNAME:-default}
+      - VALKEY_PASSWORD=${ONEUPTIME_VALKEY_PASSWORD:-}
+      - VALKEY_DB=${ONEUPTIME_VALKEY_DB:-0}
+    networks:
+      default:
+        aliases:
+          - ingress
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS \"http://127.0.0.1:$${PORT:-7851}/status/ready\" >/dev/null"]
+      interval: ${ONEUPTIME_INGRESS_HEALTHCHECK_INTERVAL:-15s}
+      timeout: ${ONEUPTIME_INGRESS_HEALTHCHECK_TIMEOUT:-5s}
+      retries: ${ONEUPTIME_INGRESS_HEALTHCHECK_RETRIES:-5}
+      start_period: ${ONEUPTIME_INGRESS_HEALTHCHECK_START_PERIOD:-60s}
+    depends_on:
+      - oneuptime
+    deploy:
+      mode: ${ONEUPTIME_INGRESS_DEPLOY_MODE:-replicated}
+      replicas: ${ONEUPTIME_INGRESS_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${ONEUPTIME_INGRESS_MEMORY_LIMIT:-512M}
+      placement:
+        constraints:
+          - ${ONEUPTIME_INGRESS_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${ONEUPTIME_INGRESS_RESTART_POLICY_CONDITION:-any}
+        delay: ${ONEUPTIME_INGRESS_RESTART_POLICY_DELAY:-5s}
+        window: ${ONEUPTIME_INGRESS_RESTART_POLICY_WINDOW:-120s}
+      labels:
+        - "homepage.group=${ONEUPTIME_HOMEPAGE_GROUP:-Monitoring}"
+        - "homepage.name=${ONEUPTIME_HOMEPAGE_NAME:-OneUptime}"
+        - "homepage.icon=${ONEUPTIME_HOMEPAGE_ICON:-oneuptime.png}"
+        - "homepage.href=${ONEUPTIME_HOMEPAGE_URL:-}"
+        - "homepage.description=${ONEUPTIME_HOMEPAGE_DESCRIPTION:-Observability, status page and incident management}"
+        - "homepage.siteMonitor=${ONEUPTIME_HOMEPAGE_SITEMONITOR:-http://oneuptime-ingress:7849}"
+    labels:
+      - "homepage.group=${ONEUPTIME_HOMEPAGE_GROUP:-Monitoring}"
+      - "homepage.name=${ONEUPTIME_HOMEPAGE_NAME:-OneUptime}"
+      - "homepage.icon=${ONEUPTIME_HOMEPAGE_ICON:-oneuptime.png}"
+      - "homepage.href=${ONEUPTIME_HOMEPAGE_URL:-}"
+      - "homepage.description=${ONEUPTIME_HOMEPAGE_DESCRIPTION:-Observability, status page and incident management}"
+      - "homepage.siteMonitor=${ONEUPTIME_HOMEPAGE_SITEMONITOR:-http://oneuptime-ingress:7849}"
+
+  oneuptime-probe:
+    image: ${ONEUPTIME_PROBE_IMAGE:-docker.io/oneuptime/probe:18.1.0}
+    restart: ${ONEUPTIME_PROBE_RESTART:-any}
+    privileged: ${ONEUPTIME_PROBE_PRIVILEGED:-false}
+    env_file:
+      - ${ONEUPTIME_PROBE_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - PORT=${ONEUPTIME_PROBE_PORT:-3874}
+      - DISABLE_TELEMETRY=true
+      - NODE_ENV=${ONEUPTIME_ENVIRONMENT:-production}
+      - LOG_LEVEL=${ONEUPTIME_LOG_LEVEL:-ERROR}
+      - BILLING_ENABLED=false
+      - ONEUPTIME_URL=${ONEUPTIME_PROBE_URL:-http://ingress:7849}
+      - REGISTER_PROBE_KEY=${ONEUPTIME_REGISTER_PROBE_KEY:-}
+      - PROBE_KEY=${ONEUPTIME_PROBE_KEY:-}
+      - PROBE_NAME=${ONEUPTIME_PROBE_NAME:-Probe-1}
+      - PROBE_DESCRIPTION=${ONEUPTIME_PROBE_DESCRIPTION:-Default probe for monitors}
+      - PROBE_MONITORING_WORKERS=${ONEUPTIME_PROBE_MONITORING_WORKERS:-5}
+      - PROBE_MONITOR_FETCH_LIMIT=${ONEUPTIME_PROBE_MONITOR_FETCH_LIMIT:-10}
+      - PROBE_ALLOW_PRIVATE_NETWORK_MONITORS=${ONEUPTIME_PROBE_ALLOW_PRIVATE_NETWORK_MONITORS:-false}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS \"http://127.0.0.1:$${PORT:-3874}/status/ready\" >/dev/null"]
+      interval: ${ONEUPTIME_PROBE_HEALTHCHECK_INTERVAL:-15s}
+      timeout: ${ONEUPTIME_PROBE_HEALTHCHECK_TIMEOUT:-5s}
+      retries: ${ONEUPTIME_PROBE_HEALTHCHECK_RETRIES:-5}
+      start_period: ${ONEUPTIME_PROBE_HEALTHCHECK_START_PERIOD:-60s}
+    depends_on:
+      - oneuptime-ingress
+    deploy:
+      mode: ${ONEUPTIME_PROBE_DEPLOY_MODE:-replicated}
+      replicas: ${ONEUPTIME_PROBE_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${ONEUPTIME_PROBE_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${ONEUPTIME_PROBE_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${ONEUPTIME_PROBE_RESTART_POLICY_CONDITION:-any}
+        delay: ${ONEUPTIME_PROBE_RESTART_POLICY_DELAY:-5s}
+        window: ${ONEUPTIME_PROBE_RESTART_POLICY_WINDOW:-120s}
+
+  oneuptime-db:
+    image: ${ONEUPTIME_DB_IMAGE:-docker.io/library/postgres:15}
+    restart: ${ONEUPTIME_DB_RESTART:-any}
+    privileged: ${ONEUPTIME_DB_PRIVILEGED:-false}
+    env_file:
+      - ${ONEUPTIME_DB_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - POSTGRES_USER=${ONEUPTIME_DB_USER:-postgres}
+      - POSTGRES_PASSWORD=${ONEUPTIME_DB_PASSWORD:-}
+      - POSTGRES_DB=${ONEUPTIME_DB_NAME:-oneuptimedb}
+    command:
+      - postgres
+      - -c
+      - max_connections=${ONEUPTIME_DB_MAX_CONNECTIONS:-500}
+      - -c
+      - shared_buffers=${ONEUPTIME_DB_SHARED_BUFFERS:-256MB}
+      - -c
+      - effective_cache_size=${ONEUPTIME_DB_EFFECTIVE_CACHE_SIZE:-768MB}
+      - -c
+      - work_mem=${ONEUPTIME_DB_WORK_MEM:-4MB}
+      - -c
+      - maintenance_work_mem=${ONEUPTIME_DB_MAINTENANCE_WORK_MEM:-128MB}
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - effective_io_concurrency=200
+      - -c
+      - wal_compression=on
+      - -c
+      - wal_buffers=16MB
+      - -c
+      - min_wal_size=512MB
+      - -c
+      - max_wal_size=2GB
+      - -c
+      - checkpoint_completion_target=0.9
+      - -c
+      - checkpoint_timeout=15min
+      - -c
+      - bgwriter_lru_maxpages=400
+      - -c
+      - bgwriter_lru_multiplier=4.0
+      - -c
+      - jit=off
+      - -c
+      - lock_timeout=3s
+      - -c
+      - idle_in_transaction_session_timeout=60s
+      - -c
+      - autovacuum_max_workers=4
+      - -c
+      - autovacuum_vacuum_scale_factor=0.05
+      - -c
+      - autovacuum_analyze_scale_factor=0.02
+      - -c
+      - autovacuum_vacuum_cost_limit=1000
+      - -c
+      - autovacuum_vacuum_cost_delay=2ms
+      - -c
+      - autovacuum_work_mem=128MB
+      - -c
+      - log_min_duration_statement=1000
+      - -c
+      - log_lock_waits=on
+      - -c
+      - log_temp_files=10MB
+    volumes:
+      - db:${ONEUPTIME_DB_VOLUME_DIR:-/var/lib/postgresql/data}:z
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: ${ONEUPTIME_DB_HEALTHCHECK_INTERVAL:-10s}
+      timeout: ${ONEUPTIME_DB_HEALTHCHECK_TIMEOUT:-5s}
+      retries: ${ONEUPTIME_DB_HEALTHCHECK_RETRIES:-5}
+      start_period: ${ONEUPTIME_DB_HEALTHCHECK_START_PERIOD:-60s}
+    deploy:
+      mode: ${ONEUPTIME_DB_DEPLOY_MODE:-replicated}
+      replicas: ${ONEUPTIME_DB_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${ONEUPTIME_DB_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${ONEUPTIME_DB_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${ONEUPTIME_DB_RESTART_POLICY_CONDITION:-any}
+        delay: ${ONEUPTIME_DB_RESTART_POLICY_DELAY:-5s}
+        window: ${ONEUPTIME_DB_RESTART_POLICY_WINDOW:-300s}
+
+  oneuptime-valkey:
+    image: ${ONEUPTIME_VALKEY_IMAGE:-docker.io/valkey/valkey:9.1-alpine}
+    restart: ${ONEUPTIME_VALKEY_RESTART:-any}
+    privileged: ${ONEUPTIME_VALKEY_PRIVILEGED:-false}
+    env_file:
+      - ${ONEUPTIME_VALKEY_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - VALKEY_PASSWORD=${ONEUPTIME_VALKEY_PASSWORD:-}
+      - VALKEY_MAX_MEMORY=${ONEUPTIME_VALKEY_MAX_MEMORY:-768mb}
+    command: >-
+      sh -c 'exec valkey-server
+      --requirepass "$$VALKEY_PASSWORD"
+      --save ""
+      --appendonly no
+      --maxmemory "$${VALKEY_MAX_MEMORY:-768mb}"
+      --maxmemory-policy noeviction
+      --lazyfree-lazy-eviction yes
+      --lazyfree-lazy-expire yes
+      --lazyfree-lazy-server-del yes
+      --lazyfree-lazy-user-del yes
+      --lazyfree-lazy-user-flush yes
+      --activedefrag yes
+      --active-defrag-ignore-bytes 100mb
+      --active-defrag-threshold-lower 10
+      --active-defrag-threshold-upper 100
+      --active-defrag-cycle-min 1
+      --active-defrag-cycle-max 25
+      --tcp-keepalive 60'
+    healthcheck:
+      test: ["CMD-SHELL", "if [ -n \"$$VALKEY_PASSWORD\" ]; then REDISCLI_AUTH=\"$$VALKEY_PASSWORD\" valkey-cli ping; else valkey-cli ping; fi | grep -qx PONG"]
+      interval: ${ONEUPTIME_VALKEY_HEALTHCHECK_INTERVAL:-10s}
+      timeout: ${ONEUPTIME_VALKEY_HEALTHCHECK_TIMEOUT:-5s}
+      retries: ${ONEUPTIME_VALKEY_HEALTHCHECK_RETRIES:-5}
+      start_period: ${ONEUPTIME_VALKEY_HEALTHCHECK_START_PERIOD:-30s}
+    deploy:
+      mode: ${ONEUPTIME_VALKEY_DEPLOY_MODE:-replicated}
+      replicas: ${ONEUPTIME_VALKEY_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${ONEUPTIME_VALKEY_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${ONEUPTIME_VALKEY_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${ONEUPTIME_VALKEY_RESTART_POLICY_CONDITION:-any}
+        delay: ${ONEUPTIME_VALKEY_RESTART_POLICY_DELAY:-5s}
+        window: ${ONEUPTIME_VALKEY_RESTART_POLICY_WINDOW:-120s}
+
+  oneuptime-clickhouse:
+    image: ${ONEUPTIME_CLICKHOUSE_IMAGE:-docker.io/clickhouse/clickhouse-server:26.7.38.18}
+    restart: ${ONEUPTIME_CLICKHOUSE_RESTART:-any}
+    privileged: ${ONEUPTIME_CLICKHOUSE_PRIVILEGED:-false}
+    env_file:
+      - ${ONEUPTIME_CLICKHOUSE_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - CLICKHOUSE_USER=${ONEUPTIME_CLICKHOUSE_USER:-default}
+      - CLICKHOUSE_PASSWORD=${ONEUPTIME_CLICKHOUSE_PASSWORD:-}
+      - CLICKHOUSE_DB=${ONEUPTIME_CLICKHOUSE_DATABASE:-oneuptime}
+      - CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1
+      - CLICKHOUSE_MAX_CONCURRENT_QUERIES=${ONEUPTIME_CLICKHOUSE_MAX_CONCURRENT_QUERIES:-10000}
+      - CLICKHOUSE_MAX_SERVER_MEMORY_USAGE_RATIO=${ONEUPTIME_CLICKHOUSE_MAX_SERVER_MEMORY_USAGE_RATIO:-0.8}
+      - CLICKHOUSE_MARK_CACHE_SIZE=${ONEUPTIME_CLICKHOUSE_MARK_CACHE_SIZE:-536870912}
+      - CLICKHOUSE_INDEX_MARK_CACHE_SIZE=${ONEUPTIME_CLICKHOUSE_INDEX_MARK_CACHE_SIZE:-268435456}
+    volumes:
+      - clickhouse:${ONEUPTIME_CLICKHOUSE_VOLUME_DIR:-/var/lib/clickhouse}:z
+    configs:
+      - source: clickhouse_cluster
+        target: /etc/clickhouse-server/config.d/cluster.xml
+      - source: clickhouse_logger
+        target: /etc/clickhouse-server/config.d/logger.xml
+      - source: clickhouse_memory
+        target: /etc/clickhouse-server/config.d/memory-and-concurrency.xml
+      - source: clickhouse_system_log_ttl
+        target: /etc/clickhouse-server/config.d/system-log-ttl.xml
+      - source: clickhouse_distributed_insert
+        target: /etc/clickhouse-server/users.d/distributed-insert-tuning.xml
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --password \"$$CLICKHOUSE_PASSWORD\" --query \"SELECT 1\""]
+      interval: ${ONEUPTIME_CLICKHOUSE_HEALTHCHECK_INTERVAL:-10s}
+      timeout: ${ONEUPTIME_CLICKHOUSE_HEALTHCHECK_TIMEOUT:-5s}
+      retries: ${ONEUPTIME_CLICKHOUSE_HEALTHCHECK_RETRIES:-5}
+      start_period: ${ONEUPTIME_CLICKHOUSE_HEALTHCHECK_START_PERIOD:-120s}
+    deploy:
+      mode: ${ONEUPTIME_CLICKHOUSE_DEPLOY_MODE:-replicated}
+      replicas: ${ONEUPTIME_CLICKHOUSE_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${ONEUPTIME_CLICKHOUSE_MEMORY_LIMIT:-2G}
+      placement:
+        constraints:
+          - ${ONEUPTIME_CLICKHOUSE_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${ONEUPTIME_CLICKHOUSE_RESTART_POLICY_CONDITION:-any}
+        delay: ${ONEUPTIME_CLICKHOUSE_RESTART_POLICY_DELAY:-5s}
+        window: ${ONEUPTIME_CLICKHOUSE_RESTART_POLICY_WINDOW:-300s}

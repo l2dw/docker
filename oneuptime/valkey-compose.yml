@@ -1,0 +1,54 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-oneuptime-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+services:
+  oneuptime-valkey:
+    image: ${ONEUPTIME_VALKEY_IMAGE:-docker.io/valkey/valkey:9.1-alpine}
+    restart: ${ONEUPTIME_VALKEY_RESTART:-any}
+    privileged: ${ONEUPTIME_VALKEY_PRIVILEGED:-false}
+    env_file:
+      - ${ONEUPTIME_VALKEY_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - VALKEY_PASSWORD=${ONEUPTIME_VALKEY_PASSWORD:-}
+      - VALKEY_MAX_MEMORY=${ONEUPTIME_VALKEY_MAX_MEMORY:-768mb}
+    command: >-
+      sh -c 'exec valkey-server
+      --requirepass "$$VALKEY_PASSWORD"
+      --save ""
+      --appendonly no
+      --maxmemory "$${VALKEY_MAX_MEMORY:-768mb}"
+      --maxmemory-policy noeviction
+      --lazyfree-lazy-eviction yes
+      --lazyfree-lazy-expire yes
+      --lazyfree-lazy-server-del yes
+      --lazyfree-lazy-user-del yes
+      --lazyfree-lazy-user-flush yes
+      --activedefrag yes
+      --active-defrag-ignore-bytes 100mb
+      --active-defrag-threshold-lower 10
+      --active-defrag-threshold-upper 100
+      --active-defrag-cycle-min 1
+      --active-defrag-cycle-max 25
+      --tcp-keepalive 60'
+    healthcheck:
+      test: ["CMD-SHELL", "if [ -n \"$$VALKEY_PASSWORD\" ]; then REDISCLI_AUTH=\"$$VALKEY_PASSWORD\" valkey-cli ping; else valkey-cli ping; fi | grep -qx PONG"]
+      interval: ${ONEUPTIME_VALKEY_HEALTHCHECK_INTERVAL:-10s}
+      timeout: ${ONEUPTIME_VALKEY_HEALTHCHECK_TIMEOUT:-5s}
+      retries: ${ONEUPTIME_VALKEY_HEALTHCHECK_RETRIES:-5}
+      start_period: ${ONEUPTIME_VALKEY_HEALTHCHECK_START_PERIOD:-30s}
+    deploy:
+      mode: ${ONEUPTIME_VALKEY_DEPLOY_MODE:-replicated}
+      replicas: ${ONEUPTIME_VALKEY_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${ONEUPTIME_VALKEY_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${ONEUPTIME_VALKEY_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${ONEUPTIME_VALKEY_RESTART_POLICY_CONDITION:-any}
+        delay: ${ONEUPTIME_VALKEY_RESTART_POLICY_DELAY:-5s}
+        window: ${ONEUPTIME_VALKEY_RESTART_POLICY_WINDOW:-120s}

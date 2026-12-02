@@ -1,0 +1,95 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-oneuptime-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+services:
+  oneuptime-ingress:
+    image: ${ONEUPTIME_INGRESS_IMAGE:-docker.io/oneuptime/nginx:18.1.0}
+    restart: ${ONEUPTIME_INGRESS_RESTART:-any}
+    privileged: ${ONEUPTIME_INGRESS_PRIVILEGED:-false}
+    env_file:
+      - ${ONEUPTIME_INGRESS_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - PORT=${ONEUPTIME_INGRESS_STATUS_PORT:-7851}
+      - DISABLE_TELEMETRY=true
+      - NGINX_LISTEN_ADDRESS=
+      - NGINX_LISTEN_OPTIONS=
+      - DATABASE_MAX_OPEN_CONNECTIONS=${ONEUPTIME_INGRESS_DATABASE_MAX_OPEN_CONNECTIONS:-5}
+      - RUN_DATABASE_MIGRATIONS_ON_BOOT=false
+      - HOST=${ONEUPTIME_DOMAIN:-oneuptime.example.com}
+      - HTTP_PROTOCOL=${ONEUPTIME_HTTP_PROTOCOL:-http}
+      - PROVISION_SSL=false
+      - NODE_ENV=${ONEUPTIME_ENVIRONMENT:-production}
+      - LOG_LEVEL=${ONEUPTIME_LOG_LEVEL:-ERROR}
+      - BILLING_ENABLED=false
+      - SERVER_APP_HOSTNAME=${ONEUPTIME_APP_HOST:-oneuptime}
+      - SERVER_HOME_HOSTNAME=${ONEUPTIME_HOME_HOST:-home}
+      - APP_PORT=${ONEUPTIME_APP_PORT:-3002}
+      - HOME_PORT=${ONEUPTIME_HOME_PORT:-1444}
+      - ONEUPTIME_SECRET=${ONEUPTIME_SECRET:-}
+      - ENCRYPTION_SECRET=${ONEUPTIME_ENCRYPTION_SECRET:-}
+      - DATABASE_HOST=${ONEUPTIME_DB_HOST:-oneuptime-db}
+      - DATABASE_PORT=${ONEUPTIME_DB_PORT:-5432}
+      - DATABASE_USERNAME=${ONEUPTIME_DB_USER:-postgres}
+      - DATABASE_PASSWORD=${ONEUPTIME_DB_PASSWORD:-}
+      - DATABASE_NAME=${ONEUPTIME_DB_NAME:-oneuptimedb}
+      - VALKEY_HOST=${ONEUPTIME_VALKEY_HOST:-oneuptime-valkey}
+      - VALKEY_PORT=${ONEUPTIME_VALKEY_PORT:-6379}
+      - VALKEY_USERNAME=${ONEUPTIME_VALKEY_USERNAME:-default}
+      - VALKEY_PASSWORD=${ONEUPTIME_VALKEY_PASSWORD:-}
+      - VALKEY_DB=${ONEUPTIME_VALKEY_DB:-0}
+    networks:
+      default:
+        aliases:
+          - ingress
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS \"http://127.0.0.1:$${PORT:-7851}/status/ready\" >/dev/null"]
+      interval: ${ONEUPTIME_INGRESS_HEALTHCHECK_INTERVAL:-15s}
+      timeout: ${ONEUPTIME_INGRESS_HEALTHCHECK_TIMEOUT:-5s}
+      retries: ${ONEUPTIME_INGRESS_HEALTHCHECK_RETRIES:-5}
+      start_period: ${ONEUPTIME_INGRESS_HEALTHCHECK_START_PERIOD:-60s}
+    deploy:
+      mode: ${ONEUPTIME_INGRESS_DEPLOY_MODE:-replicated}
+      replicas: ${ONEUPTIME_INGRESS_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${ONEUPTIME_INGRESS_MEMORY_LIMIT:-512M}
+      placement:
+        constraints:
+          - ${ONEUPTIME_INGRESS_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${ONEUPTIME_INGRESS_RESTART_POLICY_CONDITION:-any}
+        delay: ${ONEUPTIME_INGRESS_RESTART_POLICY_DELAY:-5s}
+        window: ${ONEUPTIME_INGRESS_RESTART_POLICY_WINDOW:-120s}
+      labels:
+        - "traefik.enable=${ONEUPTIME_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
+        - "traefik.http.services.${APP_NAME:-oneuptime}.loadbalancer.server.port=${ONEUPTIME_INGRESS_PORT:-7849}"
+        - "traefik.http.routers.${APP_NAME:-oneuptime}.entrypoints=${ONEUPTIME_ENTRYPOINTS:-web}"
+        - "traefik.http.routers.${APP_NAME:-oneuptime}.rule=Host(`${ONEUPTIME_DOMAIN:-oneuptime.example.com}`) && PathPrefix(`${ONEUPTIME_BASE_PATH:-/}`)"
+        - "traefik.http.routers.${APP_NAME:-oneuptime}.service=${APP_NAME:-oneuptime}"
+        - "traefik.http.routers.${APP_NAME:-oneuptime}.middlewares=${ONEUPTIME_MIDDLEWARES:-}"
+        - "traefik.http.routers.${APP_NAME:-oneuptime}.tls=${ONEUPTIME_TLS_ENABLED:-false}"
+        - "traefik.http.routers.${APP_NAME:-oneuptime}.tls.certresolver=${ONEUPTIME_TLS_CERTRESOLVER:-letsencrypt}"
+        - "homepage.group=${ONEUPTIME_HOMEPAGE_GROUP:-Monitoring}"
+        - "homepage.name=${ONEUPTIME_HOMEPAGE_NAME:-OneUptime}"
+        - "homepage.icon=${ONEUPTIME_HOMEPAGE_ICON:-oneuptime.png}"
+        - "homepage.href=${ONEUPTIME_HOMEPAGE_URL:-}"
+        - "homepage.description=${ONEUPTIME_HOMEPAGE_DESCRIPTION:-Observability, status page and incident management}"
+        - "homepage.siteMonitor=${ONEUPTIME_HOMEPAGE_SITEMONITOR:-http://oneuptime-ingress:7849}"
+    labels:
+      - "traefik.enable=${ONEUPTIME_TRAEFIK_LABELS_DOCKER_ENABLE:-true}"
+      - "traefik.http.services.${APP_NAME:-oneuptime}.loadbalancer.server.port=${ONEUPTIME_INGRESS_PORT:-7849}"
+      - "traefik.http.routers.${APP_NAME:-oneuptime}.entrypoints=${ONEUPTIME_ENTRYPOINTS:-web}"
+      - "traefik.http.routers.${APP_NAME:-oneuptime}.rule=Host(`${ONEUPTIME_DOMAIN:-oneuptime.example.com}`) && PathPrefix(`${ONEUPTIME_BASE_PATH:-/}`)"
+      - "traefik.http.routers.${APP_NAME:-oneuptime}.service=${APP_NAME:-oneuptime}"
+      - "traefik.http.routers.${APP_NAME:-oneuptime}.middlewares=${ONEUPTIME_MIDDLEWARES:-}"
+      - "traefik.http.routers.${APP_NAME:-oneuptime}.tls=${ONEUPTIME_TLS_ENABLED:-false}"
+      - "traefik.http.routers.${APP_NAME:-oneuptime}.tls.certresolver=${ONEUPTIME_TLS_CERTRESOLVER:-letsencrypt}"
+      - "homepage.group=${ONEUPTIME_HOMEPAGE_GROUP:-Monitoring}"
+      - "homepage.name=${ONEUPTIME_HOMEPAGE_NAME:-OneUptime}"
+      - "homepage.icon=${ONEUPTIME_HOMEPAGE_ICON:-oneuptime.png}"
+      - "homepage.href=${ONEUPTIME_HOMEPAGE_URL:-}"
+      - "homepage.description=${ONEUPTIME_HOMEPAGE_DESCRIPTION:-Observability, status page and incident management}"
+      - "homepage.siteMonitor=${ONEUPTIME_HOMEPAGE_SITEMONITOR:-http://oneuptime-ingress:7849}"

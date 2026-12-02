@@ -1,0 +1,46 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-oneuptime-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+services:
+  oneuptime-probe:
+    image: ${ONEUPTIME_PROBE_IMAGE:-docker.io/oneuptime/probe:18.1.0}
+    restart: ${ONEUPTIME_PROBE_RESTART:-any}
+    privileged: ${ONEUPTIME_PROBE_PRIVILEGED:-false}
+    env_file:
+      - ${ONEUPTIME_PROBE_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - PORT=${ONEUPTIME_PROBE_PORT:-3874}
+      - DISABLE_TELEMETRY=true
+      - NODE_ENV=${ONEUPTIME_ENVIRONMENT:-production}
+      - LOG_LEVEL=${ONEUPTIME_LOG_LEVEL:-ERROR}
+      - BILLING_ENABLED=false
+      - ONEUPTIME_URL=${ONEUPTIME_PROBE_URL:-http://ingress:7849}
+      - REGISTER_PROBE_KEY=${ONEUPTIME_REGISTER_PROBE_KEY:-}
+      - PROBE_KEY=${ONEUPTIME_PROBE_KEY:-}
+      - PROBE_NAME=${ONEUPTIME_PROBE_NAME:-Probe-1}
+      - PROBE_DESCRIPTION=${ONEUPTIME_PROBE_DESCRIPTION:-Default probe for monitors}
+      - PROBE_MONITORING_WORKERS=${ONEUPTIME_PROBE_MONITORING_WORKERS:-5}
+      - PROBE_MONITOR_FETCH_LIMIT=${ONEUPTIME_PROBE_MONITOR_FETCH_LIMIT:-10}
+      - PROBE_ALLOW_PRIVATE_NETWORK_MONITORS=${ONEUPTIME_PROBE_ALLOW_PRIVATE_NETWORK_MONITORS:-false}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS \"http://127.0.0.1:$${PORT:-3874}/status/ready\" >/dev/null"]
+      interval: ${ONEUPTIME_PROBE_HEALTHCHECK_INTERVAL:-15s}
+      timeout: ${ONEUPTIME_PROBE_HEALTHCHECK_TIMEOUT:-5s}
+      retries: ${ONEUPTIME_PROBE_HEALTHCHECK_RETRIES:-5}
+      start_period: ${ONEUPTIME_PROBE_HEALTHCHECK_START_PERIOD:-60s}
+    deploy:
+      mode: ${ONEUPTIME_PROBE_DEPLOY_MODE:-replicated}
+      replicas: ${ONEUPTIME_PROBE_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${ONEUPTIME_PROBE_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${ONEUPTIME_PROBE_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${ONEUPTIME_PROBE_RESTART_POLICY_CONDITION:-any}
+        delay: ${ONEUPTIME_PROBE_RESTART_POLICY_DELAY:-5s}
+        window: ${ONEUPTIME_PROBE_RESTART_POLICY_WINDOW:-120s}
