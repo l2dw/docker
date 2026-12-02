@@ -14,7 +14,7 @@ volumes:
 services:
   immich-server:
     image: ${IMMICH_SERVER_IMAGE:-ghcr.io/immich-app/immich-server:v3.1.0}
-    restart: ${IMMICH_RESTART:-unless-stopped}
+    restart: ${IMMICH_RESTART:-any}
     privileged: ${IMMICH_PRIVILEGED:-false}
     env_file:
       - ${IMMICH_SERVER_ENV_FILE:-.env.example}
@@ -83,7 +83,7 @@ services:
 
   immich-machine-learning:
     image: ${IMMICH_ML_IMAGE:-ghcr.io/immich-app/immich-machine-learning:v3.1.0}
-    restart: ${IMMICH_RESTART:-unless-stopped}
+    restart: ${IMMICH_RESTART:-any}
     privileged: ${IMMICH_PRIVILEGED:-false}
     env_file:
       - ${IMMICH_ML_ENV_FILE:-.env.example}
