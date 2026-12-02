@@ -22,7 +22,7 @@ configs:
 services:
   registry:
     image: ${REGISTRY_IMAGE:-docker.io/library/registry:2}
-    restart: ${REGISTRY_RESTART:-unless-stopped}
+    restart: ${REGISTRY_RESTART:-any}
     privileged: ${REGISTRY_PRIVILEGED:-false}
     entrypoint: ["/bin/sh", "/registry-entrypoint.sh"]
     env_file:
