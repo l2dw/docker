@@ -17,7 +17,7 @@ volumes:
 services:
   arcane:
     image: ${ARCANE_IMAGE:-ghcr.io/getarcaneapp/manager:latest}
-    restart: ${ARCANE_RESTART:-unless-stopped}
+    restart: ${ARCANE_RESTART:-any}
     privileged: ${ARCANE_PRIVILEGED:-false}
     environment:
       - TZ=${TZ:-America/Toronto}

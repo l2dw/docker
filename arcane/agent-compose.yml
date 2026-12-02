@@ -10,7 +10,7 @@ volumes:
 services:
   arcane-edge-agent:
     image: ${ARCANE_AGENT_IMAGE:-ghcr.io/getarcaneapp/agent:latest}
-    restart: ${ARCANE_AGENT_RESTART:-unless-stopped}
+    restart: ${ARCANE_AGENT_RESTART:-any}
     privileged: ${ARCANE_AGENT_PRIVILEGED:-false}
     env_file:
       - ${ARCANE_AGENT_ENV_FILE:-.env.example}
