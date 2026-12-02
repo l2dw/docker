@@ -52,9 +52,10 @@ services:
       - data:${REDPANDA_DATA_VOLUME_DIR:-/var/lib/redpanda/data}:z
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://127.0.0.1:9644/v1/status/ready || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
+      interval: ${REDPANDA_HEALTHCHECK_INTERVAL:-10s}
+      timeout: ${REDPANDA_HEALTHCHECK_TIMEOUT:-5s}
+      retries: ${REDPANDA_HEALTHCHECK_RETRIES:-10}
+      start_period: ${REDPANDA_HEALTHCHECK_START_PERIOD:-120s}
     networks:
       - default
     deploy:
@@ -70,3 +71,4 @@ services:
         condition: ${REDPANDA_RESTART_POLICY_CONDITION:-any}
         delay: ${REDPANDA_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${REDPANDA_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${REDPANDA_RESTART_POLICY_WINDOW:-300s}
