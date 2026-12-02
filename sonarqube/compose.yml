@@ -71,6 +71,7 @@ services:
         condition: ${SONARQUBE_RESTART_POLICY_CONDITION:-any}
         delay: ${SONARQUBE_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${SONARQUBE_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${SONARQUBE_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "homepage.group=${SONARQUBE_HOMEPAGE_GROUP:-Quality}"
         - "homepage.name=${SONARQUBE_HOMEPAGE_NAME:-SonarQube}"
@@ -112,3 +113,4 @@ services:
         condition: ${SONARQUBE_DB_RESTART_POLICY_CONDITION:-any}
         delay: ${SONARQUBE_DB_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${SONARQUBE_DB_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${SONARQUBE_DB_RESTART_POLICY_WINDOW:-300s}

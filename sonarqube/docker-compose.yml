@@ -71,6 +71,7 @@ services:
         condition: ${SONARQUBE_RESTART_POLICY_CONDITION:-any}
         delay: ${SONARQUBE_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${SONARQUBE_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${SONARQUBE_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${SONARQUBE_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-sonarqube}.loadbalancer.server.port=${SONARQUBE_PORT:-9000}"
@@ -128,3 +129,4 @@ services:
         condition: ${SONARQUBE_DB_RESTART_POLICY_CONDITION:-any}
         delay: ${SONARQUBE_DB_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${SONARQUBE_DB_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${SONARQUBE_DB_RESTART_POLICY_WINDOW:-300s}

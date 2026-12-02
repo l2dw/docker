@@ -43,6 +43,8 @@ docker compose -f sonarqube/sonarqube-compose.yml --env-file sonarqube/.env up -
 
 Both per-role files share the same default network, so start `db` first (SonarQube exits if the database is unreachable at boot; the restart policy retries).
 
+Restart policy: `SONARQUBE_RESTART_POLICY_WINDOW` (default `300s`; `SONARQUBE_DB_RESTART_POLICY_WINDOW` for the database) sets how long Swarm waits before deciding a restart succeeded.
+
 ## Base path
 
 Supported via **`SONAR_WEB_CONTEXT`**, wired to `SONARQUBE_BASE_PATH` (same value drives Traefik `PathPrefix`).
