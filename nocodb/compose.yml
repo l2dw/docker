@@ -11,7 +11,7 @@ volumes:
 services:
   nocodb:
     image: ${NOCODB_IMAGE:-docker.io/nocodb/nocodb:2026.08.1}
-    restart: ${NOCODB_RESTART:-unless-stopped}
+    restart: ${NOCODB_RESTART:-any}
     privileged: ${NOCODB_PRIVILEGED:-false}
     env_file:
       - ${NOCODB_ENV_FILE:-.env.example}
