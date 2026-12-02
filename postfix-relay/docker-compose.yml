@@ -34,6 +34,7 @@ services:
         condition: ${POSTFIX_RELAY_RESTART_POLICY_CONDITION:-any}
         delay: ${POSTFIX_RELAY_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${POSTFIX_RELAY_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${POSTFIX_RELAY_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${POSTFIX_RELAY_HOMEPAGE_GROUP:-Infrastructure}"
         - "homepage.name=${POSTFIX_RELAY_HOMEPAGE_NAME:-Postfix Relay}"
