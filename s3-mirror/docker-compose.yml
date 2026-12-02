@@ -71,10 +71,10 @@ services:
       - dst:${S3_MIRROR_DST_VOLUME_DIR:-/dst}:z
     healthcheck:
       test: ["CMD", "/bin/sh", "/entrypoint.sh", "health"]
-      interval: 60s
-      timeout: 10s
-      retries: 3
-      start_period: 180s
+      interval: ${S3_MIRROR_HEALTHCHECK_INTERVAL:-60s}
+      timeout: ${S3_MIRROR_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${S3_MIRROR_HEALTHCHECK_RETRIES:-3}
+      start_period: ${S3_MIRROR_HEALTHCHECK_START_PERIOD:-180s}
     deploy:
       # global rejects `replicas` (Swarm). replicated defaults to 1; scale via
       # `docker service scale` if needed (S3_MIRROR_DEPLOY_REPLICAS kept for docs/compat).
@@ -90,6 +90,7 @@ services:
         delay: ${S3_MIRROR_RESTART_POLICY_DELAY:-5s}
         # 0 = unlimited. In plain `docker compose` mode a value > 0 needs CONDITION=on-failure.
         max_attempts: ${S3_MIRROR_RESTART_POLICY_MAX_ATTEMPTS:-0}
+        window: ${S3_MIRROR_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${S3_MIRROR_HOMEPAGE_GROUP:-Infra}"
         - "homepage.name=${S3_MIRROR_HOMEPAGE_NAME:-s3-mirror}"
