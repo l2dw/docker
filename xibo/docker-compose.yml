@@ -38,6 +38,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${XIBO_XMR_RESTART_POLICY_WINDOW:-300s}
       update_config:
         order: stop-first
         failure_action: rollback
@@ -62,6 +63,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${XIBO_QUICKCHART_RESTART_POLICY_WINDOW:-300s}
       update_config:
         order: stop-first
         failure_action: rollback
@@ -114,6 +116,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${XIBO_RESTART_POLICY_WINDOW:-300s}
       update_config:
         order: stop-first
         failure_action: rollback
