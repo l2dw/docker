@@ -44,6 +44,7 @@ services:
         condition: ${PORTAINER_RESTART_POLICY_CONDITION:-any}
         delay: ${PORTAINER_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${PORTAINER_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${PORTAINER_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "traefik.enable=${PORTAINER_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.middlewares.${APP_NAME:-portainer}-strip.stripprefix.prefixes=${PORTAINER_BASE_PATH:-/}"
