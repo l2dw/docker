@@ -40,6 +40,7 @@ services:
         condition: ${SMTP_RELAY_RESTART_POLICY_CONDITION:-any}
         delay: ${SMTP_RELAY_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${SMTP_RELAY_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${SMTP_RELAY_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${SMTP_RELAY_HOMEPAGE_GROUP:-Infrastructure}"
         - "homepage.name=${SMTP_RELAY_HOMEPAGE_NAME:-SMTP Relay}"
