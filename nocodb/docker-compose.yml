@@ -27,10 +27,10 @@ services:
       test:
         - CMD-SHELL
         - wget -qO- http://127.0.0.1:8080/api/v1/health >/dev/null || curl -fsS http://127.0.0.1:8080/api/v1/health >/dev/null || exit 1
-      interval: 30s
-      timeout: 10s
-      retries: 10
-      start_period: 60s
+      interval: ${NOCODB_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${NOCODB_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${NOCODB_HEALTHCHECK_RETRIES:-10}
+      start_period: ${NOCODB_HEALTHCHECK_START_PERIOD:-60s}
     deploy:
       mode: ${NOCODB_DEPLOY_MODE:-replicated}
       replicas: ${NOCODB_DEPLOY_REPLICAS:-1}
@@ -40,6 +40,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${NOCODB_RESTART_POLICY_WINDOW:-120s}
       update_config:
         order: stop-first
         failure_action: rollback
