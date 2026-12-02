@@ -44,6 +44,7 @@ services:
         condition: ${RENOVATE_RESTART_POLICY_CONDITION:-none}
         delay: ${RENOVATE_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${RENOVATE_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${RENOVATE_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${RENOVATE_HOMEPAGE_GROUP:-DevOps}"
         - "homepage.name=${RENOVATE_HOMEPAGE_NAME:-Renovate}"

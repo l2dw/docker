@@ -16,6 +16,8 @@ make renovate-debug | renovate-debug-logs | renovate-pull-images
 
 `RENOVATE_TOKEN` is **never generated** and never printed: set it yourself in `renovate/.env` (gitignored). For Swarm, Make exports the root `.env`, so also put it there (`docker stack deploy` does not read `renovate/.env`).
 
+Swarm `restart_policy.window` is set with `RENOVATE_RESTART_POLICY_WINDOW` (default `120s`).
+
 ## Scheduling
 
 The service is one-shot: Swarm `restart_policy.condition=none` (Compose `restart: no`). Swarm has no native cron, so re-run the job with a host cron / Jenkins / CI schedule:
