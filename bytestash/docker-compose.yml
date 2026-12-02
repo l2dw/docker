@@ -51,6 +51,7 @@ services:
         condition: ${BYTESTASH_RESTART_POLICY_CONDITION:-any}
         delay: ${BYTESTASH_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${BYTESTASH_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${BYTESTASH_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "traefik.enable=${BYTESTASH_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-bytestash}.loadbalancer.server.port=${BYTESTASH_PORT:-5000}"

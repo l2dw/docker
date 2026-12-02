@@ -51,6 +51,7 @@ services:
         condition: ${BYTESTASH_RESTART_POLICY_CONDITION:-any}
         delay: ${BYTESTASH_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${BYTESTASH_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${BYTESTASH_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${BYTESTASH_HOMEPAGE_GROUP:-Productivity}"
         - "homepage.name=${BYTESTASH_HOMEPAGE_NAME:-ByteStash}"
