@@ -29,6 +29,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${MEMCACHED_RESTART_POLICY_WINDOW:-120s}
       update_config:
         order: stop-first
         failure_action: rollback
