@@ -59,6 +59,7 @@ services:
         condition: ${ADGUARD_RESTART_POLICY_CONDITION:-any}
         delay: ${ADGUARD_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${ADGUARD_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${ADGUARD_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${ADGUARD_HOMEPAGE_GROUP:-Infra}"
         - "homepage.name=${ADGUARD_HOMEPAGE_NAME:-AdGuard Home}"
