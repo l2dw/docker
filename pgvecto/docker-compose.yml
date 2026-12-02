@@ -11,7 +11,7 @@ volumes:
 services:
   pgvecto:
     image: ${PGVECTO_IMAGE:-docker.io/tensorchord/pgvecto-rs:pg14-v0.2.0}
-    restart: ${PGVECTO_RESTART:-unless-stopped}
+    restart: ${PGVECTO_RESTART:-any}
     privileged: ${PGVECTO_PRIVILEGED:-false}
     env_file:
       - ${PGVECTO_ENV_FILE:-.env.example}
