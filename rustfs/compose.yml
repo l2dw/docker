@@ -53,6 +53,7 @@ services:
       restart_policy:
         condition: ${RUSTFS_RESTART_POLICY_CONDITION:-any}
         delay: 5s
+        window: ${RUSTFS_RESTART_POLICY_WINDOW:-120s}
       resources:
         limits:
           memory: ${RUSTFS_MEMORY_LIMIT:-1G}
