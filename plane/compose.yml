@@ -6,7 +6,7 @@ networks:
 services:
   web:
     image: ${PLANE_WEB_IMAGE:-docker.io/makeplane/plane-frontend:stable}
-    restart: ${PLANE_RESTART:-unless-stopped}
+    restart: ${PLANE_RESTART:-any}
     privileged: ${PLANE_PRIVILEGED:-false}
     env_file:
       - ${PLANE_WEB_ENV_FILE:-.env.example}
@@ -26,12 +26,11 @@ services:
       restart_policy:
         condition: ${PLANE_WEB_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_WEB_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${PLANE_WEB_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${PLANE_WEB_RESTART_POLICY_WINDOW:-300s}
 
   space:
     image: ${PLANE_SPACE_IMAGE:-docker.io/makeplane/plane-space:stable}
-    restart: ${PLANE_RESTART:-unless-stopped}
+    restart: ${PLANE_RESTART:-any}
     privileged: ${PLANE_PRIVILEGED:-false}
     env_file:
       - ${PLANE_SPACE_ENV_FILE:-.env.example}
@@ -51,12 +50,11 @@ services:
       restart_policy:
         condition: ${PLANE_SPACE_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_SPACE_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${PLANE_SPACE_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${PLANE_SPACE_RESTART_POLICY_WINDOW:-300s}
 
   admin:
     image: ${PLANE_ADMIN_IMAGE:-docker.io/makeplane/plane-admin:stable}
-    restart: ${PLANE_RESTART:-unless-stopped}
+    restart: ${PLANE_RESTART:-any}
     privileged: ${PLANE_PRIVILEGED:-false}
     env_file:
       - ${PLANE_ADMIN_ENV_FILE:-.env.example}
@@ -76,12 +74,11 @@ services:
       restart_policy:
         condition: ${PLANE_ADMIN_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_ADMIN_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${PLANE_ADMIN_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${PLANE_ADMIN_RESTART_POLICY_WINDOW:-300s}
 
   live:
     image: ${PLANE_LIVE_IMAGE:-docker.io/makeplane/plane-live:stable}
-    restart: ${PLANE_RESTART:-unless-stopped}
+    restart: ${PLANE_RESTART:-any}
     privileged: ${PLANE_PRIVILEGED:-false}
     env_file:
       - ${PLANE_LIVE_ENV_FILE:-.env.example}
@@ -106,13 +103,12 @@ services:
       restart_policy:
         condition: ${PLANE_LIVE_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_LIVE_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${PLANE_LIVE_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${PLANE_LIVE_RESTART_POLICY_WINDOW:-300s}
 
   api:
     image: ${PLANE_API_IMAGE:-docker.io/makeplane/plane-backend:stable}
     command: ./bin/docker-entrypoint-api.sh
-    restart: ${PLANE_RESTART:-unless-stopped}
+    restart: ${PLANE_RESTART:-any}
     privileged: ${PLANE_PRIVILEGED:-false}
     env_file:
       - ${PLANE_API_ENV_FILE:-.env.example}
@@ -162,13 +158,12 @@ services:
       restart_policy:
         condition: ${PLANE_API_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_API_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${PLANE_API_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${PLANE_API_RESTART_POLICY_WINDOW:-300s}
 
   worker:
     image: ${PLANE_WORKER_IMAGE:-docker.io/makeplane/plane-backend:stable}
     command: ./bin/docker-entrypoint-worker.sh
-    restart: ${PLANE_RESTART:-unless-stopped}
+    restart: ${PLANE_RESTART:-any}
     privileged: ${PLANE_PRIVILEGED:-false}
     env_file:
       - ${PLANE_WORKER_ENV_FILE:-.env.example}
@@ -218,13 +213,12 @@ services:
       restart_policy:
         condition: ${PLANE_WORKER_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_WORKER_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${PLANE_WORKER_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${PLANE_WORKER_RESTART_POLICY_WINDOW:-300s}
 
   beat-worker:
     image: ${PLANE_BEAT_WORKER_IMAGE:-docker.io/makeplane/plane-backend:stable}
     command: ./bin/docker-entrypoint-beat.sh
-    restart: ${PLANE_RESTART:-unless-stopped}
+    restart: ${PLANE_RESTART:-any}
     privileged: ${PLANE_PRIVILEGED:-false}
     env_file:
       - ${PLANE_BEAT_WORKER_ENV_FILE:-.env.example}
@@ -274,13 +268,12 @@ services:
       restart_policy:
         condition: ${PLANE_BEAT_WORKER_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_BEAT_WORKER_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${PLANE_BEAT_WORKER_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${PLANE_BEAT_WORKER_RESTART_POLICY_WINDOW:-300s}
 
   migrator:
     image: ${PLANE_MIGRATOR_IMAGE:-docker.io/makeplane/plane-backend:stable}
     command: ./bin/docker-entrypoint-migrator.sh
-    restart: ${PLANE_RESTART:-unless-stopped}
+    restart: ${PLANE_RESTART:-any}
     privileged: ${PLANE_PRIVILEGED:-false}
     env_file:
       - ${PLANE_MIGRATOR_ENV_FILE:-.env.example}

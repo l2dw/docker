@@ -7,7 +7,7 @@ services:
   migrator:
     image: ${PLANE_MIGRATOR_IMAGE:-docker.io/makeplane/plane-backend:stable}
     command: ./bin/docker-entrypoint-migrator.sh
-    restart: ${PLANE_RESTART:-unless-stopped}
+    restart: ${PLANE_RESTART:-any}
     privileged: ${PLANE_PRIVILEGED:-false}
     env_file:
       - ${PLANE_MIGRATOR_ENV_FILE:-.env.example}

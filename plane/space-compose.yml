@@ -6,7 +6,7 @@ networks:
 services:
   space:
     image: ${PLANE_SPACE_IMAGE:-docker.io/makeplane/plane-space:stable}
-    restart: ${PLANE_RESTART:-unless-stopped}
+    restart: ${PLANE_RESTART:-any}
     privileged: ${PLANE_PRIVILEGED:-false}
     env_file:
       - ${PLANE_SPACE_ENV_FILE:-.env.example}
@@ -26,7 +26,6 @@ services:
       restart_policy:
         condition: ${PLANE_SPACE_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_SPACE_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${PLANE_SPACE_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${PLANE_SPACE_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${PLANE_TRAEFIK_LABELS_SWARM_ENABLE:-true}"

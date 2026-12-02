@@ -7,7 +7,7 @@ services:
   beat-worker:
     image: ${PLANE_BEAT_WORKER_IMAGE:-docker.io/makeplane/plane-backend:stable}
     command: ./bin/docker-entrypoint-beat.sh
-    restart: ${PLANE_RESTART:-unless-stopped}
+    restart: ${PLANE_RESTART:-any}
     privileged: ${PLANE_PRIVILEGED:-false}
     env_file:
       - ${PLANE_BEAT_WORKER_ENV_FILE:-.env.example}
@@ -57,5 +57,4 @@ services:
       restart_policy:
         condition: ${PLANE_BEAT_WORKER_RESTART_POLICY_CONDITION:-any}
         delay: ${PLANE_BEAT_WORKER_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${PLANE_BEAT_WORKER_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${PLANE_BEAT_WORKER_RESTART_POLICY_WINDOW:-300s}
