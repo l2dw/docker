@@ -91,6 +91,7 @@ services:
         condition: ${KEYCLOAK_RESTART_POLICY_CONDITION:-any}
         delay: ${KEYCLOAK_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${KEYCLOAK_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${KEYCLOAK_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "homepage.group=${KEYCLOAK_HOMEPAGE_GROUP:-Identity}"
         - "homepage.name=${KEYCLOAK_HOMEPAGE_NAME:-Keycloak}"
