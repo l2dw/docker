@@ -17,7 +17,7 @@ volumes:
 services:
   webui:
     image: ${HERMES_WEBUI_IMAGE:-ghcr.io/nesquena/hermes-webui:latest}
-    restart: ${HERMES_WEBUI_RESTART:-unless-stopped}
+    restart: ${HERMES_WEBUI_RESTART:-any}
     privileged: ${HERMES_WEBUI_PRIVILEGED:-false}
     env_file:
       - ${HERMES_ENV_FILE:-.env.example}

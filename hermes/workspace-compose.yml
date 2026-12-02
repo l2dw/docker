@@ -14,7 +14,7 @@ volumes:
 services:
   workspace:
     image: ${HERMES_WORKSPACE_IMAGE:-ghcr.io/outsourc-e/hermes-workspace:latest}
-    restart: ${HERMES_WORKSPACE_RESTART:-unless-stopped}
+    restart: ${HERMES_WORKSPACE_RESTART:-any}
     privileged: ${HERMES_WORKSPACE_PRIVILEGED:-false}
     user: "${HERMES_UID:-1000}:${HERMES_GID:-1000}"
     env_file:

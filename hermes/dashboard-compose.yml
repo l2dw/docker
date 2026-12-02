@@ -11,7 +11,7 @@ volumes:
 services:
   dashboard:
     image: ${HERMES_DASHBOARD_IMAGE:-nousresearch/hermes-agent:latest}
-    restart: ${HERMES_DASHBOARD_RESTART:-unless-stopped}
+    restart: ${HERMES_DASHBOARD_RESTART:-any}
     privileged: ${HERMES_DASHBOARD_PRIVILEGED:-false}
     command: dashboard --host 0.0.0.0 --no-open
     env_file:

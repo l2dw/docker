@@ -17,7 +17,7 @@ volumes:
 services:
   agent:
     image: ${HERMES_AGENT_IMAGE:-nousresearch/hermes-agent:latest}
-    restart: ${HERMES_AGENT_RESTART:-unless-stopped}
+    restart: ${HERMES_AGENT_RESTART:-any}
     privileged: ${HERMES_AGENT_PRIVILEGED:-false}
     command: gateway run
     env_file:
@@ -49,7 +49,7 @@ services:
 
   dashboard:
     image: ${HERMES_DASHBOARD_IMAGE:-nousresearch/hermes-agent:latest}
-    restart: ${HERMES_DASHBOARD_RESTART:-unless-stopped}
+    restart: ${HERMES_DASHBOARD_RESTART:-any}
     privileged: ${HERMES_DASHBOARD_PRIVILEGED:-false}
     command: dashboard --host 0.0.0.0 --no-open
     env_file:
@@ -116,7 +116,7 @@ services:
 
   webui:
     image: ${HERMES_WEBUI_IMAGE:-ghcr.io/nesquena/hermes-webui:latest}
-    restart: ${HERMES_WEBUI_RESTART:-unless-stopped}
+    restart: ${HERMES_WEBUI_RESTART:-any}
     privileged: ${HERMES_WEBUI_PRIVILEGED:-false}
     env_file:
       - ${HERMES_ENV_FILE:-.env.example}
@@ -184,7 +184,7 @@ services:
 
   workspace:
     image: ${HERMES_WORKSPACE_IMAGE:-ghcr.io/outsourc-e/hermes-workspace:latest}
-    restart: ${HERMES_WORKSPACE_RESTART:-unless-stopped}
+    restart: ${HERMES_WORKSPACE_RESTART:-any}
     privileged: ${HERMES_WORKSPACE_PRIVILEGED:-false}
     user: "${HERMES_UID:-1000}:${HERMES_GID:-1000}"
     env_file:
