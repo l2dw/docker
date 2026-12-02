@@ -1,0 +1,70 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-renewlet-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  data:
+    name: ${RENEWLET_DATA_VOLUME_NAME:-renewlet_data}
+    external: ${RENEWLET_DATA_VOLUME_EXTERNAL:-false}
+    driver: ${RENEWLET_DATA_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${RENEWLET_DATA_VOLUME_TYPE:-}
+      o: ${RENEWLET_DATA_VOLUME_OPTS:-}
+      device: ${RENEWLET_DATA_VOLUME_PATH:-}
+
+services:
+  renewlet:
+    image: ${RENEWLET_IMAGE:-zhiyingzzhou/renewlet:latest}
+    restart: ${RENEWLET_RESTART:-any}
+    privileged: ${RENEWLET_PRIVILEGED:-false}
+    env_file:
+      - ${RENEWLET_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - APP_URL=${RENEWLET_APP_URL:-http://localhost:3000}
+      - PB_ENCRYPTION_KEY=${PB_ENCRYPTION_KEY:-}
+      - CRON_SECRET=${CRON_SECRET:-}
+    volumes:
+      - data:${RENEWLET_DATA_VOLUME_DIR:-/pb_data}:z
+    deploy:
+      mode: ${RENEWLET_DEPLOY_MODE:-replicated}
+      replicas: ${RENEWLET_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${RENEWLET_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${RENEWLET_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${RENEWLET_RESTART_POLICY_CONDITION:-any}
+        delay: ${RENEWLET_RESTART_POLICY_DELAY:-5s}
+        window: ${RENEWLET_RESTART_POLICY_WINDOW:-120s}
+      labels:
+        - "traefik.enable=${RENEWLET_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
+        - "traefik.http.routers.${APP_NAME:-renewlet}.entrypoints=${RENEWLET_TRAEFIK_ENTRYPOINTS:-websecure}"
+        - "traefik.http.routers.${APP_NAME:-renewlet}.rule=Host(`${RENEWLET_DOMAIN:-renewlet.example.com}`)"
+        - "traefik.http.routers.${APP_NAME:-renewlet}.tls=${RENEWLET_TRAEFIK_TLS_ENABLE:-true}"
+        - "traefik.http.routers.${APP_NAME:-renewlet}.tls.certresolver=${RENEWLET_TRAEFIK_TLS_CERTRESOLVER:-letsencrypt}"
+        - "traefik.http.routers.${APP_NAME:-renewlet}.service=${APP_NAME:-renewlet}"
+        - "traefik.http.services.${APP_NAME:-renewlet}.loadbalancer.server.port=${RENEWLET_PORT:-3000}"
+        - "homepage.group=${RENEWLET_HOMEPAGE_GROUP:-Finance}"
+        - "homepage.name=${RENEWLET_HOMEPAGE_NAME:-Renewlet}"
+        - "homepage.icon=${RENEWLET_HOMEPAGE_ICON:-renewlet.png}"
+        - "homepage.href=${RENEWLET_HOMEPAGE_URL:-}"
+        - "homepage.description=${RENEWLET_HOMEPAGE_DESCRIPTION:-Subscription tracker}"
+        - "homepage.siteMonitor=${RENEWLET_HOMEPAGE_SITEMONITOR:-http://renewlet:3000}"
+    labels:
+      - "traefik.enable=${RENEWLET_TRAEFIK_LABELS_DOCKER_ENABLE:-true}"
+      - "traefik.http.routers.${APP_NAME:-renewlet}.entrypoints=${RENEWLET_TRAEFIK_ENTRYPOINTS:-websecure}"
+      - "traefik.http.routers.${APP_NAME:-renewlet}.rule=Host(`${RENEWLET_DOMAIN:-renewlet.example.com}`)"
+      - "traefik.http.routers.${APP_NAME:-renewlet}.tls=${RENEWLET_TRAEFIK_TLS_ENABLE:-true}"
+      - "traefik.http.routers.${APP_NAME:-renewlet}.tls.certresolver=${RENEWLET_TRAEFIK_TLS_CERTRESOLVER:-letsencrypt}"
+      - "traefik.http.routers.${APP_NAME:-renewlet}.service=${APP_NAME:-renewlet}"
+      - "traefik.http.services.${APP_NAME:-renewlet}.loadbalancer.server.port=${RENEWLET_PORT:-3000}"
+      - "homepage.group=${RENEWLET_HOMEPAGE_GROUP:-Finance}"
+      - "homepage.name=${RENEWLET_HOMEPAGE_NAME:-Renewlet}"
+      - "homepage.icon=${RENEWLET_HOMEPAGE_ICON:-renewlet.png}"
+      - "homepage.href=${RENEWLET_HOMEPAGE_URL:-}"
+      - "homepage.description=${RENEWLET_HOMEPAGE_DESCRIPTION:-Subscription tracker}"
+      - "homepage.siteMonitor=${RENEWLET_HOMEPAGE_SITEMONITOR:-http://renewlet:3000}"
