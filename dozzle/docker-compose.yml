@@ -1,0 +1,73 @@
+# dozzle stack - compose.yml (no Traefik) and docker-compose.yml are kept in sync except Traefik labels.
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-dozzle-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+services:
+  dozzle:
+    image: ${DOZZLE_IMAGE:-docker.io/amir20/dozzle:v11.6.0}
+    restart: ${DOZZLE_RESTART:-any}
+    privileged: ${DOZZLE_PRIVILEGED:-false}
+    env_file:
+      - ${DOZZLE_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - DOZZLE_ADDR=:${DOZZLE_PORT:-8080}
+      - DOZZLE_BASE=${DOZZLE_BASE_PATH:-/}
+      - DOZZLE_LEVEL=${DOZZLE_LEVEL:-info}
+      - DOZZLE_NO_ANALYTICS=${DOZZLE_NO_ANALYTICS:-true}
+      - DOZZLE_MODE=${DOZZLE_MODE:-server}
+      - DOZZLE_AUTH_PROVIDER=${DOZZLE_AUTH_PROVIDER:-none}
+    volumes:
+      # Docker socket, READ-ONLY mount. Safer: DOZZLE_REMOTE_HOST -> docker-socket-proxy (see README).
+      - ${DOZZLE_DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock:ro
+    healthcheck:
+      test: ["CMD", "/dozzle", "healthcheck"]
+      interval: ${DOZZLE_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${DOZZLE_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${DOZZLE_HEALTHCHECK_RETRIES:-5}
+      start_period: ${DOZZLE_HEALTHCHECK_START_PERIOD:-30s}
+    deploy:
+      mode: ${DOZZLE_DEPLOY_MODE:-replicated}
+      replicas: ${DOZZLE_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${DOZZLE_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${DOZZLE_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${DOZZLE_RESTART_POLICY_CONDITION:-any}
+        delay: ${DOZZLE_RESTART_POLICY_DELAY:-5s}
+        window: ${DOZZLE_RESTART_POLICY_WINDOW:-120s}
+      labels:
+        - "traefik.enable=${DOZZLE_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
+        - "traefik.http.services.${APP_NAME:-dozzle}.loadbalancer.server.port=${DOZZLE_PORT:-8080}"
+        - "traefik.http.routers.${APP_NAME:-dozzle}.entrypoints=${DOZZLE_ENTRYPOINTS:-web}"
+        - "traefik.http.routers.${APP_NAME:-dozzle}.rule=Host(`${DOZZLE_DOMAIN:-dozzle.example.com}`) && PathPrefix(`${DOZZLE_BASE_PATH:-/}`)"
+        - "traefik.http.routers.${APP_NAME:-dozzle}.service=${APP_NAME:-dozzle}"
+        - "traefik.http.routers.${APP_NAME:-dozzle}.middlewares=${DOZZLE_MIDDLEWARES:-}"
+        - "traefik.http.routers.${APP_NAME:-dozzle}.tls=${DOZZLE_TLS_ENABLED:-false}"
+        - "traefik.http.routers.${APP_NAME:-dozzle}.tls.certresolver=${DOZZLE_TLS_CERTRESOLVER:-letsencrypt}"
+        - "homepage.group=${DOZZLE_HOMEPAGE_GROUP:-Monitoring}"
+        - "homepage.name=${DOZZLE_HOMEPAGE_NAME:-Dozzle}"
+        - "homepage.icon=${DOZZLE_HOMEPAGE_ICON:-dozzle.png}"
+        - "homepage.href=${DOZZLE_HOMEPAGE_URL:-}"
+        - "homepage.description=${DOZZLE_HOMEPAGE_DESCRIPTION:-Real-time Docker log viewer}"
+        - "homepage.siteMonitor=${DOZZLE_HOMEPAGE_SITEMONITOR:-http://dozzle:8080}"
+    labels:
+      - "traefik.enable=${DOZZLE_TRAEFIK_LABELS_DOCKER_ENABLE:-true}"
+      - "traefik.http.services.${APP_NAME:-dozzle}.loadbalancer.server.port=${DOZZLE_PORT:-8080}"
+      - "traefik.http.routers.${APP_NAME:-dozzle}.entrypoints=${DOZZLE_ENTRYPOINTS:-web}"
+      - "traefik.http.routers.${APP_NAME:-dozzle}.rule=Host(`${DOZZLE_DOMAIN:-dozzle.example.com}`) && PathPrefix(`${DOZZLE_BASE_PATH:-/}`)"
+      - "traefik.http.routers.${APP_NAME:-dozzle}.service=${APP_NAME:-dozzle}"
+      - "traefik.http.routers.${APP_NAME:-dozzle}.middlewares=${DOZZLE_MIDDLEWARES:-}"
+      - "traefik.http.routers.${APP_NAME:-dozzle}.tls=${DOZZLE_TLS_ENABLED:-false}"
+      - "traefik.http.routers.${APP_NAME:-dozzle}.tls.certresolver=${DOZZLE_TLS_CERTRESOLVER:-letsencrypt}"
+      - "homepage.group=${DOZZLE_HOMEPAGE_GROUP:-Monitoring}"
+      - "homepage.name=${DOZZLE_HOMEPAGE_NAME:-Dozzle}"
+      - "homepage.icon=${DOZZLE_HOMEPAGE_ICON:-dozzle.png}"
+      - "homepage.href=${DOZZLE_HOMEPAGE_URL:-}"
+      - "homepage.description=${DOZZLE_HOMEPAGE_DESCRIPTION:-Real-time Docker log viewer}"
+      - "homepage.siteMonitor=${DOZZLE_HOMEPAGE_SITEMONITOR:-http://dozzle:8080}"
