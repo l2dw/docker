@@ -20,7 +20,7 @@ services:
     # Persistent file storage (not -dev). Init + unseal required after first boot — see README.
     command:
       - server
-    restart: ${OPENBAO_RESTART:-unless-stopped}
+    restart: ${OPENBAO_RESTART:-any}
     privileged: ${OPENBAO_PRIVILEGED:-false}
     env_file:
       - ${OPENBAO_ENV_FILE:-.env.example}
@@ -55,7 +55,6 @@ services:
       restart_policy:
         condition: ${OPENBAO_RESTART_POLICY_CONDITION:-any}
         delay: ${OPENBAO_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${OPENBAO_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${OPENBAO_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "traefik.enable=${OPENBAO_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
