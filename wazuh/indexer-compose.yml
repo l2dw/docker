@@ -1,0 +1,64 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-wazuh-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  indexer_data:
+    name: ${WAZUH_INDEXER_DATA_VOLUME_NAME:-wazuh_indexer_data}
+    external: ${WAZUH_INDEXER_DATA_VOLUME_EXTERNAL:-false}
+    driver: ${WAZUH_INDEXER_DATA_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${WAZUH_INDEXER_DATA_VOLUME_TYPE:-}
+      o: ${WAZUH_INDEXER_DATA_VOLUME_OPTS:-}
+      device: ${WAZUH_INDEXER_DATA_VOLUME_PATH:-}
+
+services:
+  wazuh-indexer:
+    image: ${WAZUH_INDEXER_IMAGE:-docker.io/wazuh/wazuh-indexer:4.14.11}
+    restart: ${WAZUH_INDEXER_RESTART:-any}
+    privileged: ${WAZUH_INDEXER_PRIVILEGED:-false}
+    env_file:
+      - ${WAZUH_INDEXER_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - OPENSEARCH_JAVA_OPTS=${WAZUH_INDEXER_JAVA_OPTS:--Xms1g -Xmx1g}
+    ulimits:
+      memlock:
+        soft: ${WAZUH_INDEXER_MEMLOCK_SOFT:--1}
+        hard: ${WAZUH_INDEXER_MEMLOCK_HARD:--1}
+      nofile:
+        soft: ${WAZUH_INDEXER_NOFILE_SOFT:-65536}
+        hard: ${WAZUH_INDEXER_NOFILE_HARD:-65536}
+    volumes:
+      - indexer_data:${WAZUH_INDEXER_DATA_VOLUME_DIR:-/var/lib/wazuh-indexer}:z
+      - ${WAZUH_CERTS_DIR:-./certs}/root-ca.pem:/usr/share/wazuh-indexer/config/certs/root-ca.pem:z
+      - ${WAZUH_CERTS_DIR:-./certs}/wazuh.indexer-key.pem:/usr/share/wazuh-indexer/config/certs/wazuh.indexer.key:z
+      - ${WAZUH_CERTS_DIR:-./certs}/wazuh.indexer.pem:/usr/share/wazuh-indexer/config/certs/wazuh.indexer.pem:z
+      - ${WAZUH_CERTS_DIR:-./certs}/admin.pem:/usr/share/wazuh-indexer/config/certs/admin.pem:z
+      - ${WAZUH_CERTS_DIR:-./certs}/admin-key.pem:/usr/share/wazuh-indexer/config/certs/admin-key.pem:z
+      - ${WAZUH_INDEXER_CONFIG_FILE:-./config/wazuh_indexer/opensearch.yml}:/usr/share/wazuh-indexer/config/opensearch.yml:z
+      - ${WAZUH_INTERNAL_USERS_FILE:-./appdata/internal_users.yml}:/usr/share/wazuh-indexer/config/opensearch-security/internal_users.yml:z
+    networks:
+      default:
+        aliases:
+          - wazuh.indexer
+    healthcheck:
+      test: ["CMD-SHELL", 'curl -sk -o /dev/null -w "%{http_code}" https://localhost:9200/ | grep -qE "^(200|401)$$"']
+      interval: ${WAZUH_INDEXER_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${WAZUH_INDEXER_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${WAZUH_INDEXER_HEALTHCHECK_RETRIES:-5}
+      start_period: ${WAZUH_INDEXER_HEALTHCHECK_START_PERIOD:-180s}
+    deploy:
+      mode: ${WAZUH_INDEXER_DEPLOY_MODE:-replicated}
+      replicas: ${WAZUH_INDEXER_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${WAZUH_INDEXER_MEMORY_LIMIT:-2G}
+      placement:
+        constraints:
+          - ${WAZUH_INDEXER_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${WAZUH_INDEXER_RESTART_POLICY_CONDITION:-any}
+        delay: ${WAZUH_INDEXER_RESTART_POLICY_DELAY:-5s}
+        window: ${WAZUH_INDEXER_RESTART_POLICY_WINDOW:-300s}

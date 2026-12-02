@@ -1,0 +1,25 @@
+# Template — NOT mounted directly. `make wazuh-setup` renders it into
+# appdata/internal_users.yml (gitignored) by replacing the __*_HASH__ tokens with
+# bcrypt hashes of the passwords generated in wazuh/.env. Never commit the rendered file.
+# Only the two accounts Wazuh needs are kept; the upstream demo users (kibanaro,
+# logstash, readall, snapshotrestore) ship hashes of publicly known passwords and are omitted.
+# Manual alternative (official procedure): run hash.sh in the indexer image, e.g.
+#   docker run --rm -ti wazuh/wazuh-indexer:<tag> bash /usr/share/wazuh-indexer/plugins/opensearch-security/tools/hash.sh
+# and paste the hashes in place of the tokens.
+
+---
+_meta:
+  type: "internalusers"
+  config_version: 2
+
+admin:
+  hash: "__ADMIN_HASH__"
+  reserved: true
+  backend_roles:
+  - "admin"
+  description: "Wazuh indexer admin user"
+
+kibanaserver:
+  hash: "__KIBANASERVER_HASH__"
+  reserved: true
+  description: "Wazuh dashboard service user"

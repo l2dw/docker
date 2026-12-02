@@ -1,0 +1,100 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-wazuh-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  dashboard_config:
+    name: ${WAZUH_DASHBOARD_CONFIG_VOLUME_NAME:-wazuh_dashboard_config}
+    external: ${WAZUH_DASHBOARD_CONFIG_VOLUME_EXTERNAL:-false}
+    driver: ${WAZUH_DASHBOARD_CONFIG_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${WAZUH_DASHBOARD_CONFIG_VOLUME_TYPE:-}
+      o: ${WAZUH_DASHBOARD_CONFIG_VOLUME_OPTS:-}
+      device: ${WAZUH_DASHBOARD_CONFIG_VOLUME_PATH:-}
+  dashboard_custom:
+    name: ${WAZUH_DASHBOARD_CUSTOM_VOLUME_NAME:-wazuh_dashboard_custom}
+    external: ${WAZUH_DASHBOARD_CUSTOM_VOLUME_EXTERNAL:-false}
+    driver: ${WAZUH_DASHBOARD_CUSTOM_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${WAZUH_DASHBOARD_CUSTOM_VOLUME_TYPE:-}
+      o: ${WAZUH_DASHBOARD_CUSTOM_VOLUME_OPTS:-}
+      device: ${WAZUH_DASHBOARD_CUSTOM_VOLUME_PATH:-}
+
+services:
+  wazuh-dashboard:
+    image: ${WAZUH_DASHBOARD_IMAGE:-docker.io/wazuh/wazuh-dashboard:4.14.11}
+    restart: ${WAZUH_DASHBOARD_RESTART:-any}
+    privileged: ${WAZUH_DASHBOARD_PRIVILEGED:-false}
+    env_file:
+      - ${WAZUH_DASHBOARD_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - DASHBOARD_USERNAME=${WAZUH_DASHBOARD_USERNAME:-kibanaserver}
+      - DASHBOARD_PASSWORD=${WAZUH_DASHBOARD_PASSWORD:-}
+      - WAZUH_API_URL=${WAZUH_API_URL:-https://wazuh.manager}
+      - API_PORT=${WAZUH_API_PORT:-55000}
+      - API_USERNAME=${WAZUH_API_USERNAME:-wazuh-wui}
+      - API_PASSWORD=${WAZUH_API_PASSWORD:-}
+    volumes:
+      - dashboard_config:${WAZUH_DASHBOARD_CONFIG_VOLUME_DIR:-/usr/share/wazuh-dashboard/data/wazuh/config}:z
+      - dashboard_custom:${WAZUH_DASHBOARD_CUSTOM_VOLUME_DIR:-/usr/share/wazuh-dashboard/plugins/wazuh/public/assets/custom}:z
+      - ${WAZUH_CERTS_DIR:-./certs}/wazuh.dashboard.pem:/usr/share/wazuh-dashboard/certs/wazuh-dashboard.pem:z
+      - ${WAZUH_CERTS_DIR:-./certs}/wazuh.dashboard-key.pem:/usr/share/wazuh-dashboard/certs/wazuh-dashboard-key.pem:z
+      - ${WAZUH_CERTS_DIR:-./certs}/root-ca.pem:/usr/share/wazuh-dashboard/certs/root-ca.pem:z
+      - ${WAZUH_DASHBOARD_CONFIG_FILE:-./config/wazuh_dashboard/opensearch_dashboards.yml}:/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml:z
+    networks:
+      default:
+        aliases:
+          - wazuh.dashboard
+    healthcheck:
+      test: ["CMD-SHELL", 'curl -sk -o /dev/null -w "%{http_code}" https://localhost:5601/ | grep -qE "^(200|30[0-9]|401)$$"']
+      interval: ${WAZUH_DASHBOARD_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${WAZUH_DASHBOARD_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${WAZUH_DASHBOARD_HEALTHCHECK_RETRIES:-5}
+      start_period: ${WAZUH_DASHBOARD_HEALTHCHECK_START_PERIOD:-120s}
+    deploy:
+      mode: ${WAZUH_DASHBOARD_DEPLOY_MODE:-replicated}
+      replicas: ${WAZUH_DASHBOARD_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${WAZUH_DASHBOARD_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${WAZUH_DASHBOARD_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${WAZUH_DASHBOARD_RESTART_POLICY_CONDITION:-any}
+        delay: ${WAZUH_DASHBOARD_RESTART_POLICY_DELAY:-5s}
+        window: ${WAZUH_DASHBOARD_RESTART_POLICY_WINDOW:-300s}
+      labels:
+        - "traefik.enable=${WAZUH_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
+        - "traefik.http.services.${APP_NAME:-wazuh}.loadbalancer.server.port=${WAZUH_DASHBOARD_PORT:-5601}"
+        - "traefik.http.services.${APP_NAME:-wazuh}.loadbalancer.server.scheme=https"
+        - "traefik.http.routers.${APP_NAME:-wazuh}.entrypoints=${WAZUH_ENTRYPOINTS:-web}"
+        - "traefik.http.routers.${APP_NAME:-wazuh}.rule=Host(`${WAZUH_DOMAIN:-wazuh.example.com}`) && PathPrefix(`${WAZUH_BASE_PATH:-/}`)"
+        - "traefik.http.routers.${APP_NAME:-wazuh}.service=${APP_NAME:-wazuh}"
+        - "traefik.http.routers.${APP_NAME:-wazuh}.middlewares=${WAZUH_MIDDLEWARES:-}"
+        - "traefik.http.routers.${APP_NAME:-wazuh}.tls=${WAZUH_TLS_ENABLED:-false}"
+        - "traefik.http.routers.${APP_NAME:-wazuh}.tls.certresolver=${WAZUH_TLS_CERTRESOLVER:-letsencrypt}"
+        - "homepage.group=${WAZUH_HOMEPAGE_GROUP:-Security}"
+        - "homepage.name=${WAZUH_HOMEPAGE_NAME:-Wazuh}"
+        - "homepage.icon=${WAZUH_HOMEPAGE_ICON:-wazuh.png}"
+        - "homepage.href=${WAZUH_HOMEPAGE_URL:-}"
+        - "homepage.description=${WAZUH_HOMEPAGE_DESCRIPTION:-SIEM / XDR / HIDS}"
+        - "homepage.siteMonitor=${WAZUH_HOMEPAGE_SITEMONITOR:-https://wazuh-dashboard:5601}"
+    labels:
+      - "traefik.enable=${WAZUH_TRAEFIK_LABELS_DOCKER_ENABLE:-true}"
+      - "traefik.http.services.${APP_NAME:-wazuh}.loadbalancer.server.port=${WAZUH_DASHBOARD_PORT:-5601}"
+      - "traefik.http.services.${APP_NAME:-wazuh}.loadbalancer.server.scheme=https"
+      - "traefik.http.routers.${APP_NAME:-wazuh}.entrypoints=${WAZUH_ENTRYPOINTS:-web}"
+      - "traefik.http.routers.${APP_NAME:-wazuh}.rule=Host(`${WAZUH_DOMAIN:-wazuh.example.com}`) && PathPrefix(`${WAZUH_BASE_PATH:-/}`)"
+      - "traefik.http.routers.${APP_NAME:-wazuh}.service=${APP_NAME:-wazuh}"
+      - "traefik.http.routers.${APP_NAME:-wazuh}.middlewares=${WAZUH_MIDDLEWARES:-}"
+      - "traefik.http.routers.${APP_NAME:-wazuh}.tls=${WAZUH_TLS_ENABLED:-false}"
+      - "traefik.http.routers.${APP_NAME:-wazuh}.tls.certresolver=${WAZUH_TLS_CERTRESOLVER:-letsencrypt}"
+      - "homepage.group=${WAZUH_HOMEPAGE_GROUP:-Security}"
+      - "homepage.name=${WAZUH_HOMEPAGE_NAME:-Wazuh}"
+      - "homepage.icon=${WAZUH_HOMEPAGE_ICON:-wazuh.png}"
+      - "homepage.href=${WAZUH_HOMEPAGE_URL:-}"
+      - "homepage.description=${WAZUH_HOMEPAGE_DESCRIPTION:-SIEM / XDR / HIDS}"
+      - "homepage.siteMonitor=${WAZUH_HOMEPAGE_SITEMONITOR:-https://wazuh-dashboard:5601}"

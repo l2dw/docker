@@ -1,0 +1,13 @@
+# One-shot TLS certificate generator (official wazuh-docker generate-indexer-certs.yml).
+# NOT part of the stack: run through `make wazuh-certs` (docker compose run --rm generator).
+# Output: ${WAZUH_CERTS_DIR} (default ./certs, gitignored). Node names come from config/certs.yml.
+# The generator downloads the Wazuh certs tool at run time (needs Internet access).
+services:
+  generator:
+    image: ${WAZUH_CERTS_GENERATOR_IMAGE:-docker.io/wazuh/wazuh-certs-generator:0.0.5}
+    environment:
+      - CERT_TOOL_VERSION=${WAZUH_CERT_TOOL_VERSION:-4.14}
+      - CERT_TOOL_REPOSITORY=${WAZUH_CERT_TOOL_REPOSITORY:-prod}
+    volumes:
+      - ${WAZUH_CERTS_DIR:-./certs}:/certificates/
+      - ./config/certs.yml:/config/certs.yml

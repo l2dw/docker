@@ -1,0 +1,310 @@
+networks:
+  default:
+    name: ${DEFAULT_NETWORK_NAME:-wazuh-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-false}
+
+volumes:
+  api_config:
+    name: ${WAZUH_API_CONFIG_VOLUME_NAME:-wazuh_api_config}
+    external: ${WAZUH_API_CONFIG_VOLUME_EXTERNAL:-false}
+    driver: ${WAZUH_API_CONFIG_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${WAZUH_API_CONFIG_VOLUME_TYPE:-}
+      o: ${WAZUH_API_CONFIG_VOLUME_OPTS:-}
+      device: ${WAZUH_API_CONFIG_VOLUME_PATH:-}
+  etc:
+    name: ${WAZUH_ETC_VOLUME_NAME:-wazuh_etc}
+    external: ${WAZUH_ETC_VOLUME_EXTERNAL:-false}
+    driver: ${WAZUH_ETC_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${WAZUH_ETC_VOLUME_TYPE:-}
+      o: ${WAZUH_ETC_VOLUME_OPTS:-}
+      device: ${WAZUH_ETC_VOLUME_PATH:-}
+  logs:
+    name: ${WAZUH_LOGS_VOLUME_NAME:-wazuh_logs}
+    external: ${WAZUH_LOGS_VOLUME_EXTERNAL:-false}
+    driver: ${WAZUH_LOGS_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${WAZUH_LOGS_VOLUME_TYPE:-}
+      o: ${WAZUH_LOGS_VOLUME_OPTS:-}
+      device: ${WAZUH_LOGS_VOLUME_PATH:-}
+  queue:
+    name: ${WAZUH_QUEUE_VOLUME_NAME:-wazuh_queue}
+    external: ${WAZUH_QUEUE_VOLUME_EXTERNAL:-false}
+    driver: ${WAZUH_QUEUE_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${WAZUH_QUEUE_VOLUME_TYPE:-}
+      o: ${WAZUH_QUEUE_VOLUME_OPTS:-}
+      device: ${WAZUH_QUEUE_VOLUME_PATH:-}
+  multigroups:
+    name: ${WAZUH_MULTIGROUPS_VOLUME_NAME:-wazuh_multigroups}
+    external: ${WAZUH_MULTIGROUPS_VOLUME_EXTERNAL:-false}
+    driver: ${WAZUH_MULTIGROUPS_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${WAZUH_MULTIGROUPS_VOLUME_TYPE:-}
+      o: ${WAZUH_MULTIGROUPS_VOLUME_OPTS:-}
+      device: ${WAZUH_MULTIGROUPS_VOLUME_PATH:-}
+  integrations:
+    name: ${WAZUH_INTEGRATIONS_VOLUME_NAME:-wazuh_integrations}
+    external: ${WAZUH_INTEGRATIONS_VOLUME_EXTERNAL:-false}
+    driver: ${WAZUH_INTEGRATIONS_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${WAZUH_INTEGRATIONS_VOLUME_TYPE:-}
+      o: ${WAZUH_INTEGRATIONS_VOLUME_OPTS:-}
+      device: ${WAZUH_INTEGRATIONS_VOLUME_PATH:-}
+  active_response:
+    name: ${WAZUH_ACTIVE_RESPONSE_VOLUME_NAME:-wazuh_active_response}
+    external: ${WAZUH_ACTIVE_RESPONSE_VOLUME_EXTERNAL:-false}
+    driver: ${WAZUH_ACTIVE_RESPONSE_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${WAZUH_ACTIVE_RESPONSE_VOLUME_TYPE:-}
+      o: ${WAZUH_ACTIVE_RESPONSE_VOLUME_OPTS:-}
+      device: ${WAZUH_ACTIVE_RESPONSE_VOLUME_PATH:-}
+  agentless:
+    name: ${WAZUH_AGENTLESS_VOLUME_NAME:-wazuh_agentless}
+    external: ${WAZUH_AGENTLESS_VOLUME_EXTERNAL:-false}
+    driver: ${WAZUH_AGENTLESS_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${WAZUH_AGENTLESS_VOLUME_TYPE:-}
+      o: ${WAZUH_AGENTLESS_VOLUME_OPTS:-}
+      device: ${WAZUH_AGENTLESS_VOLUME_PATH:-}
+  wodles:
+    name: ${WAZUH_WODLES_VOLUME_NAME:-wazuh_wodles}
+    external: ${WAZUH_WODLES_VOLUME_EXTERNAL:-false}
+    driver: ${WAZUH_WODLES_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${WAZUH_WODLES_VOLUME_TYPE:-}
+      o: ${WAZUH_WODLES_VOLUME_OPTS:-}
+      device: ${WAZUH_WODLES_VOLUME_PATH:-}
+  filebeat_etc:
+    name: ${WAZUH_FILEBEAT_ETC_VOLUME_NAME:-wazuh_filebeat_etc}
+    external: ${WAZUH_FILEBEAT_ETC_VOLUME_EXTERNAL:-false}
+    driver: ${WAZUH_FILEBEAT_ETC_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${WAZUH_FILEBEAT_ETC_VOLUME_TYPE:-}
+      o: ${WAZUH_FILEBEAT_ETC_VOLUME_OPTS:-}
+      device: ${WAZUH_FILEBEAT_ETC_VOLUME_PATH:-}
+  filebeat_var:
+    name: ${WAZUH_FILEBEAT_VAR_VOLUME_NAME:-wazuh_filebeat_var}
+    external: ${WAZUH_FILEBEAT_VAR_VOLUME_EXTERNAL:-false}
+    driver: ${WAZUH_FILEBEAT_VAR_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${WAZUH_FILEBEAT_VAR_VOLUME_TYPE:-}
+      o: ${WAZUH_FILEBEAT_VAR_VOLUME_OPTS:-}
+      device: ${WAZUH_FILEBEAT_VAR_VOLUME_PATH:-}
+  indexer_data:
+    name: ${WAZUH_INDEXER_DATA_VOLUME_NAME:-wazuh_indexer_data}
+    external: ${WAZUH_INDEXER_DATA_VOLUME_EXTERNAL:-false}
+    driver: ${WAZUH_INDEXER_DATA_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${WAZUH_INDEXER_DATA_VOLUME_TYPE:-}
+      o: ${WAZUH_INDEXER_DATA_VOLUME_OPTS:-}
+      device: ${WAZUH_INDEXER_DATA_VOLUME_PATH:-}
+  dashboard_config:
+    name: ${WAZUH_DASHBOARD_CONFIG_VOLUME_NAME:-wazuh_dashboard_config}
+    external: ${WAZUH_DASHBOARD_CONFIG_VOLUME_EXTERNAL:-false}
+    driver: ${WAZUH_DASHBOARD_CONFIG_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${WAZUH_DASHBOARD_CONFIG_VOLUME_TYPE:-}
+      o: ${WAZUH_DASHBOARD_CONFIG_VOLUME_OPTS:-}
+      device: ${WAZUH_DASHBOARD_CONFIG_VOLUME_PATH:-}
+  dashboard_custom:
+    name: ${WAZUH_DASHBOARD_CUSTOM_VOLUME_NAME:-wazuh_dashboard_custom}
+    external: ${WAZUH_DASHBOARD_CUSTOM_VOLUME_EXTERNAL:-false}
+    driver: ${WAZUH_DASHBOARD_CUSTOM_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${WAZUH_DASHBOARD_CUSTOM_VOLUME_TYPE:-}
+      o: ${WAZUH_DASHBOARD_CUSTOM_VOLUME_OPTS:-}
+      device: ${WAZUH_DASHBOARD_CUSTOM_VOLUME_PATH:-}
+
+services:
+  wazuh-indexer:
+    image: ${WAZUH_INDEXER_IMAGE:-docker.io/wazuh/wazuh-indexer:4.14.11}
+    restart: ${WAZUH_INDEXER_RESTART:-any}
+    privileged: ${WAZUH_INDEXER_PRIVILEGED:-false}
+    env_file:
+      - ${WAZUH_INDEXER_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - OPENSEARCH_JAVA_OPTS=${WAZUH_INDEXER_JAVA_OPTS:--Xms1g -Xmx1g}
+    ulimits:
+      memlock:
+        soft: ${WAZUH_INDEXER_MEMLOCK_SOFT:--1}
+        hard: ${WAZUH_INDEXER_MEMLOCK_HARD:--1}
+      nofile:
+        soft: ${WAZUH_INDEXER_NOFILE_SOFT:-65536}
+        hard: ${WAZUH_INDEXER_NOFILE_HARD:-65536}
+    volumes:
+      - indexer_data:${WAZUH_INDEXER_DATA_VOLUME_DIR:-/var/lib/wazuh-indexer}:z
+      - ${WAZUH_CERTS_DIR:-./certs}/root-ca.pem:/usr/share/wazuh-indexer/config/certs/root-ca.pem:z
+      - ${WAZUH_CERTS_DIR:-./certs}/wazuh.indexer-key.pem:/usr/share/wazuh-indexer/config/certs/wazuh.indexer.key:z
+      - ${WAZUH_CERTS_DIR:-./certs}/wazuh.indexer.pem:/usr/share/wazuh-indexer/config/certs/wazuh.indexer.pem:z
+      - ${WAZUH_CERTS_DIR:-./certs}/admin.pem:/usr/share/wazuh-indexer/config/certs/admin.pem:z
+      - ${WAZUH_CERTS_DIR:-./certs}/admin-key.pem:/usr/share/wazuh-indexer/config/certs/admin-key.pem:z
+      - ${WAZUH_INDEXER_CONFIG_FILE:-./config/wazuh_indexer/opensearch.yml}:/usr/share/wazuh-indexer/config/opensearch.yml:z
+      - ${WAZUH_INTERNAL_USERS_FILE:-./appdata/internal_users.yml}:/usr/share/wazuh-indexer/config/opensearch-security/internal_users.yml:z
+    networks:
+      default:
+        aliases:
+          - wazuh.indexer
+    healthcheck:
+      test: ["CMD-SHELL", 'curl -sk -o /dev/null -w "%{http_code}" https://localhost:9200/ | grep -qE "^(200|401)$$"']
+      interval: ${WAZUH_INDEXER_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${WAZUH_INDEXER_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${WAZUH_INDEXER_HEALTHCHECK_RETRIES:-5}
+      start_period: ${WAZUH_INDEXER_HEALTHCHECK_START_PERIOD:-180s}
+    deploy:
+      mode: ${WAZUH_INDEXER_DEPLOY_MODE:-replicated}
+      replicas: ${WAZUH_INDEXER_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${WAZUH_INDEXER_MEMORY_LIMIT:-2G}
+      placement:
+        constraints:
+          - ${WAZUH_INDEXER_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${WAZUH_INDEXER_RESTART_POLICY_CONDITION:-any}
+        delay: ${WAZUH_INDEXER_RESTART_POLICY_DELAY:-5s}
+        window: ${WAZUH_INDEXER_RESTART_POLICY_WINDOW:-300s}
+
+  wazuh-manager:
+    image: ${WAZUH_MANAGER_IMAGE:-docker.io/wazuh/wazuh-manager:4.14.11}
+    restart: ${WAZUH_MANAGER_RESTART:-any}
+    privileged: ${WAZUH_MANAGER_PRIVILEGED:-false}
+    env_file:
+      - ${WAZUH_MANAGER_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      # Literal double quotes are intentional: the image seds INDEXER_URL into a YAML flow list (hosts: [$INDEXER_URL]).
+      - INDEXER_URL="${WAZUH_INDEXER_URL:-https://wazuh.indexer:9200}"
+      - INDEXER_USERNAME=${WAZUH_INDEXER_USERNAME:-admin}
+      - INDEXER_PASSWORD=${WAZUH_INDEXER_PASSWORD:-}
+      - FILEBEAT_SSL_VERIFICATION_MODE=${WAZUH_FILEBEAT_SSL_VERIFICATION_MODE:-full}
+      - SSL_CERTIFICATE_AUTHORITIES=/etc/ssl/root-ca.pem
+      - SSL_CERTIFICATE=/etc/ssl/filebeat.pem
+      - SSL_KEY=/etc/ssl/filebeat.key
+      - API_USERNAME=${WAZUH_API_USERNAME:-wazuh-wui}
+      - API_PASSWORD=${WAZUH_API_PASSWORD:-}
+    ulimits:
+      memlock:
+        soft: ${WAZUH_MANAGER_MEMLOCK_SOFT:--1}
+        hard: ${WAZUH_MANAGER_MEMLOCK_HARD:--1}
+      nofile:
+        soft: ${WAZUH_MANAGER_NOFILE_SOFT:-655360}
+        hard: ${WAZUH_MANAGER_NOFILE_HARD:-655360}
+    volumes:
+      - api_config:${WAZUH_API_CONFIG_VOLUME_DIR:-/var/ossec/api/configuration}:z
+      - etc:${WAZUH_ETC_VOLUME_DIR:-/var/ossec/etc}:z
+      - logs:${WAZUH_LOGS_VOLUME_DIR:-/var/ossec/logs}:z
+      - queue:${WAZUH_QUEUE_VOLUME_DIR:-/var/ossec/queue}:z
+      - multigroups:${WAZUH_MULTIGROUPS_VOLUME_DIR:-/var/ossec/var/multigroups}:z
+      - integrations:${WAZUH_INTEGRATIONS_VOLUME_DIR:-/var/ossec/integrations}:z
+      - active_response:${WAZUH_ACTIVE_RESPONSE_VOLUME_DIR:-/var/ossec/active-response/bin}:z
+      - agentless:${WAZUH_AGENTLESS_VOLUME_DIR:-/var/ossec/agentless}:z
+      - wodles:${WAZUH_WODLES_VOLUME_DIR:-/var/ossec/wodles}:z
+      - filebeat_etc:${WAZUH_FILEBEAT_ETC_VOLUME_DIR:-/etc/filebeat}:z
+      - filebeat_var:${WAZUH_FILEBEAT_VAR_VOLUME_DIR:-/var/lib/filebeat}:z
+      - ${WAZUH_CERTS_DIR:-./certs}/root-ca-manager.pem:/etc/ssl/root-ca.pem:z
+      - ${WAZUH_CERTS_DIR:-./certs}/wazuh.manager.pem:/etc/ssl/filebeat.pem:z
+      - ${WAZUH_CERTS_DIR:-./certs}/wazuh.manager-key.pem:/etc/ssl/filebeat.key:z
+      - ${WAZUH_MANAGER_CONFIG_FILE:-./config/wazuh_cluster/wazuh_manager.conf}:/wazuh-config-mount/etc/ossec.conf:z
+    ports:
+      - published: ${WAZUH_EVENTS_PUBLISHED_PORT:-1514}
+        target: ${WAZUH_EVENTS_PORT:-1514}
+        mode: ${WAZUH_PORT_MODE:-ingress}
+        protocol: tcp
+      - published: ${WAZUH_ENROLL_PUBLISHED_PORT:-1515}
+        target: ${WAZUH_ENROLL_PORT:-1515}
+        mode: ${WAZUH_PORT_MODE:-ingress}
+        protocol: tcp
+      - published: ${WAZUH_API_PUBLISHED_PORT:-55000}
+        target: ${WAZUH_API_PORT:-55000}
+        mode: ${WAZUH_PORT_MODE:-ingress}
+        protocol: tcp
+      # Optional syslog receiver (UDP): also needs a <remote><connection>syslog</connection> block in wazuh_manager.conf.
+      # - published: ${WAZUH_SYSLOG_PUBLISHED_PORT:-514}
+      #   target: ${WAZUH_SYSLOG_PORT:-514}
+      #   mode: ${WAZUH_PORT_MODE:-ingress}
+      #   protocol: udp
+    networks:
+      default:
+        aliases:
+          - wazuh.manager
+    healthcheck:
+      test: ["CMD-SHELL", 'curl -sk -o /dev/null -w "%{http_code}" https://localhost:55000/ | grep -qE "^(200|401)$$"']
+      interval: ${WAZUH_MANAGER_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${WAZUH_MANAGER_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${WAZUH_MANAGER_HEALTHCHECK_RETRIES:-5}
+      start_period: ${WAZUH_MANAGER_HEALTHCHECK_START_PERIOD:-180s}
+    deploy:
+      mode: ${WAZUH_MANAGER_DEPLOY_MODE:-replicated}
+      replicas: ${WAZUH_MANAGER_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${WAZUH_MANAGER_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${WAZUH_MANAGER_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${WAZUH_MANAGER_RESTART_POLICY_CONDITION:-any}
+        delay: ${WAZUH_MANAGER_RESTART_POLICY_DELAY:-5s}
+        window: ${WAZUH_MANAGER_RESTART_POLICY_WINDOW:-300s}
+
+  wazuh-dashboard:
+    image: ${WAZUH_DASHBOARD_IMAGE:-docker.io/wazuh/wazuh-dashboard:4.14.11}
+    restart: ${WAZUH_DASHBOARD_RESTART:-any}
+    privileged: ${WAZUH_DASHBOARD_PRIVILEGED:-false}
+    env_file:
+      - ${WAZUH_DASHBOARD_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      - DASHBOARD_USERNAME=${WAZUH_DASHBOARD_USERNAME:-kibanaserver}
+      - DASHBOARD_PASSWORD=${WAZUH_DASHBOARD_PASSWORD:-}
+      - WAZUH_API_URL=${WAZUH_API_URL:-https://wazuh.manager}
+      - API_PORT=${WAZUH_API_PORT:-55000}
+      - API_USERNAME=${WAZUH_API_USERNAME:-wazuh-wui}
+      - API_PASSWORD=${WAZUH_API_PASSWORD:-}
+    volumes:
+      - dashboard_config:${WAZUH_DASHBOARD_CONFIG_VOLUME_DIR:-/usr/share/wazuh-dashboard/data/wazuh/config}:z
+      - dashboard_custom:${WAZUH_DASHBOARD_CUSTOM_VOLUME_DIR:-/usr/share/wazuh-dashboard/plugins/wazuh/public/assets/custom}:z
+      - ${WAZUH_CERTS_DIR:-./certs}/wazuh.dashboard.pem:/usr/share/wazuh-dashboard/certs/wazuh-dashboard.pem:z
+      - ${WAZUH_CERTS_DIR:-./certs}/wazuh.dashboard-key.pem:/usr/share/wazuh-dashboard/certs/wazuh-dashboard-key.pem:z
+      - ${WAZUH_CERTS_DIR:-./certs}/root-ca.pem:/usr/share/wazuh-dashboard/certs/root-ca.pem:z
+      - ${WAZUH_DASHBOARD_CONFIG_FILE:-./config/wazuh_dashboard/opensearch_dashboards.yml}:/usr/share/wazuh-dashboard/config/opensearch_dashboards.yml:z
+    networks:
+      default:
+        aliases:
+          - wazuh.dashboard
+    healthcheck:
+      test: ["CMD-SHELL", 'curl -sk -o /dev/null -w "%{http_code}" https://localhost:5601/ | grep -qE "^(200|30[0-9]|401)$$"']
+      interval: ${WAZUH_DASHBOARD_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${WAZUH_DASHBOARD_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${WAZUH_DASHBOARD_HEALTHCHECK_RETRIES:-5}
+      start_period: ${WAZUH_DASHBOARD_HEALTHCHECK_START_PERIOD:-120s}
+    deploy:
+      mode: ${WAZUH_DASHBOARD_DEPLOY_MODE:-replicated}
+      replicas: ${WAZUH_DASHBOARD_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${WAZUH_DASHBOARD_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${WAZUH_DASHBOARD_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
+      restart_policy:
+        condition: ${WAZUH_DASHBOARD_RESTART_POLICY_CONDITION:-any}
+        delay: ${WAZUH_DASHBOARD_RESTART_POLICY_DELAY:-5s}
+        window: ${WAZUH_DASHBOARD_RESTART_POLICY_WINDOW:-300s}
+      labels:
+        - "homepage.group=${WAZUH_HOMEPAGE_GROUP:-Security}"
+        - "homepage.name=${WAZUH_HOMEPAGE_NAME:-Wazuh}"
+        - "homepage.icon=${WAZUH_HOMEPAGE_ICON:-wazuh.png}"
+        - "homepage.href=${WAZUH_HOMEPAGE_URL:-}"
+        - "homepage.description=${WAZUH_HOMEPAGE_DESCRIPTION:-SIEM / XDR / HIDS}"
+        - "homepage.siteMonitor=${WAZUH_HOMEPAGE_SITEMONITOR:-https://wazuh-dashboard:5601}"
+    labels:
+      - "homepage.group=${WAZUH_HOMEPAGE_GROUP:-Security}"
+      - "homepage.name=${WAZUH_HOMEPAGE_NAME:-Wazuh}"
+      - "homepage.icon=${WAZUH_HOMEPAGE_ICON:-wazuh.png}"
+      - "homepage.href=${WAZUH_HOMEPAGE_URL:-}"
+      - "homepage.description=${WAZUH_HOMEPAGE_DESCRIPTION:-SIEM / XDR / HIDS}"
+      - "homepage.siteMonitor=${WAZUH_HOMEPAGE_SITEMONITOR:-https://wazuh-dashboard:5601}"
