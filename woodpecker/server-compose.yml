@@ -11,7 +11,7 @@ volumes:
 services:
   woodpecker-server:
     image: ${WOODPECKER_SERVER_IMAGE:-docker.io/woodpeckerci/woodpecker-server:v3}
-    restart: ${WOODPECKER_RESTART:-unless-stopped}
+    restart: ${WOODPECKER_RESTART:-any}
     privileged: ${WOODPECKER_PRIVILEGED:-false}
     env_file:
       - ${WOODPECKER_SERVER_ENV_FILE:-.env.example}

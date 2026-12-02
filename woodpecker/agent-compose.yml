@@ -12,7 +12,7 @@ services:
   woodpecker-agent:
     image: ${WOODPECKER_AGENT_IMAGE:-docker.io/woodpeckerci/woodpecker-agent:v3}
     command: agent
-    restart: ${WOODPECKER_RESTART:-unless-stopped}
+    restart: ${WOODPECKER_RESTART:-any}
     privileged: ${WOODPECKER_AGENT_PRIVILEGED:-false}
     env_file:
       - ${WOODPECKER_AGENT_ENV_FILE:-.env.example}
