@@ -118,7 +118,7 @@ S3_MIRROR_MODE=copy
 
 ## Restart policy
 
-`S3_MIRROR_RESTART_POLICY_MAX_ATTEMPTS` defaults to `0` (unlimited). In plain `docker compose` mode (Dokploy `docker-compose`), `deploy.restart_policy` becomes the container restart policy and a value above 0 requires `S3_MIRROR_RESTART_POLICY_CONDITION=on-failure`.
+Restarts are unlimited: `condition: any` and no `max_attempts` (a `max_attempts` with `condition: any` breaks `docker compose up`).
 
 ## Verified behaviour (2026-11-18, devel-cen, rclone 1.68.2)
 

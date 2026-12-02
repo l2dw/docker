@@ -31,7 +31,7 @@ configs:
 services:
   s3-mirror:
     image: ${S3_MIRROR_IMAGE:-docker.io/rclone/rclone:1.68.2}
-    restart: ${S3_MIRROR_RESTART:-unless-stopped}
+    restart: ${S3_MIRROR_RESTART:-any}
     privileged: ${S3_MIRROR_PRIVILEGED:-false}
     user: "${S3_MIRROR_USER:-0:0}"
     entrypoint: ["/bin/sh", "/entrypoint.sh"]
@@ -89,7 +89,6 @@ services:
         condition: ${S3_MIRROR_RESTART_POLICY_CONDITION:-any}
         delay: ${S3_MIRROR_RESTART_POLICY_DELAY:-5s}
         # 0 = unlimited. In plain `docker compose` mode a value > 0 needs CONDITION=on-failure.
-        max_attempts: ${S3_MIRROR_RESTART_POLICY_MAX_ATTEMPTS:-0}
         window: ${S3_MIRROR_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${S3_MIRROR_HOMEPAGE_GROUP:-Infra}"
