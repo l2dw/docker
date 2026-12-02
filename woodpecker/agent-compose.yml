@@ -35,6 +35,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${WOODPECKER_AGENT_RESTART_POLICY_WINDOW:-120s}
       resources:
         limits:
           memory: ${WOODPECKER_AGENT_MEMORY_LIMIT:-512M}
