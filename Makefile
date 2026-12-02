@@ -6,8 +6,10 @@ ENV=prod
 BIN_DIR=./bin
 # BACKUPS_DIR=$(APPDATA_DIR)/backups
 
-# Export environment variables from .env file if it exists
-ENV_FILE ?= $(CURDIR)/.env
+# Export environment variables from .env under INFRA_DIR (never ~/).
+# Default INFRA_DIR to the Makefile directory so local clones and /infra deploys both work.
+INFRA_DIR ?= $(CURDIR)
+ENV_FILE ?= $(INFRA_DIR)/.env
 ENV_EXPORT_KEYS := $(shell test -f "$(ENV_FILE)" && sed -n '/^[[:space:]]*\#/d;/^[[:space:]]*$$/d;/^[A-Za-z_][A-Za-z0-9_]*=/s/=.*$$//p' "$(ENV_FILE)" 2>/dev/null | tr '\n' ' ')
 
 ifneq (,$(wildcard $(ENV_FILE)))
@@ -213,10 +215,10 @@ swarm-unlock-key: ## Show the unlock key
 STACK_DEPLOY_WAIT ?= 1
 
 STACK_EXTRA ?=
-stack-deploy: .check-stack-name ## Deploy a stack (STACK_FILE or $(STACK_NAME)/{stack-,docker-}compose.yml; STACK_DEPLOY_WAIT=1 waits when CLI supports --detach)
-	@eval "$$(COMPOSE_FILE='$(STACK_FILE)' COMPOSE_OVERRIDE='$(STACK_OVERRIDE)' $(BIN_DIR)/resolve-project-compose.sh '$(STACK_NAME)')"; \
+stack-deploy: .check-stack-name ## Deploy a stack (STACK_FILE or $(INFRA_DIR)/$(STACK_NAME)/{stack-,docker-}compose.yml; STACK_DEPLOY_WAIT=1 waits when CLI supports --detach)
+	@eval "$$(COMPOSE_FILE='$(STACK_FILE)' COMPOSE_OVERRIDE='$(STACK_OVERRIDE)' $(BIN_DIR)/resolve-project-compose.sh '$(INFRA_DIR)/$(STACK_NAME)')"; \
 	if [ -z "$$compose" ] || { [ ! -f "$$compose" ] && [ ! -L "$$compose" ]; }; then \
-		echo "STACK_FILE is unset and no compose file found under $(STACK_NAME)/ (stack-compose.yml or docker-compose.yml)."; exit 1; \
+		echo "STACK_FILE is unset and no compose file found under $(INFRA_DIR)/$(STACK_NAME)/ (stack-compose.yml or docker-compose.yml)."; exit 1; \
 	fi; \
 	if [ -n "$$env_file" ]; then set -a && . "$$env_file" && set +a; fi; \
 	set -- -c "$$compose"; \
@@ -257,7 +259,7 @@ stack-watch-logs: ## Watch merged logs for STACK_NAME (same as stack-logs — ke
 	@$(MAKE) stack-logs STACK_NAME="$(STACK_NAME)" STACK_LOG_TAIL="$(STACK_LOG_TAIL)" STACK_LOG_ARGS="$(STACK_LOG_ARGS)"
 
 ## —— Infrastructure 🐳 ————————————————————————————————————————————————————————————————
-setup: ## Setup infrastructure (remote: use `ssh -t host make setup` if you want a real TTY)
+setup: ## Setup infrastructure (see docs/MAKE.md; remote: ssh -t host make setup)
 	@echo "Setting up infrastructure..."
 	@$(BIN_DIR)/setup-environment.sh
 	@$(BIN_DIR)/setup-filesystem.sh
@@ -307,58 +309,12 @@ add-swap-file: ## Add swap file memory: SWAP_SIZE=4G and SWAP_FILE=/var/0.swap a
 	@echo "Adding swap file memory: SWAP_SIZE=$(SWAP_SIZE) and SWAP_FILE=$(SWAP_FILE)..."
 	@$(BIN_DIR)/add-swap-file.sh
 
-# —— 🐝 git commands ———————————————————————————————————
+## —— 🐝 git commands ———————————————————————————————————
+-include traefik/Makefile
+
 commit-changes: ## Commit changes to the infrastructure
 	@echo "Committing changes to the infrastructure..."
 	chmod +x $(BIN_DIR)/*.sh
 	git add .
 	git commit -m "Update infrastructure: $(DATETIME)"
 	git push origin
-
-## —— 🐝 TRAEFIK commands ———————————————————————————————————
-TRAEFIK_STACK_NAME := traefik
-TRAEFIK_SERVICES_SHORT := traefik
-traefik-pull-images: ## Pull images for the traefik stack
-	$(MAKE) docker-pull-images PROJECT_NAME=$(TRAEFIK_STACK_NAME)
-traefik-stack-up: ## Deploy the traefik stack
-	$(MAKE) stack-deploy STACK_NAME=$(TRAEFIK_STACK_NAME)
-traefik-stack-down: ## Remove the traefik stack
-	$(MAKE) stack-rm STACK_NAME=$(TRAEFIK_STACK_NAME)
-traefik-stack-recreate: traefik-stack-down traefik-stack-up ## Recreate the traefik stack
-traefik-stack-logs: ## Show logs of the traefik stack
-	$(MAKE) stack-logs STACK_NAME=$(TRAEFIK_STACK_NAME)
-traefik-stack-watch-logs: ## Watch logs of the traefik stack
-	$(MAKE) stack-watch-logs STACK_NAME=$(TRAEFIK_STACK_NAME)
-traefik-debug: ## Debug traefik swarm stack: services, tasks (states/errors), traefik ports
-	@echo "--- docker stack services ($(TRAEFIK_STACK_NAME))"
-	@$(DOCKER) stack services $(TRAEFIK_STACK_NAME) 2>/dev/null || echo "(stack missing or swarm unavailable)"
-	@echo
-	@echo "--- docker service ls (${TRAEFIK_STACK_NAME}_*) ---"
-	@$(DOCKER) service ls --filter label=com.docker.stack.namespace=$(TRAEFIK_STACK_NAME) 2>/dev/null \
-		|| $(DOCKER) service ls | grep '$(TRAEFIK_STACK_NAME)_' \
-		|| echo "(could not filter services)"
-	@echo
-	@echo "--- docker stack ps --no-trunc ($(TRAEFIK_STACK_NAME))"
-	@$(DOCKER) stack ps $(TRAEFIK_STACK_NAME) --no-trunc
-	@echo
-	@echo "--- traefik published ports ---"
-	@$(DOCKER) service inspect $(TRAEFIK_STACK_NAME)_traefik-traefik --format '{{json .Endpoint.Ports}}' 2>/dev/null || echo "(no traefik service or inspect failed)"
-traefik-debug-logs: ## Tail recent logs for each traefik service (e.g. services at 0/1)
-	@for s in $(TRAEFIK_SERVICES_SHORT); do \
-		echo "==================== $(TRAEFIK_STACK_NAME)_$$s ===================="; \
-		$(DOCKER) service logs "$(TRAEFIK_STACK_NAME)_$$s" --tail 50 --timestamps 2>&1 || echo "(no logs or service missing)"; \
-		echo; \
-	done
-traefik-compose-upgrade: ## Upgrade the traefik stack
-	make docker-project-upgrade PROJECT_NAME=$(TRAEFIK_STACK_NAME)
-traefik-compose-up: ## Deploy the traefik stack
-	make docker-project-up PROJECT_NAME=$(TRAEFIK_STACK_NAME)
-traefik-compose-down: ## Remove the traefik stack
-	make docker-project-down PROJECT_NAME=$(TRAEFIK_STACK_NAME)
-traefik-compose-restart: ## Restart the traefik stack
-	make docker-project-restart PROJECT_NAME=$(TRAEFIK_STACK_NAME)
-traefik-compose-recreate: traefik-compose-down traefik-compose-up ## Recreate the traefik stack
-traefik-compose-logs: ## Show logs of the traefik stack
-	make docker-project-logs PROJECT_NAME=$(TRAEFIK_STACK_NAME)
-traefik-compose-watch-logs: ## Watch logs of the traefik stack
-	make docker-project-watch PROJECT_NAME=$(TRAEFIK_STACK_NAME)

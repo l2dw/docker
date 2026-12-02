@@ -1,0 +1,208 @@
+networks:
+  default:
+    # Traefik owns the shared ingress overlay: default stays dokploy-network (external) on purpose.
+    name: ${DEFAULT_NETWORK_NAME:-dokploy-network}
+    external: ${DEFAULT_NETWORK_EXTERNAL:-true}
+
+volumes:
+  config:
+    name: ${TRAEFIK_CONFIG_VOLUME_NAME:-traefik_config}
+    external: ${TRAEFIK_CONFIG_VOLUME_EXTERNAL:-false}
+    driver: ${TRAEFIK_CONFIG_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${TRAEFIK_CONFIG_VOLUME_TYPE:-}
+      o: ${TRAEFIK_CONFIG_VOLUME_OPTS:-}
+      device: ${TRAEFIK_CONFIG_VOLUME_PATH:-}
+  logs:
+    name: ${TRAEFIK_LOGS_VOLUME_NAME:-traefik_logs}
+    external: ${TRAEFIK_LOGS_VOLUME_EXTERNAL:-false}
+    driver: ${TRAEFIK_LOGS_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${TRAEFIK_LOGS_VOLUME_TYPE:-}
+      o: ${TRAEFIK_LOGS_VOLUME_OPTS:-}
+      device: ${TRAEFIK_LOGS_VOLUME_PATH:-}
+  certificates:
+    name: ${TRAEFIK_CERTIFICATES_VOLUME_NAME:-traefik_certificates}
+    external: ${TRAEFIK_CERTIFICATES_VOLUME_EXTERNAL:-false}
+    driver: ${TRAEFIK_CERTIFICATES_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${TRAEFIK_CERTIFICATES_VOLUME_TYPE:-}
+      o: ${TRAEFIK_CERTIFICATES_VOLUME_OPTS:-}
+      device: ${TRAEFIK_CERTIFICATES_VOLUME_PATH:-}
+  rules:
+    name: ${TRAEFIK_RULES_VOLUME_NAME:-traefik_rules}
+    external: ${TRAEFIK_RULES_VOLUME_EXTERNAL:-false}
+    driver: ${TRAEFIK_RULES_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${TRAEFIK_RULES_VOLUME_TYPE:-}
+      o: ${TRAEFIK_RULES_VOLUME_OPTS:-}
+      device: ${TRAEFIK_RULES_VOLUME_PATH:-}
+
+services:
+  traefik:
+    image: ${TRAEFIK_IMAGE:-docker.io/traefik:latest}
+    restart: ${TRAEFIK_RESTART:-any}
+    privileged: ${TRAEFIK_PRIVILEGED:-false}
+    env_file:
+      - ${TRAEFIK_ENV_FILE:-.env.example}
+    environment:
+      - TZ=${TZ:-America/Toronto}
+      # Optional egress proxy (plugin download, ACME). Empty = unused.
+      - HTTP_PROXY=${TRAEFIK_HTTP_PROXY:-}
+      - HTTPS_PROXY=${TRAEFIK_HTTPS_PROXY:-}
+      - NO_PROXY=${TRAEFIK_NO_PROXY:-}
+    ports:
+      - published: ${TRAEFIK_PORT80_PUBLISHED:-80}
+        target: 80
+        mode: ${TRAEFIK_PORT_MODE:-host}
+        protocol: ${TRAEFIK_PORT_PROTOCOL:-tcp}
+      - published: ${TRAEFIK_PORT443_PUBLISHED:-443}
+        target: 443
+        mode: ${TRAEFIK_PORT_MODE:-host}
+        protocol: ${TRAEFIK_PORT_PROTOCOL:-tcp}
+    volumes:
+      - logs:${TRAEFIK_LOGS_VOLUME_DIR:-/var/log/traefik}:z
+      - config:${TRAEFIK_CONFIG_VOLUME_DIR:-/etc/traefik}:z
+      - certificates:${TRAEFIK_CERTIFICATES_VOLUME_DIR:-/etc/traefik/certificates}:z
+      - rules:${TRAEFIK_RULES_VOLUME_DIR:-/etc/traefik/rules}:z
+      - ${DOCKER_RUNTIME_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
+    command:
+      - "--global.sendAnonymousUsage=false"
+      - "--api.dashboard=true"
+      - "--api.insecure=true"
+      - "--api.basePath=${TRAEFIK_BASE_PATH:-/}"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.web.transport.respondingTimeouts.readTimeout=${TRAEFIK_TRANSPORT_READ_TIMEOUT:-600s}"
+      - "--entrypoints.web.transport.respondingTimeouts.writeTimeout=${TRAEFIK_TRANSPORT_WRITE_TIMEOUT:-600s}"
+      - "--entrypoints.web.transport.respondingTimeouts.idleTimeout=${TRAEFIK_TRANSPORT_IDLE_TIMEOUT:-180s}"
+      - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.websecure.transport.respondingTimeouts.readTimeout=${TRAEFIK_TRANSPORT_READ_TIMEOUT:-600s}"
+      - "--entrypoints.websecure.transport.respondingTimeouts.writeTimeout=${TRAEFIK_TRANSPORT_WRITE_TIMEOUT:-600s}"
+      - "--entrypoints.websecure.transport.respondingTimeouts.idleTimeout=${TRAEFIK_TRANSPORT_IDLE_TIMEOUT:-180s}"
+      - "--serversTransport.insecureSkipVerify=true"
+      - "--providers.swarm=${TRAEFIK_PROVIDERS_SWARM_ENABLED:-true}"
+      # Traefik v3 requires a scheme: unix://… or tcp://…
+      - "--providers.swarm.endpoint=${TRAEFIK_PROVIDERS_SWARM_ENDPOINT:-unix:///var/run/docker.sock}"
+      - "--providers.swarm.exposedbydefault=${TRAEFIK_PROVIDERS_SWARM_EXPOSED_BY_DEFAULT:-false}"
+      - "--providers.swarm.network=${TRAEFIK_PROVIDERS_SWARM_NETWORK:-dokploy-network}"
+      - "--providers.swarm.watch=${TRAEFIK_PROVIDERS_SWARM_WATCH:-true}"
+      # Remote Docker TCP TLS (paths under /etc/traefik/certificates/…). Leave unset for local unix://.
+      - "--providers.swarm.tls.ca=${TRAEFIK_PROVIDERS_SWARM_TLS_CA:-}"
+      - "--providers.swarm.tls.cert=${TRAEFIK_PROVIDERS_SWARM_TLS_CERT:-}"
+      - "--providers.swarm.tls.key=${TRAEFIK_PROVIDERS_SWARM_TLS_KEY:-}"
+      - "--providers.docker=${TRAEFIK_PROVIDERS_DOCKER_ENABLED:-true}"
+      - "--providers.docker.exposedByDefault=${TRAEFIK_PROVIDERS_DOCKER_EXPOSED_BY_DEFAULT:-false}"
+      - "--providers.docker.endpoint=${TRAEFIK_PROVIDERS_DOCKER_ENDPOINT:-unix:///var/run/docker.sock}"
+      - "--providers.docker.network=${TRAEFIK_PROVIDERS_DOCKER_NETWORK:-dokploy-network}"
+      - "--providers.docker.watch=${TRAEFIK_PROVIDERS_DOCKER_WATCH:-true}"
+      - "--providers.docker.tls.ca=${TRAEFIK_PROVIDERS_DOCKER_TLS_CA:-}"
+      - "--providers.docker.tls.cert=${TRAEFIK_PROVIDERS_DOCKER_TLS_CERT:-}"
+      - "--providers.docker.tls.key=${TRAEFIK_PROVIDERS_DOCKER_TLS_KEY:-}"
+      - "--providers.file.directory=/etc/traefik/rules"
+      - "--providers.file.watch=true"
+      # HTTP-01 on :80 — stable with WebSocket ALPN (http/1.1 only); TLS-ALPN caused failed orders + LE rate limits.
+      - "--certificatesresolvers.default.acme.httpchallenge=true"
+      - "--certificatesresolvers.default.acme.httpchallenge.entrypoint=web"
+      - "--certificatesresolvers.default.acme.storage=/etc/traefik/certificates/default.json"
+      - "--certificatesresolvers.default.acme.email=${TRAEFIK_EMAIL:?set TRAEFIK_EMAIL in .env}"
+      - "--certificatesresolvers.letsencrypt.acme.httpchallenge=true"
+      - "--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web"
+      - "--certificatesresolvers.letsencrypt.acme.storage=/etc/traefik/certificates/letsencrypt.json"
+      - "--certificatesresolvers.letsencrypt.acme.email=${TRAEFIK_EMAIL:?set TRAEFIK_EMAIL in .env}"
+      - "--log.level=${TRAEFIK_LOG_LEVEL:-INFO}"
+      - "--metrics.prometheus=${TRAEFIK_METRICS_PROMETHEUS_ENABLED:-true}"
+      - "--accesslog=${TRAEFIK_ACCESS_LOG_ENABLED:-true}"
+      - "--accesslog.filePath=${TRAEFIK_ACCESS_LOG_FILE_PATH:-/var/log/traefik/access.log}"
+      - "--accesslog.format=${TRAEFIK_ACCESS_LOG_FORMAT:-json}"
+      - "--accesslog.fields.defaultMode=keep"
+      - "--accesslog.fields.names.RequestHost=keep"
+      - "--accesslog.fields.names.RequestPath=keep"
+      - "--accesslog.fields.names.RequestScheme=keep"
+      - "--accesslog.fields.names.RequestMethod=keep"
+      - "--accesslog.fields.names.RequestProtocol=keep"
+      - "--accesslog.fields.names.RequestPort=keep"
+      - "--accesslog.fields.names.RequestQuery=keep"
+      - "--accesslog.fields.names.DownstreamURL=keep"
+      - "--accesslog.fields.names.UserAgent=keep"
+      - "--accesslog.fields.names.Duration=keep"
+      - "--experimental.plugins.traefik-modsecurity-plugin.moduleName=github.com/acouvreur/traefik-modsecurity-plugin"
+      - "--experimental.plugins.traefik-modsecurity-plugin.version=v1.3.0"
+      - "--experimental.plugins.rewritebody.moduleName=github.com/traefik/plugin-rewritebody"
+      - "--experimental.plugins.rewritebody.version=v0.3.1"
+      # - "--configFile=/etc/traefik/traefik.yml"
+      - "${TRAEFIK_COMMAND:-}"
+    deploy:
+      mode: ${TRAEFIK_DEPLOY_MODE:-replicated}
+      replicas: ${TRAEFIK_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${TRAEFIK_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          # Swarm provider needs a manager (Docker socket / services API).
+          - ${TRAEFIK_PLACEMENT_CONSTRAINTS:-node.role==manager}
+      restart_policy:
+        condition: ${TRAEFIK_RESTART_POLICY_CONDITION:-any}
+        delay: ${TRAEFIK_RESTART_POLICY_DELAY:-5s}
+        window: ${TRAEFIK_RESTART_POLICY_WINDOW:-120s}
+      update_config:
+        order: ${TRAEFIK_UPDATE_ORDER:-stop-first}
+        failure_action: ${TRAEFIK_UPDATE_FAILURE_ACTION:-rollback}
+      labels:
+        - "homepage.group=${TRAEFIK_HOMEPAGE_GROUP:-Infrastructure}"
+        - "homepage.name=${TRAEFIK_HOMEPAGE_NAME:-Traefik}"
+        - "homepage.icon=${TRAEFIK_HOMEPAGE_ICON:-traefik.png}"
+        - "homepage.href=${TRAEFIK_HOMEPAGE_URL:-}"
+        - "homepage.description=${TRAEFIK_HOMEPAGE_DESCRIPTION:-Reverse proxy and load balancer}"
+        - "homepage.siteMonitor=${TRAEFIK_HOMEPAGE_SITEMONITOR:-http://traefik/traefik}"
+        - "homepage.widget.type=traefik"
+        - "homepage.widget.url=${TRAEFIK_HOMEPAGE_WIDGET_URL:-http://traefik/traefik}"
+    labels:
+      - "homepage.group=${TRAEFIK_HOMEPAGE_GROUP:-Infrastructure}"
+      - "homepage.name=${TRAEFIK_HOMEPAGE_NAME:-Traefik}"
+      - "homepage.icon=${TRAEFIK_HOMEPAGE_ICON:-traefik.png}"
+      - "homepage.href=${TRAEFIK_HOMEPAGE_URL:-}"
+      - "homepage.description=${TRAEFIK_HOMEPAGE_DESCRIPTION:-Reverse proxy and load balancer}"
+      - "homepage.siteMonitor=${TRAEFIK_HOMEPAGE_SITEMONITOR:-http://traefik/traefik}"
+      - "homepage.widget.type=traefik"
+      - "homepage.widget.url=${TRAEFIK_HOMEPAGE_WIDGET_URL:-http://traefik/traefik}"
+
+  traefik-certs-dumper:
+    image: ${TRAEFIK_CERTS_DUMPER_IMAGE:-docker.io/ldez/traefik-certs-dumper:v2.8.3}
+    restart: ${TRAEFIK_CERTS_DUMPER_RESTART:-any}
+    privileged: ${TRAEFIK_CERTS_DUMPER_PRIVILEGED:-false}
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        apk add --no-cache jq
+        dest="/etc/certificates"
+        started=""
+        while true; do
+          for f in "$$dest"/*.json; do
+            [ -f "$$f" ] || continue
+            case " $$started " in *" $$f "*) continue ;; esac
+            [ -s "$$f" ] || continue
+            [ "$$(jq -r '[.[].Certificates | length] | add // 0' "$$f" 2>/dev/null)" = "0" ] && continue
+            traefik-certs-dumper file --version v2 --watch --source "$$f" --dest "$$dest" &
+            started="$$started $$f"
+          done
+          sleep 5
+        done
+    deploy:
+      mode: ${TRAEFIK_CERTS_DUMPER_DEPLOY_MODE:-replicated}
+      replicas: ${TRAEFIK_CERTS_DUMPER_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${TRAEFIK_CERTS_DUMPER_MEMORY_LIMIT:-1G}
+      placement:
+        constraints:
+          - ${TRAEFIK_CERTS_DUMPER_PLACEMENT_CONSTRAINTS:-node.role==manager}
+      restart_policy:
+        condition: ${TRAEFIK_CERTS_DUMPER_RESTART_POLICY_CONDITION:-any}
+        delay: ${TRAEFIK_CERTS_DUMPER_RESTART_POLICY_DELAY:-5s}
+        window: ${TRAEFIK_CERTS_DUMPER_RESTART_POLICY_WINDOW:-60s}
+    depends_on:
+      - traefik
+    volumes:
+      - certificates:${TRAEFIK_CERTS_DUMPER_CERTIFICATES_DIR:-/etc/certificates}:z

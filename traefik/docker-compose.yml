@@ -1,59 +1,76 @@
-
 networks:
   default:
+    # Traefik owns the shared ingress overlay: default stays dokploy-network (external) on purpose.
     name: ${DEFAULT_NETWORK_NAME:-dokploy-network}
     external: ${DEFAULT_NETWORK_EXTERNAL:-true}
 
 volumes:
-  traefik_config:
+  config:
     name: ${TRAEFIK_CONFIG_VOLUME_NAME:-traefik_config}
     external: ${TRAEFIK_CONFIG_VOLUME_EXTERNAL:-false}
-  traefik_logs:
+    driver: ${TRAEFIK_CONFIG_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${TRAEFIK_CONFIG_VOLUME_TYPE:-}
+      o: ${TRAEFIK_CONFIG_VOLUME_OPTS:-}
+      device: ${TRAEFIK_CONFIG_VOLUME_PATH:-}
+  logs:
     name: ${TRAEFIK_LOGS_VOLUME_NAME:-traefik_logs}
     external: ${TRAEFIK_LOGS_VOLUME_EXTERNAL:-false}
-  traefik_certificates:
+    driver: ${TRAEFIK_LOGS_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${TRAEFIK_LOGS_VOLUME_TYPE:-}
+      o: ${TRAEFIK_LOGS_VOLUME_OPTS:-}
+      device: ${TRAEFIK_LOGS_VOLUME_PATH:-}
+  certificates:
     name: ${TRAEFIK_CERTIFICATES_VOLUME_NAME:-traefik_certificates}
     external: ${TRAEFIK_CERTIFICATES_VOLUME_EXTERNAL:-false}
-  traefik_rules:
+    driver: ${TRAEFIK_CERTIFICATES_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${TRAEFIK_CERTIFICATES_VOLUME_TYPE:-}
+      o: ${TRAEFIK_CERTIFICATES_VOLUME_OPTS:-}
+      device: ${TRAEFIK_CERTIFICATES_VOLUME_PATH:-}
+  rules:
     name: ${TRAEFIK_RULES_VOLUME_NAME:-traefik_rules}
     external: ${TRAEFIK_RULES_VOLUME_EXTERNAL:-false}
-  # dokploy-waf_logs:
-  #   name: ${WAF_LOGS_VOLUME_NAME:-dokploy-waf_logs}
-  #   external: ${WAF_LOGS_VOLUME_EXTERNAL:-false}
+    driver: ${TRAEFIK_RULES_VOLUME_DRIVER:-local}
+    driver_opts:
+      type: ${TRAEFIK_RULES_VOLUME_TYPE:-}
+      o: ${TRAEFIK_RULES_VOLUME_OPTS:-}
+      device: ${TRAEFIK_RULES_VOLUME_PATH:-}
 
 services:
-  ## traefik
   traefik:
-    image: docker.io/traefik:latest
-    x-pull-policy: always
-    privileged: "${TRAEFIK_PRIVILEGED:-false}"
+    image: ${TRAEFIK_IMAGE:-docker.io/traefik:latest}
+    restart: ${TRAEFIK_RESTART:-any}
+    privileged: ${TRAEFIK_PRIVILEGED:-false}
+    env_file:
+      - ${TRAEFIK_ENV_FILE:-.env.example}
     environment:
       - TZ=${TZ:-America/Toronto}
-      - HTTP_PROXY=${HTTP_PROXY}
-      - HTTPS_PROXY=${HTTPS_PROXY}
-      - NO_PROXY=${NO_PROXY}
+      # Optional egress proxy (plugin download, ACME). Empty = unused.
+      - HTTP_PROXY=${TRAEFIK_HTTP_PROXY:-}
+      - HTTPS_PROXY=${TRAEFIK_HTTPS_PROXY:-}
+      - NO_PROXY=${TRAEFIK_NO_PROXY:-}
     ports:
-      - target: 80
-        published: ${TRAEFIK_PORT80_PUBLISHED:-80}
-        protocol: tcp
+      - published: ${TRAEFIK_PORT80_PUBLISHED:-80}
+        target: 80
         mode: ${TRAEFIK_PORT_MODE:-host}
-      - target: 443
-        published: ${TRAEFIK_PORT443_PUBLISHED:-443}
-        protocol: tcp
+        protocol: ${TRAEFIK_PORT_PROTOCOL:-tcp}
+      - published: ${TRAEFIK_PORT443_PUBLISHED:-443}
+        target: 443
         mode: ${TRAEFIK_PORT_MODE:-host}
+        protocol: ${TRAEFIK_PORT_PROTOCOL:-tcp}
     volumes:
-      # Static config (providers, TLS to Docker API, …). Site copies: config/traefik.atelier.yml
-      # - ${TRAEFIK_CONFIG_FILE:-./traefik.yml}:/etc/traefik/traefik.yml:ro
-      - ${TRAEFIK_LOGS_DIR:-traefik_logs}:/var/log/traefik
-      - ${TRAEFIK_CONFIG_DIR:-traefik_config}:/etc/traefik:z
-      - ${TRAEFIK_CERTIFICATES_DIR:-traefik_certificates}:/etc/traefik/certificates:z
-      - ${TRAEFIK_RULES_DIR:-traefik_rules}:/etc/traefik/rules
+      - logs:${TRAEFIK_LOGS_VOLUME_DIR:-/var/log/traefik}:z
+      - config:${TRAEFIK_CONFIG_VOLUME_DIR:-/etc/traefik}:z
+      - certificates:${TRAEFIK_CERTIFICATES_VOLUME_DIR:-/etc/traefik/certificates}:z
+      - rules:${TRAEFIK_RULES_VOLUME_DIR:-/etc/traefik/rules}:z
       - ${DOCKER_RUNTIME_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
     command:
       - "--global.sendAnonymousUsage=false"
       - "--api.dashboard=true"
       - "--api.insecure=true"
-      - "--api.basePath=${TRAEFIK_BASE_PATH:-/traefik}"
+      - "--api.basePath=${TRAEFIK_BASE_PATH:-/}"
       - "--entrypoints.web.address=:80"
       - "--entrypoints.web.transport.respondingTimeouts.readTimeout=${TRAEFIK_TRANSPORT_READ_TIMEOUT:-600s}"
       - "--entrypoints.web.transport.respondingTimeouts.writeTimeout=${TRAEFIK_TRANSPORT_WRITE_TIMEOUT:-600s}"
@@ -116,77 +133,74 @@ services:
       - "${TRAEFIK_COMMAND:-}"
     deploy:
       mode: ${TRAEFIK_DEPLOY_MODE:-replicated}
-      replicas: ${TRAEFIK_REPLICAS:-1}
+      replicas: ${TRAEFIK_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${TRAEFIK_MEMORY_LIMIT:-1G}
       placement:
         constraints:
-          - ${TRAEFIK_DEPLOY_CONSTRAINTS:-node.role == manager}
+          # Swarm provider needs a manager (Docker socket / services API).
+          - ${TRAEFIK_PLACEMENT_CONSTRAINTS:-node.role==manager}
       restart_policy:
-        condition: on-failure
-        delay: 5s
+        condition: ${TRAEFIK_RESTART_POLICY_CONDITION:-any}
+        delay: ${TRAEFIK_RESTART_POLICY_DELAY:-5s}
+        window: ${TRAEFIK_RESTART_POLICY_WINDOW:-120s}
       update_config:
-        order: stop-first
-        failure_action: rollback
+        order: ${TRAEFIK_UPDATE_ORDER:-stop-first}
+        failure_action: ${TRAEFIK_UPDATE_FAILURE_ACTION:-rollback}
       labels:
         - "traefik.enable=${TRAEFIK_LABELS_SWARM_ENABLE:-false}"
-        ## Middleware configuration
         - "traefik.http.middlewares.redirect-to-websecure.redirectscheme.scheme=https"
         - "traefik.http.middlewares.redirect-to-websecure.redirectscheme.permanent=true"
         - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
         - "traefik.http.middlewares.redirect-to-https.redirectscheme.permanent=true"
         - "traefik.http.middlewares.forward-https-headers.headers.customrequestheaders.X-Forwarded-Proto=https"
         - "traefik.http.middlewares.forward-https-headers.headers.customrequestheaders.X-Forwarded-Port=443"
-        # htpasswd hashes use $ → double each when passed through Compose/Swarm interpolation (cenadmin:$$apr1$$...)
-        - "traefik.http.middlewares.basic-auth.basicAuth.users=${TRAEFIK_BASIC_AUTH_CREDENTIALS}"
-        ## Dummy port for Swarm provider when routing to api@internal
-        - "traefik.http.services.${APP_NAME:-traefik}.loadbalancer.server.port=8080"
-        # ## Secure router configuration
+        - "traefik.http.middlewares.basic-auth.basicAuth.users=${TRAEFIK_BASIC_AUTH_CREDENTIALS:-}"
+        - "traefik.http.services.${APP_NAME:-traefik}.loadbalancer.server.port=${TRAEFIK_API_PORT:-8080}"
         - "traefik.http.routers.${APP_NAME:-traefik}.tls=${TRAEFIK_TLS_ENABLED:-false}"
         - "traefik.http.routers.${APP_NAME:-traefik}.tls.certresolver=${TRAEFIK_TLS_CERTRESOLVER:-letsencrypt}"
         - "traefik.http.routers.${APP_NAME:-traefik}.entrypoints=${TRAEFIK_ENTRYPOINTS:-web}"
-        - "traefik.http.routers.${APP_NAME:-traefik}.rule=Host(`${TRAEFIK_DOMAIN:-example.com}`) && PathPrefix(`${TRAEFIK_BASE_PATH:-/traefik}`)"
+        - "traefik.http.routers.${APP_NAME:-traefik}.rule=Host(`${TRAEFIK_DOMAIN:-example.com}`) && PathPrefix(`${TRAEFIK_BASE_PATH:-/}`)"
         - "traefik.http.routers.${APP_NAME:-traefik}.service=api@internal"
         - "traefik.http.routers.${APP_NAME:-traefik}.middlewares=${TRAEFIK_MIDDLEWARES:-}"
-        ## Homepage configuration
-        - "homepage.group=${HOMEPAGE_GROUP:-Infra}"
-        - "homepage.name=${HOMEPAGE_NAME:-Traefik}"
-        - "homepage.icon=${HOMEPAGE_ICON:-traefik.png}"
-        - "homepage.href=http://${TRAEFIK_DOMAIN:-example.com}${TRAEFIK_BASE_PATH:-/traefik}"
-        - "homepage.description=${HOMEPAGE_DESCRIPTION:-Traefik is a modern HTTP reverse proxy and load balancer.}"
-        - "homepage.siteMonitor=http://traefik${TRAEFIK_BASE_PATH:-/traefik}"
+        - "homepage.group=${TRAEFIK_HOMEPAGE_GROUP:-Infrastructure}"
+        - "homepage.name=${TRAEFIK_HOMEPAGE_NAME:-Traefik}"
+        - "homepage.icon=${TRAEFIK_HOMEPAGE_ICON:-traefik.png}"
+        - "homepage.href=${TRAEFIK_HOMEPAGE_URL:-}"
+        - "homepage.description=${TRAEFIK_HOMEPAGE_DESCRIPTION:-Reverse proxy and load balancer}"
+        - "homepage.siteMonitor=${TRAEFIK_HOMEPAGE_SITEMONITOR:-http://traefik/traefik}"
         - "homepage.widget.type=traefik"
-        - "homepage.widget.url=http://traefik${TRAEFIK_BASE_PATH:-/traefik}"
+        - "homepage.widget.url=${TRAEFIK_HOMEPAGE_WIDGET_URL:-http://traefik/traefik}"
     labels:
-      - "traefik.enable=${TRAEFIK_LABELS_DOCKER_ENABLE:-true}"
-      ## Middleware configuration
+      - "traefik.enable=${TRAEFIK_LABELS_DOCKER_ENABLE:-false}"
       - "traefik.http.middlewares.redirect-to-websecure.redirectscheme.scheme=https"
       - "traefik.http.middlewares.redirect-to-websecure.redirectscheme.permanent=true"
       - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
       - "traefik.http.middlewares.redirect-to-https.redirectscheme.permanent=true"
       - "traefik.http.middlewares.forward-https-headers.headers.customrequestheaders.X-Forwarded-Proto=https"
       - "traefik.http.middlewares.forward-https-headers.headers.customrequestheaders.X-Forwarded-Port=443"
-      # htpasswd hashes use $ → double each when passed through Compose/Swarm interpolation (cenadmin:$$apr1$$...)
-      - "traefik.http.middlewares.basic-auth.basicAuth.users=${TRAEFIK_BASIC_AUTH_CREDENTIALS}"
-      ## Dummy port for Swarm provider when routing to api@internal
-      - "traefik.http.services.${APP_NAME:-traefik}.loadbalancer.server.port=8080"
-      # ## Secure router configuration
+      - "traefik.http.middlewares.basic-auth.basicAuth.users=${TRAEFIK_BASIC_AUTH_CREDENTIALS:-}"
+      - "traefik.http.services.${APP_NAME:-traefik}.loadbalancer.server.port=${TRAEFIK_API_PORT:-8080}"
       - "traefik.http.routers.${APP_NAME:-traefik}.tls=${TRAEFIK_TLS_ENABLED:-false}"
       - "traefik.http.routers.${APP_NAME:-traefik}.tls.certresolver=${TRAEFIK_TLS_CERTRESOLVER:-letsencrypt}"
       - "traefik.http.routers.${APP_NAME:-traefik}.entrypoints=${TRAEFIK_ENTRYPOINTS:-web}"
-      - "traefik.http.routers.${APP_NAME:-traefik}.rule=Host(`${TRAEFIK_DOMAIN:-example.com}`) && PathPrefix(`${TRAEFIK_BASE_PATH:-/traefik}`)"
+      - "traefik.http.routers.${APP_NAME:-traefik}.rule=Host(`${TRAEFIK_DOMAIN:-example.com}`) && PathPrefix(`${TRAEFIK_BASE_PATH:-/}`)"
       - "traefik.http.routers.${APP_NAME:-traefik}.service=api@internal"
       - "traefik.http.routers.${APP_NAME:-traefik}.middlewares=${TRAEFIK_MIDDLEWARES:-}"
-      ## Homepage configuration
-      - "homepage.group=${HOMEPAGE_GROUP:-Infra}"
-      - "homepage.name=${HOMEPAGE_NAME:-Traefik}"
-      - "homepage.icon=${HOMEPAGE_ICON:-traefik.png}"
-      - "homepage.href=http://${TRAEFIK_DOMAIN:-example.com}${TRAEFIK_BASE_PATH:-/traefik}"
-      - "homepage.description=${HOMEPAGE_DESCRIPTION:-Traefik is a modern HTTP reverse proxy and load balancer.}"
-      - "homepage.siteMonitor=http://traefik${TRAEFIK_BASE_PATH:-/traefik}"
+      - "homepage.group=${TRAEFIK_HOMEPAGE_GROUP:-Infrastructure}"
+      - "homepage.name=${TRAEFIK_HOMEPAGE_NAME:-Traefik}"
+      - "homepage.icon=${TRAEFIK_HOMEPAGE_ICON:-traefik.png}"
+      - "homepage.href=${TRAEFIK_HOMEPAGE_URL:-}"
+      - "homepage.description=${TRAEFIK_HOMEPAGE_DESCRIPTION:-Reverse proxy and load balancer}"
+      - "homepage.siteMonitor=${TRAEFIK_HOMEPAGE_SITEMONITOR:-http://traefik/traefik}"
       - "homepage.widget.type=traefik"
-      - "homepage.widget.url=http://traefik${TRAEFIK_BASE_PATH:-/traefik}"
+      - "homepage.widget.url=${TRAEFIK_HOMEPAGE_WIDGET_URL:-http://traefik/traefik}"
 
   traefik-certs-dumper:
-    image: docker.io/ldez/traefik-certs-dumper:v2.8.3
+    image: ${TRAEFIK_CERTS_DUMPER_IMAGE:-docker.io/ldez/traefik-certs-dumper:v2.8.3}
+    restart: ${TRAEFIK_CERTS_DUMPER_RESTART:-any}
+    privileged: ${TRAEFIK_CERTS_DUMPER_PRIVILEGED:-false}
     entrypoint:
       - sh
       - -ec
@@ -206,25 +220,19 @@ services:
           sleep 5
         done
     deploy:
-      mode: ${TRAEFIK_DEPLOY_MODE:-replicated}
-      replicas: ${TRAEFIK_REPLICAS:-1}
+      mode: ${TRAEFIK_CERTS_DUMPER_DEPLOY_MODE:-replicated}
+      replicas: ${TRAEFIK_CERTS_DUMPER_DEPLOY_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${TRAEFIK_CERTS_DUMPER_MEMORY_LIMIT:-1G}
       placement:
         constraints:
-          - ${TRAEFIK_DEPLOY_CONSTRAINTS:-node.role == manager}
+          - ${TRAEFIK_CERTS_DUMPER_PLACEMENT_CONSTRAINTS:-node.role==manager}
+      restart_policy:
+        condition: ${TRAEFIK_CERTS_DUMPER_RESTART_POLICY_CONDITION:-any}
+        delay: ${TRAEFIK_CERTS_DUMPER_RESTART_POLICY_DELAY:-5s}
+        window: ${TRAEFIK_CERTS_DUMPER_RESTART_POLICY_WINDOW:-60s}
     depends_on:
       - traefik
     volumes:
-      - ${TRAEFIK_CERTIFICATES_DIR:-traefik_certificates}:/etc/certificates:z
-
-  # traefik-waf:
-  #   image: ${WAF_IMAGE:-docker.io/owasp/modsecurity-crs:apache}
-  #   volumes:
-  #     - ${WAF_LOGS_DIR:-traefik-waf_logs}:/var/log/apache2:z
-  #   networks:
-  #     default:
-  #   deploy:
-  #     mode: ${TRAEFIK_DEPLOY_MODE:-replicated}
-  #     replicas: ${TRAEFIK_REPLICAS:-1}
-  #     placement:
-  #       constraints:
-  #         - ${TRAEFIK_DEPLOY_CONSTRAINTS:-node.role == manager}
+      - certificates:${TRAEFIK_CERTS_DUMPER_CERTIFICATES_DIR:-/etc/certificates}:z
