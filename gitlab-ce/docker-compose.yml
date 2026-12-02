@@ -32,7 +32,7 @@ volumes:
 services:
   gitlab-ce:
     image: ${GITLAB_IMAGE:-docker.io/gitlab/gitlab-ce:19.6.0-ce.0}
-    restart: ${GITLAB_RESTART:-unless-stopped}
+    restart: ${GITLAB_RESTART:-any}
     privileged: ${GITLAB_PRIVILEGED:-false}
     hostname: ${GITLAB_DOMAIN:-gitlab.example.com}
     env_file:
@@ -64,7 +64,6 @@ services:
       restart_policy:
         condition: ${GITLAB_RESTART_POLICY_CONDITION:-any}
         delay: ${GITLAB_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${GITLAB_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${GITLAB_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${GITLAB_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
