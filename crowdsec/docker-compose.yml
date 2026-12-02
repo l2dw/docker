@@ -40,7 +40,7 @@ configs:
 services:
   crowdsec:
     image: ${CROWDSEC_IMAGE:-docker.io/crowdsecurity/crowdsec:v1.7.4}
-    restart: ${CROWDSEC_RESTART:-unless-stopped}
+    restart: ${CROWDSEC_RESTART:-any}
     privileged: ${CROWDSEC_PRIVILEGED:-false}
     env_file:
       - ${CROWDSEC_ENV_FILE:-.env.example}
@@ -72,7 +72,6 @@ services:
       restart_policy:
         condition: ${CROWDSEC_RESTART_POLICY_CONDITION:-any}
         delay: ${CROWDSEC_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${CROWDSEC_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${CROWDSEC_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${CROWDSEC_HOMEPAGE_GROUP:-Security}"
