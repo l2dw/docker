@@ -120,6 +120,7 @@ services:
         condition: ${GRAFANA_RESTART_POLICY_CONDITION:-any}
         delay: ${GRAFANA_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${GRAFANA_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${GRAFANA_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${GRAFANA_HOMEPAGE_GROUP:-Observability}"
         - "homepage.name=${GRAFANA_HOMEPAGE_NAME:-Grafana}"
