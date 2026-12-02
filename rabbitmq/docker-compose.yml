@@ -17,7 +17,7 @@ services:
   broker:
     image: ${RABBITMQ_IMAGE:-docker.io/library/rabbitmq:4-management-alpine}
     hostname: ${RABBITMQ_HOSTNAME:-rabbitmq}
-    restart: ${RABBITMQ_RESTART:-unless-stopped}
+    restart: ${RABBITMQ_RESTART:-any}
     privileged: ${RABBITMQ_PRIVILEGED:-false}
     env_file:
       - ${RABBITMQ_ENV_FILE:-.env.example}
@@ -40,7 +40,6 @@ services:
       restart_policy:
         condition: ${RABBITMQ_RESTART_POLICY_CONDITION:-any}
         delay: ${RABBITMQ_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${RABBITMQ_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${RABBITMQ_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "traefik.enable=${RABBITMQ_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
