@@ -40,7 +40,7 @@ Types below are conceptual (Compose interpolates everything as strings). Boolean
 | Variable | Type | Default | Values / notes |
 |----------|------|---------|----------------|
 | `PORTAINER_IMAGE` | image ref | `docker.io/portainer/portainer-ce:lts` | Full image reference |
-| `PORTAINER_RESTART` | string | `unless-stopped` | Compose restart policy (Swarm ignores; uses `deploy.restart_policy`) |
+| `PORTAINER_RESTART` | string | `any` | Compose restart policy (Swarm ignores; uses `deploy.restart_policy`) |
 | `PORTAINER_PRIVILEGED` | bool | `false` | `true` \| `false` |
 | `PORTAINER_ENV_FILE` | path | `.env.example` | Relative to `portainer/`; prod → `.env` |
 | `PORTAINER_MEMORY_LIMIT` | memory | `1G` | Swarm/Compose `deploy.resources.limits.memory` (e.g. `512M`, `1G`) |
@@ -70,7 +70,7 @@ Types below are conceptual (Compose interpolates everything as strings). Boolean
 | Variable | Type | Default | Values / notes |
 |----------|------|---------|----------------|
 | `PORTAINER_AGENT_IMAGE` | image ref | `docker.io/portainer/agent:lts` | Full image reference |
-| `PORTAINER_AGENT_RESTART` | string | `unless-stopped` | Compose restart policy |
+| `PORTAINER_AGENT_RESTART` | string | `any` | Compose restart policy |
 | `PORTAINER_AGENT_PRIVILEGED` | bool | `false` | `true` \| `false` |
 | `PORTAINER_AGENT_ENV_FILE` | path | `.env.example` | Relative to `portainer/` |
 | `PORTAINER_AGENT_MEMORY_LIMIT` | memory | `1G` | e.g. `512M`, `1G` |

@@ -16,7 +16,7 @@ volumes:
 services:
   server:
     image: ${PORTAINER_IMAGE:-docker.io/portainer/portainer-ce:lts}
-    restart: ${PORTAINER_RESTART:-unless-stopped}
+    restart: ${PORTAINER_RESTART:-any}
     privileged: ${PORTAINER_PRIVILEGED:-false}
     command:
       - -H
@@ -43,7 +43,6 @@ services:
       restart_policy:
         condition: ${PORTAINER_RESTART_POLICY_CONDITION:-any}
         delay: ${PORTAINER_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${PORTAINER_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${PORTAINER_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${PORTAINER_HOMEPAGE_GROUP:-Infra}"

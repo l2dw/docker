@@ -6,7 +6,7 @@ networks:
 services:
   agent:
     image: ${PORTAINER_AGENT_IMAGE:-docker.io/portainer/agent:lts}
-    restart: ${PORTAINER_AGENT_RESTART:-unless-stopped}
+    restart: ${PORTAINER_AGENT_RESTART:-any}
     privileged: ${PORTAINER_AGENT_PRIVILEGED:-false}
     env_file:
       - ${PORTAINER_AGENT_ENV_FILE:-.env.example}
