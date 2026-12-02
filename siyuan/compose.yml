@@ -47,6 +47,7 @@ services:
         condition: ${SIYUAN_RESTART_POLICY_CONDITION:-any}
         delay: ${SIYUAN_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${SIYUAN_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${SIYUAN_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${SIYUAN_HOMEPAGE_GROUP:-Notes}"
         - "homepage.name=${SIYUAN_HOMEPAGE_NAME:-SiYuan}"

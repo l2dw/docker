@@ -47,6 +47,7 @@ services:
         condition: ${SIYUAN_RESTART_POLICY_CONDITION:-any}
         delay: ${SIYUAN_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${SIYUAN_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${SIYUAN_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "traefik.enable=${SIYUAN_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-siyuan}.loadbalancer.server.port=${SIYUAN_HTTP_PORT:-6806}"
