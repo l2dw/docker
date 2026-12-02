@@ -16,7 +16,7 @@ volumes:
 services:
   sonatype:
     image: ${SONATYPE_IMAGE:-docker.io/sonatype/nexus3:3.96.4}
-    restart: ${SONATYPE_RESTART:-unless-stopped}
+    restart: ${SONATYPE_RESTART:-any}
     privileged: ${SONATYPE_PRIVILEGED:-false}
     stop_grace_period: ${SONATYPE_STOP_GRACE_PERIOD:-2m}
     env_file:
@@ -45,7 +45,6 @@ services:
       restart_policy:
         condition: ${SONATYPE_RESTART_POLICY_CONDITION:-any}
         delay: ${SONATYPE_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${SONATYPE_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${SONATYPE_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${SONATYPE_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
