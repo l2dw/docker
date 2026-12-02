@@ -17,7 +17,7 @@ volumes:
 services:
   trivy:
     image: ${TRIVY_IMAGE:-ghcr.io/aquasecurity/trivy:0.77.0}
-    restart: ${TRIVY_RESTART:-unless-stopped}
+    restart: ${TRIVY_RESTART:-any}
     privileged: ${TRIVY_PRIVILEGED:-false}
     command:
       - server
@@ -44,7 +44,6 @@ services:
       restart_policy:
         condition: ${TRIVY_RESTART_POLICY_CONDITION:-any}
         delay: ${TRIVY_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${TRIVY_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${TRIVY_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${TRIVY_HOMEPAGE_GROUP:-Security}"
