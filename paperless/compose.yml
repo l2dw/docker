@@ -54,10 +54,10 @@ services:
       test:
         - CMD-SHELL
         - curl -fsS "${PAPERLESS_HEALTHCHECK_URL:-http://127.0.0.1:8000/paperless/}" >/dev/null
-      interval: 30s
-      timeout: 10s
-      retries: 10
-      start_period: 90s
+      interval: ${PAPERLESS_HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${PAPERLESS_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${PAPERLESS_HEALTHCHECK_RETRIES:-10}
+      start_period: ${PAPERLESS_HEALTHCHECK_START_PERIOD:-90s}
     deploy:
       mode: ${PAPERLESS_DEPLOY_MODE:-replicated}
       replicas: ${PAPERLESS_DEPLOY_REPLICAS:-1}
@@ -67,6 +67,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${PAPERLESS_RESTART_POLICY_WINDOW:-300s}
       update_config:
         order: stop-first
         failure_action: rollback
