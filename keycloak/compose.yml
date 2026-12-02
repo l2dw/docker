@@ -49,7 +49,7 @@ services:
   keycloak:
     image: ${KEYCLOAK_IMAGE:-quay.io/keycloak/keycloak:26.7.3}
     command: start
-    restart: ${KEYCLOAK_RESTART:-unless-stopped}
+    restart: ${KEYCLOAK_RESTART:-any}
     privileged: ${KEYCLOAK_PRIVILEGED:-false}
     env_file:
       - ${KEYCLOAK_ENV_FILE:-.env.example}
@@ -90,7 +90,6 @@ services:
       restart_policy:
         condition: ${KEYCLOAK_RESTART_POLICY_CONDITION:-any}
         delay: ${KEYCLOAK_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${KEYCLOAK_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${KEYCLOAK_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "homepage.group=${KEYCLOAK_HOMEPAGE_GROUP:-Identity}"
