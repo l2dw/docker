@@ -26,7 +26,7 @@ services:
   ntfy:
     image: ${NTFY_IMAGE:-docker.io/binwiederhier/ntfy:v2.38.3}
     command: serve
-    restart: ${NTFY_RESTART:-unless-stopped}
+    restart: ${NTFY_RESTART:-any}
     privileged: ${NTFY_PRIVILEGED:-false}
     env_file:
       - ${NTFY_ENV_FILE:-.env.example}
@@ -60,7 +60,6 @@ services:
       restart_policy:
         condition: ${NTFY_RESTART_POLICY_CONDITION:-any}
         delay: ${NTFY_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${NTFY_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${NTFY_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${NTFY_HOMEPAGE_GROUP:-Monitoring}"
