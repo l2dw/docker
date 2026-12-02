@@ -37,10 +37,10 @@ services:
       test:
         - CMD-SHELL
         - env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY wget -q -O /dev/null "http://127.0.0.1:8200/v1/sys/health?standbyok=true&sealedcode=200&uninitcode=200" || exit 1
-      interval: 15s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
+      interval: ${OPENBAO_HEALTHCHECK_INTERVAL:-15s}
+      timeout: ${OPENBAO_HEALTHCHECK_TIMEOUT:-5s}
+      retries: ${OPENBAO_HEALTHCHECK_RETRIES:-10}
+      start_period: ${OPENBAO_HEALTHCHECK_START_PERIOD:-30s}
     networks:
       - default
     deploy:
@@ -56,6 +56,7 @@ services:
         condition: ${OPENBAO_RESTART_POLICY_CONDITION:-any}
         delay: ${OPENBAO_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${OPENBAO_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${OPENBAO_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${OPENBAO_HOMEPAGE_GROUP:-Security}"
         - "homepage.name=${OPENBAO_HOMEPAGE_NAME:-OpenBao}"
