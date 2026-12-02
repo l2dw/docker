@@ -11,7 +11,7 @@ volumes:
 services:
   hedgedoc:
     image: ${HEDGEDOC_IMAGE:-quay.io/hedgedoc/hedgedoc:1.11.1}
-    restart: ${HEDGEDOC_RESTART:-unless-stopped}
+    restart: ${HEDGEDOC_RESTART:-any}
     privileged: ${HEDGEDOC_PRIVILEGED:-false}
     env_file:
       - ${HEDGEDOC_ENV_FILE:-.env.example}
