@@ -21,13 +21,14 @@ git fetch origin && git checkout <stack>
 make <stack>-setup && make <stack>-compose-up   # ou <stack>-stack-up (Swarm)
 ```
 
-86 stacks, classées par catégorie (uniquement celles publiées sur le remote `l2dw`). Les tags sont indicatifs.
+88 stacks, classées par catégorie (uniquement celles publiées sur le remote `l2dw`). Les tags sont indicatifs.
 
 ### Plateforme & Docker
 
 | Stack | Description | Tags |
 |---|---|---|
 | `dokploy` | Plateforme de déploiement d'applications | paas, deploy, swarm |
+| `traefik` | Reverse proxy HTTP/HTTPS et load balancer (ingress partagé, certs dumper) | proxy, ingress, tls |
 | `portainer` | Interface de gestion Docker (CE) | docker, ui |
 | `arcane` | Interface moderne de gestion Docker | docker, ui |
 | `docker-socket-proxy` | Proxy filtré en lecture seule de l'API Docker | docker, proxy, sécurité |
@@ -112,6 +113,7 @@ make <stack>-setup && make <stack>-compose-up   # ou <stack>-stack-up (Swarm)
 | `posteio` | Serveur mail avec administration et webmail | mail, imap, smtp |
 | `postfix-relay` | Relais Postfix sortant | mail, smtp, relay |
 | `smtp-relay` | Relais SMTP sortant | mail, smtp, relay |
+| `smtp` | Relais SMTP sortant (namshi/smtp, smarthost) | mail, smtp, relay |
 
 ### Stockage
 
