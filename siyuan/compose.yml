@@ -20,7 +20,7 @@ services:
     command:
       - serve
       - --workspace=${SIYUAN_DATA_VOLUME_DIR:-/siyuan/workspace}
-    restart: ${SIYUAN_RESTART:-unless-stopped}
+    restart: ${SIYUAN_RESTART:-any}
     privileged: ${SIYUAN_PRIVILEGED:-false}
     env_file:
       - ${SIYUAN_ENV_FILE:-.env.example}
@@ -46,7 +46,6 @@ services:
       restart_policy:
         condition: ${SIYUAN_RESTART_POLICY_CONDITION:-any}
         delay: ${SIYUAN_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${SIYUAN_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${SIYUAN_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${SIYUAN_HOMEPAGE_GROUP:-Notes}"
