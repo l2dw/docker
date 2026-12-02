@@ -66,6 +66,7 @@ services:
         condition: ${TEMPO_RESTART_POLICY_CONDITION:-any}
         delay: ${TEMPO_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${TEMPO_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${TEMPO_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${TEMPO_HOMEPAGE_GROUP:-Observability}"
         - "homepage.name=${TEMPO_HOMEPAGE_NAME:-Tempo}"
