@@ -24,7 +24,7 @@ configs:
 services:
   alertmanager:
     image: ${ALERTMANAGER_IMAGE:-docker.io/prom/alertmanager:v0.35.1}
-    restart: ${ALERTMANAGER_RESTART:-unless-stopped}
+    restart: ${ALERTMANAGER_RESTART:-any}
     privileged: ${ALERTMANAGER_PRIVILEGED:-false}
     env_file:
       - ${ALERTMANAGER_ENV_FILE:-.env.example}
@@ -54,7 +54,6 @@ services:
       restart_policy:
         condition: ${ALERTMANAGER_RESTART_POLICY_CONDITION:-any}
         delay: ${ALERTMANAGER_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${ALERTMANAGER_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${ALERTMANAGER_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${ALERTMANAGER_HOMEPAGE_GROUP:-Observability}"
