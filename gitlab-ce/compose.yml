@@ -65,6 +65,7 @@ services:
         condition: ${GITLAB_RESTART_POLICY_CONDITION:-any}
         delay: ${GITLAB_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${GITLAB_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${GITLAB_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "homepage.group=${GITLAB_HOMEPAGE_GROUP:-Development}"
         - "homepage.name=${GITLAB_HOMEPAGE_NAME:-GitLab CE}"

@@ -65,6 +65,7 @@ services:
         condition: ${GITLAB_RESTART_POLICY_CONDITION:-any}
         delay: ${GITLAB_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${GITLAB_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${GITLAB_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${GITLAB_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-gitlab-ce}.loadbalancer.server.port=${GITLAB_PORT:-80}"
