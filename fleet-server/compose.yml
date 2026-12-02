@@ -15,7 +15,7 @@ services:
   fleet-server:
     image: ${FLEET_SERVER_IMAGE:-docker.elastic.co/beats/elastic-agent:8.17.0}
     hostname: ${FLEET_SERVER_HOSTNAME:-fleet-server}
-    restart: ${FLEET_SERVER_RESTART:-unless-stopped}
+    restart: ${FLEET_SERVER_RESTART:-any}
     privileged: ${FLEET_SERVER_PRIVILEGED:-false}
     env_file:
       - ${FLEET_SERVER_ENV_FILE:-.env.example}
@@ -53,7 +53,6 @@ services:
       restart_policy:
         condition: ${FLEET_SERVER_RESTART_POLICY_CONDITION:-any}
         delay: ${FLEET_SERVER_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${FLEET_SERVER_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${FLEET_SERVER_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${FLEET_SERVER_HOMEPAGE_GROUP:-Search}"
