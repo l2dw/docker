@@ -58,6 +58,7 @@ services:
       replicas: ${SIEM_CERT_UTILS_DEPLOY_REPLICAS:-1}
       restart_policy:
         condition: ${SIEM_CERT_UTILS_RESTART_POLICY_CONDITION:-none}
+        window: ${SIEM_CERT_UTILS_RESTART_POLICY_WINDOW:-300s}
       placement:
         constraints:
           - ${SIEM_PLACEMENT_CONSTRAINTS:-node.platform.os==linux}
@@ -127,6 +128,7 @@ services:
         condition: ${SIEM_ES_RESTART_POLICY_CONDITION:-any}
         delay: ${SIEM_ES_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${SIEM_ES_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${SIEM_ES_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "homepage.group=${SIEM_ES_HOMEPAGE_GROUP:-SIEM}"
         - "homepage.name=${SIEM_ES_HOMEPAGE_NAME:-Elasticsearch}"
@@ -186,6 +188,7 @@ services:
         condition: ${SIEM_KB_RESTART_POLICY_CONDITION:-any}
         delay: ${SIEM_KB_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${SIEM_KB_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${SIEM_KB_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "homepage.group=${SIEM_KB_HOMEPAGE_GROUP:-SIEM}"
         - "homepage.name=${SIEM_KB_HOMEPAGE_NAME:-Kibana}"
