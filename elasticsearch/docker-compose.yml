@@ -47,10 +47,10 @@ services:
       test:
         - CMD-SHELL
         - if [ -n "$$ELASTIC_PASSWORD" ]; then A="-u elastic:$$ELASTIC_PASSWORD"; fi; curl -fsS $$A "http://127.0.0.1:9200/_cluster/health?wait_for_status=${ELASTICSEARCH_HEALTHCHECK_WAIT_FOR_STATUS:-yellow}&timeout=5s" >/dev/null
-      interval: 15s
-      timeout: 10s
-      retries: 20
-      start_period: 90s
+      interval: ${ELASTICSEARCH_HEALTHCHECK_INTERVAL:-15s}
+      timeout: ${ELASTICSEARCH_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${ELASTICSEARCH_HEALTHCHECK_RETRIES:-20}
+      start_period: ${ELASTICSEARCH_HEALTHCHECK_START_PERIOD:-90s}
     networks:
       default:
         aliases:
@@ -68,6 +68,7 @@ services:
         condition: ${ELASTICSEARCH_RESTART_POLICY_CONDITION:-any}
         delay: ${ELASTICSEARCH_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${ELASTICSEARCH_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${ELASTICSEARCH_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${ELASTICSEARCH_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.middlewares.${APP_NAME:-elasticsearch}-strip.stripprefix.prefixes=${ELASTICSEARCH_BASE_PATH:-/elasticsearch}"
