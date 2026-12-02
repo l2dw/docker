@@ -7,7 +7,7 @@ services:
   infisical:
     image: ${INFISICAL_IMAGE:-docker.io/infisical/infisical:v0.165.10}
     hostname: ${INFISICAL_HOSTNAME:-infisical}
-    restart: ${INFISICAL_RESTART:-unless-stopped}
+    restart: ${INFISICAL_RESTART:-any}
     privileged: ${INFISICAL_PRIVILEGED:-false}
     env_file:
       - ${INFISICAL_ENV_FILE:-.env.example}
@@ -37,7 +37,6 @@ services:
       restart_policy:
         condition: ${INFISICAL_RESTART_POLICY_CONDITION:-any}
         delay: ${INFISICAL_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${INFISICAL_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${INFISICAL_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "traefik.enable=${INFISICAL_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
