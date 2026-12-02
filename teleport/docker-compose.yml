@@ -15,7 +15,7 @@ configs:
 services:
   teleport:
     image: ${TELEPORT_IMAGE:-public.ecr.aws/gravitational/teleport-distroless:18.10.0}
-    restart: ${TELEPORT_RESTART:-unless-stopped}
+    restart: ${TELEPORT_RESTART:-any}
     privileged: ${TELEPORT_PRIVILEGED:-false}
     hostname: ${TELEPORT_HOSTNAME:-teleport}
     env_file:
