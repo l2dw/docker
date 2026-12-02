@@ -16,7 +16,7 @@ volumes:
 services:
   mysql:
     image: ${MYSQL_IMAGE:-docker.io/library/mysql:8.0}
-    restart: ${MYSQL_RESTART:-unless-stopped}
+    restart: ${MYSQL_RESTART:-any}
     privileged: ${MYSQL_PRIVILEGED:-false}
     env_file:
       - ${MYSQL_ENV_FILE:-.env.example}
@@ -58,7 +58,6 @@ services:
       restart_policy:
         condition: ${MYSQL_RESTART_POLICY_CONDITION:-any}
         delay: ${MYSQL_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${MYSQL_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${MYSQL_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "homepage.group=${MYSQL_HOMEPAGE_GROUP:-Database}"
