@@ -50,6 +50,7 @@ services:
         condition: ${DSH_RESTART_POLICY_CONDITION:-any}
         delay: ${DSH_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${DSH_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${DSH_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${DSH_HOMEPAGE_GROUP:-AI}"
         - "homepage.name=${DSH_HOMEPAGE_NAME:-DeepSeek Harness}"

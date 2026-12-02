@@ -50,6 +50,7 @@ services:
         condition: ${DSH_RESTART_POLICY_CONDITION:-any}
         delay: ${DSH_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${DSH_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${DSH_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "traefik.enable=${DSH_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
         - "traefik.http.services.${APP_NAME:-dsh}.loadbalancer.server.port=${DSH_PORT:-3080}"
