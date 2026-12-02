@@ -32,7 +32,7 @@ Le sous-chemin n'est **pas supporté** upstream (aucune variable de base path do
 - `APP_NAME=uptime-kuma` nomme le routeur et le service Traefik (Dokploy peut le surcharger).
 - `UPTIME_KUMA_ENV_FILE` (défaut `.env.example`, production `.env`) ; `environment:` l'emporte sur le fichier. En Swarm, `env_file` n'est pas fiable : Make exporte le `.env` racine.
 - Le fichier est chargé dans le conteneur via `env_file` : `UPTIME_KUMA_PORT=3001` est aussi la variable de port de l'image (même valeur). Ne pas définir `UPTIME_KUMA_HOST` / `UPTIME_KUMA_DB_*` sans intention.
-- `UPTIME_KUMA_RESTART_POLICY_WINDOW` (défaut `120s`) : délai d'attente Swarm avant de juger un redémarrage réussi (le compteur `max_attempts` ne se réinitialise qu'après ce délai). Aucun healthcheck défini pour ce service.
+- `UPTIME_KUMA_RESTART_POLICY_WINDOW` (défaut `120s`) : délai d'attente Swarm avant de juger un redémarrage réussi (redémarrages illimités : `condition: any`, pas de `max_attempts`). Aucun healthcheck défini pour ce service.
 - `UPTIME_KUMA_HOMEPAGE_URL` est vide par défaut : renseigner l'URL publique ensuite.
 - Le socket Docker n'est **pas** monté (nécessaire seulement pour les moniteurs « Docker Container » ; à ajouter volontairement, de préférence via un docker-socket-proxy).
 
