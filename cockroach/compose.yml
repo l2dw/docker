@@ -46,9 +46,10 @@ services:
       - certs:${COCKROACH_CERTS_VOLUME_DIR:-/cockroach/certs}:z
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8080/health || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
+      interval: ${COCKROACH_HEALTHCHECK_INTERVAL:-10s}
+      timeout: ${COCKROACH_HEALTHCHECK_TIMEOUT:-5s}
+      retries: ${COCKROACH_HEALTHCHECK_RETRIES:-10}
+      start_period: ${COCKROACH_HEALTHCHECK_START_PERIOD:-120s}
     ports:
       - published: ${COCKROACH_SQL_PUBLISHED_PORT:-26257}
         target: ${COCKROACH_SQL_PORT:-26257}
@@ -71,6 +72,7 @@ services:
         condition: ${COCKROACH_RESTART_POLICY_CONDITION:-any}
         delay: ${COCKROACH_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${COCKROACH_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${COCKROACH_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "homepage.group=${COCKROACH_HOMEPAGE_GROUP:-Infrastructure}"
         - "homepage.name=${COCKROACH_HOMEPAGE_NAME:-CockroachDB}"
