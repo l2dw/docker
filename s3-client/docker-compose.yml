@@ -48,6 +48,7 @@ services:
         condition: ${S3_CLIENT_RESTART_POLICY_CONDITION:-any}
         delay: ${S3_CLIENT_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${S3_CLIENT_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${S3_CLIENT_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${S3_CLIENT_HOMEPAGE_GROUP:-Storage}"
         - "homepage.name=${S3_CLIENT_HOMEPAGE_NAME:-S3 Client}"
