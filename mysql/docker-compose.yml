@@ -59,6 +59,7 @@ services:
         condition: ${MYSQL_RESTART_POLICY_CONDITION:-any}
         delay: ${MYSQL_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${MYSQL_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${MYSQL_RESTART_POLICY_WINDOW:-300s}
       labels:
         - "homepage.group=${MYSQL_HOMEPAGE_GROUP:-Database}"
         - "homepage.name=${MYSQL_HOMEPAGE_NAME:-MySQL}"
