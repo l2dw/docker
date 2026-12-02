@@ -33,10 +33,10 @@ services:
       test:
         - CMD-SHELL
         - wget -q --spider http://127.0.0.1:14269/
-      interval: 15s
-      timeout: 10s
-      retries: 20
-      start_period: 60s
+      interval: ${JAEGER_HEALTHCHECK_INTERVAL:-15s}
+      timeout: ${JAEGER_HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${JAEGER_HEALTHCHECK_RETRIES:-20}
+      start_period: ${JAEGER_HEALTHCHECK_START_PERIOD:-60s}
     networks:
       default: {}
     deploy:
@@ -52,6 +52,7 @@ services:
         condition: ${JAEGER_RESTART_POLICY_CONDITION:-any}
         delay: ${JAEGER_RESTART_POLICY_DELAY:-5s}
         max_attempts: ${JAEGER_RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${JAEGER_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${JAEGER_HOMEPAGE_GROUP:-Observability}"
         - "homepage.name=${JAEGER_HOMEPAGE_NAME:-Jaeger}"
