@@ -16,7 +16,7 @@ volumes:
 services:
   bytestash:
     image: ${BYTESTASH_IMAGE:-ghcr.io/jordan-dalby/bytestash:latest}
-    restart: ${BYTESTASH_RESTART:-unless-stopped}
+    restart: ${BYTESTASH_RESTART:-any}
     privileged: ${BYTESTASH_PRIVILEGED:-false}
     env_file:
       - ${BYTESTASH_ENV_FILE:-.env.example}
@@ -50,7 +50,6 @@ services:
       restart_policy:
         condition: ${BYTESTASH_RESTART_POLICY_CONDITION:-any}
         delay: ${BYTESTASH_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${BYTESTASH_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${BYTESTASH_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "traefik.enable=${BYTESTASH_TRAEFIK_LABELS_SWARM_ENABLE:-true}"
