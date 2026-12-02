@@ -6,7 +6,7 @@ networks:
 services:
   ui:
     image: ${GUACAMOLE_IMAGE:-docker.io/guacamole/guacamole:1.6.0}
-    restart: ${GUACAMOLE_RESTART:-unless-stopped}
+    restart: ${GUACAMOLE_RESTART:-any}
     privileged: ${GUACAMOLE_PRIVILEGED:-false}
     env_file:
       - ${GUACAMOLE_ENV_FILE:-.env.example}
