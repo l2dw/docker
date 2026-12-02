@@ -114,6 +114,7 @@ services:
         condition: ${RESTART_POLICY_CONDITION:-any}
         delay: ${RESTART_POLICY_DELAY:-5s}
         max_attempts: ${RESTART_POLICY_MAX_ATTEMPTS:-3}
+        window: ${RIE_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${RIE_HOMEPAGE_GROUP:-APP}"
         - "homepage.name=${RIE_HOMEPAGE_NAME:-RIE}"
