@@ -42,6 +42,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${HERMES_AGENT_RESTART_POLICY_WINDOW:-120s}
       resources:
         limits:
           memory: ${HERMES_AGENT_MEMORY_LIMIT:-2G}
@@ -76,6 +77,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${HERMES_DASHBOARD_RESTART_POLICY_WINDOW:-120s}
       resources:
         limits:
           memory: ${HERMES_DASHBOARD_MEMORY_LIMIT:-512M}
@@ -111,6 +113,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${HERMES_WEBUI_RESTART_POLICY_WINDOW:-120s}
       resources:
         limits:
           memory: ${HERMES_WEBUI_MEMORY_LIMIT:-1G}
@@ -149,6 +152,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${HERMES_WORKSPACE_RESTART_POLICY_WINDOW:-120s}
       resources:
         limits:
           memory: ${HERMES_WORKSPACE_MEMORY_LIMIT:-1G}

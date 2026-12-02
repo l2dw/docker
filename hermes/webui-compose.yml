@@ -44,6 +44,7 @@ services:
       restart_policy:
         condition: on-failure
         delay: 5s
+        window: ${HERMES_WEBUI_RESTART_POLICY_WINDOW:-120s}
       resources:
         limits:
           memory: ${HERMES_WEBUI_MEMORY_LIMIT:-1G}
