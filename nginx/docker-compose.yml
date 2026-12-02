@@ -16,7 +16,7 @@ configs:
 services:
   nginx:
     image: ${NGINX_IMAGE:-docker.io/library/nginx:alpine}
-    restart: ${NGINX_RESTART:-unless-stopped}
+    restart: ${NGINX_RESTART:-any}
     privileged: ${NGINX_PRIVILEGED:-false}
     env_file:
       - ${NGINX_ENV_FILE:-.env.example}
