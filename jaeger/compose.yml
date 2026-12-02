@@ -15,7 +15,7 @@ services:
   jaeger:
     image: ${JAEGER_IMAGE:-docker.io/jaegertracing/all-in-one:1.76.0}
     hostname: ${JAEGER_HOSTNAME:-jaeger}
-    restart: ${JAEGER_RESTART:-unless-stopped}
+    restart: ${JAEGER_RESTART:-any}
     privileged: ${JAEGER_PRIVILEGED:-false}
     env_file:
       - ${JAEGER_ENV_FILE:-.env.example}
@@ -51,7 +51,6 @@ services:
       restart_policy:
         condition: ${JAEGER_RESTART_POLICY_CONDITION:-any}
         delay: ${JAEGER_RESTART_POLICY_DELAY:-5s}
-        max_attempts: ${JAEGER_RESTART_POLICY_MAX_ATTEMPTS:-3}
         window: ${JAEGER_RESTART_POLICY_WINDOW:-120s}
       labels:
         - "homepage.group=${JAEGER_HOMEPAGE_GROUP:-Observability}"
