@@ -86,18 +86,15 @@ services:
       - "--providers.swarm.exposedbydefault=${TRAEFIK_PROVIDERS_SWARM_EXPOSED_BY_DEFAULT:-false}"
       - "--providers.swarm.network=${TRAEFIK_PROVIDERS_SWARM_NETWORK:-dokploy-network}"
       - "--providers.swarm.watch=${TRAEFIK_PROVIDERS_SWARM_WATCH:-true}"
-      # Remote Docker TCP TLS (paths under /etc/traefik/certificates/…). Leave unset for local unix://.
-      - "--providers.swarm.tls.ca=${TRAEFIK_PROVIDERS_SWARM_TLS_CA:-}"
-      - "--providers.swarm.tls.cert=${TRAEFIK_PROVIDERS_SWARM_TLS_CERT:-}"
-      - "--providers.swarm.tls.key=${TRAEFIK_PROVIDERS_SWARM_TLS_KEY:-}"
+      # Do NOT pass empty --providers.*.tls.* flags: Traefik then talks HTTPS to the unix socket.
+      # Remote Docker TCP TLS: set via TRAEFIK_COMMAND (e.g. --providers.swarm.tls.ca=/path/ca.pem …).
+      - "--providers.swarm.constraints=${TRAEFIK_PROVIDERS_SWARM_CONSTRAINTS:-}"
       - "--providers.docker=${TRAEFIK_PROVIDERS_DOCKER_ENABLED:-true}"
       - "--providers.docker.exposedByDefault=${TRAEFIK_PROVIDERS_DOCKER_EXPOSED_BY_DEFAULT:-false}"
       - "--providers.docker.endpoint=${TRAEFIK_PROVIDERS_DOCKER_ENDPOINT:-unix:///var/run/docker.sock}"
       - "--providers.docker.network=${TRAEFIK_PROVIDERS_DOCKER_NETWORK:-dokploy-network}"
       - "--providers.docker.watch=${TRAEFIK_PROVIDERS_DOCKER_WATCH:-true}"
-      - "--providers.docker.tls.ca=${TRAEFIK_PROVIDERS_DOCKER_TLS_CA:-}"
-      - "--providers.docker.tls.cert=${TRAEFIK_PROVIDERS_DOCKER_TLS_CERT:-}"
-      - "--providers.docker.tls.key=${TRAEFIK_PROVIDERS_DOCKER_TLS_KEY:-}"
+      - "--providers.docker.constraints=${TRAEFIK_PROVIDERS_DOCKER_CONSTRAINTS:-}"
       - "--providers.file.directory=/etc/traefik/rules"
       - "--providers.file.watch=true"
       # HTTP-01 on :80 — stable with WebSocket ALPN (http/1.1 only); TLS-ALPN caused failed orders + LE rate limits.
